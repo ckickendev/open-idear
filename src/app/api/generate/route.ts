@@ -1,35 +1,45 @@
 import { NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { redactSensitiveError, verifyServerAuth } from "@/lib/ai/serverAuth";
 
-// Instantiate the Gemini API client
-// Note: You must have GEMINI_API_KEY in your .env or .env.local file.
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
+const MAX_TITLE_LENGTH = 300;
 
 export async function POST(req: Request) {
   try {
-    if (!process.env.GEMINI_API_KEY) {
+    const auth = await verifyServerAuth(req);
+    if (!auth.ok) {
+      return auth.response;
+    }
+
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
       return NextResponse.json(
-        {
-          error:
-            "GEMINI_API_KEY is not configured in the environment variables.",
-        },
-        { status: 500 },
+        { error: "AI generation service is not configured" },
+        { status: 503 }
       );
     }
 
-    const { title } = await req.json();
+    const body = await req.json().catch(() => ({}));
+    const rawTitle = body?.title;
 
-    if (!title) {
+    if (typeof rawTitle !== "string" || !rawTitle.trim()) {
       return NextResponse.json(
         { error: "Title is required to generate content." },
-        { status: 400 },
+        { status: 400 }
       );
     }
 
-    // Use gemini-2.5-flash which is the recommended model for general text tasks
+    const title = rawTitle.trim();
+    if (title.length > MAX_TITLE_LENGTH) {
+      return NextResponse.json(
+        { error: `Title exceeds maximum length of ${MAX_TITLE_LENGTH} characters.` },
+        { status: 400 }
+      );
+    }
+
+    const genAI = new GoogleGenerativeAI(apiKey.trim());
     const model = genAI.getGenerativeModel({
       model: "gemini-2.5-flash",
-      // Enable Google Search grounding
       tools: [
         {
           googleSearch: {},
@@ -52,14 +62,11 @@ export async function POST(req: Request) {
     const text = response.text();
 
     return NextResponse.json({ content: text });
-  } catch (error: any) {
-    console.error("Error generating AI content:", error);
+  } catch (error: unknown) {
+    console.error("Error generating AI content:", redactSensitiveError(error));
     return NextResponse.json(
-      {
-        error:
-          error?.message || "Something went wrong while generating content.",
-      },
-      { status: 500 },
+      { error: "Something went wrong while generating content." },
+      { status: 500 }
     );
   }
 }
