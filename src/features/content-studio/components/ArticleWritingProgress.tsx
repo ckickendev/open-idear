@@ -68,16 +68,22 @@ export function ArticleWritingProgress({
   const isAllCompleted =
     stages.length > 0 && stages.every((s) => s.status === "completed");
 
-  // Guarantee that the draft in sessionStorage or completedArticle is also in localStorage
-  // so new tabs opened via target="_blank" or window.open can load it reliably
+  // Sync fallback draft to localStorage ONLY when DB persistence did not return a postId
   const syncDraftToLocalStorage = useCallback(() => {
+    if (completedArticle?.postId) return;
     try {
+      const urlObj = completedArticle?.url ? new URL(completedArticle.url, "http://localhost") : null;
+      const draftToken = urlObj?.searchParams.get("studioDraft");
       if (completedArticle?.draft) {
-        localStorage.setItem("content_studio_draft", JSON.stringify(completedArticle.draft));
-      } else {
-        const sessionDraft = sessionStorage.getItem("content_studio_draft");
+        const serialized = JSON.stringify(completedArticle.draft);
+        if (draftToken) {
+          localStorage.setItem(`content_studio_draft_${draftToken}`, serialized);
+        }
+        localStorage.setItem("content_studio_draft", serialized);
+      } else if (draftToken) {
+        const sessionDraft = sessionStorage.getItem(`content_studio_draft_${draftToken}`);
         if (sessionDraft) {
-          localStorage.setItem("content_studio_draft", sessionDraft);
+          localStorage.setItem(`content_studio_draft_${draftToken}`, sessionDraft);
         }
       }
     } catch (e) {

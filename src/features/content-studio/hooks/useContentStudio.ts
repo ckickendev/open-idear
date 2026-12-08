@@ -20,6 +20,7 @@ import { aiApi, type PlannerResponse } from "@/features/ai/api/ai.api";
 import { postApi } from "@/features/ideas/api/post.api";
 import { categoryApi } from "@/features/categories/api/category.api";
 import { toEditorHtml } from "@/features/ai/utils/contentTransformer";
+import { buildStudioDraftPayload } from "@/features/editor/utils/studioHandoff";
 import { aiVisualApi } from "@/features/ai-visual";
 import { useLanguageStore } from "@/store/useLanguage";
 import {
@@ -141,6 +142,7 @@ export function useContentStudio(): UseContentStudioReturn {
   const store = useContentStudioStore();
   const [streamChunkText, setStreamChunkText] = useState("");
   const abortControllerRef = useRef<AbortController | null>(null);
+  const isGeneratingArticleRef = useRef(false);
 
   // Load existing system categories on mount
   useEffect(() => {
@@ -651,11 +653,15 @@ export function useContentStudio(): UseContentStudioReturn {
   // ─── STEP 4: Article Generation Workflow ──────────────────────────────────
 
   const generateArticle = useCallback(async () => {
+    if (isGeneratingArticleRef.current) {
+      return;
+    }
     if (!currentIdea || !currentBrief || !currentOutline) {
       toast.error("Missing brief or outline specifications for article generation.");
       return;
     }
 
+    isGeneratingArticleRef.current = true;
     store.setStep("writing");
     store.resetWritingStages();
     store.setCompletedArticle(null);
@@ -913,21 +919,24 @@ ${
             .filter(Boolean)
         : ["technology"];
 
+      const canonicalPayload = buildStudioDraftPayload({
+        title: postTitle,
+        editorHtml,
+        articleMarkdown,
+        description,
+        category: currentBrief.category || "Technology",
+        tags: sanitizedTags.length > 0 ? sanitizedTags : ["technology"],
+        coverImage: resolvedCoverImage,
+        blocks: articleBlocks,
+        locale: determinedLocale,
+        topic: store.topic,
+        idea: currentIdea,
+        brief: currentBrief,
+        outline: currentOutline,
+      });
+
       try {
-        const draftRes = await postApi.createPost({
-          title: postTitle,
-          text: currentOutline.introduction,
-          content: editorHtml,
-          markdown: articleMarkdown,
-          contentVersion: "blocks-v1",
-          blocks: articleBlocks,
-          description,
-          category: currentBrief.category || "Technology",
-          tags: sanitizedTags.length > 0 ? sanitizedTags : ["technology"],
-          image: resolvedCoverImage,
-          published: false, // AI-generated content must NEVER automatically publish
-          locale: determinedLocale,
-        });
+        const draftRes = await postApi.createPost(canonicalPayload);
 
         if (draftRes.success && draftRes.data?.post?._id) {
           createdPostId = draftRes.data.post._id;
@@ -937,31 +946,39 @@ ${
         }
       } catch (saveDraftErr) {
         console.warn(
-          "[useContentStudio] Draft database save fallback to sessionStorage:",
+          "[useContentStudio] Draft database save fallback to scoped storage:",
           saveDraftErr
         );
       }
 
-      // Store in sessionStorage as guaranteed fallback for EditorShell
-      const draftPayload = {
-        title: postTitle,
-        content: editorHtml,
-        markdown: articleMarkdown,
-        description,
-        category: currentBrief.category,
-        blocks: articleBlocks,
-        contentVersion: "blocks-v1",
-        image: resolvedCoverImage,
-        published: false,
-        locale: finalLocale,
-      };
+      const fallbackDraftToken = !createdPostId
+        ? `cs_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`
+        : null;
 
-      try {
-        const payloadStr = JSON.stringify(draftPayload);
-        sessionStorage.setItem("content_studio_draft", payloadStr);
-        localStorage.setItem("content_studio_draft", payloadStr);
-      } catch (sessionErr) {
-        console.warn("[useContentStudio] storage write warning:", sessionErr);
+      if (createdPostId) {
+        // DB draft is authoritative; clear any stale storage drafts to prevent cross-tab leakage
+        try {
+          sessionStorage.removeItem("content_studio_draft");
+          localStorage.removeItem("content_studio_draft");
+        } catch {}
+      } else {
+        // Only write fallback draft when DB creation failed, scoped by token to avoid tab collisions
+        try {
+          const payloadStr = JSON.stringify({
+            ...canonicalPayload,
+            locale: finalLocale,
+            draftToken: fallbackDraftToken,
+          });
+          if (fallbackDraftToken) {
+            sessionStorage.setItem(`content_studio_draft_${fallbackDraftToken}`, payloadStr);
+            if (store.openInNewTab) {
+              localStorage.setItem(`content_studio_draft_${fallbackDraftToken}`, payloadStr);
+            }
+          }
+          sessionStorage.setItem("content_studio_draft", payloadStr);
+        } catch (sessionErr) {
+          console.warn("[useContentStudio] storage write warning:", sessionErr);
+        }
       }
 
       store.updateWritingStage("editor", { status: "completed" });
@@ -969,7 +986,7 @@ ${
 
       const editorUrl = createdPostId
         ? `/create?id=${createdPostId}&locale=${finalLocale}`
-        : `/create?locale=${finalLocale}`;
+        : `/create?locale=${finalLocale}&studioDraft=${fallbackDraftToken}`;
 
       const completedInfo: CompletedArticleInfo = {
         postId: createdPostId,
@@ -977,7 +994,7 @@ ${
         title: postTitle,
         locale: finalLocale,
         completedAt: Date.now(),
-        draft: draftPayload,
+        draft: createdPostId ? undefined : { ...canonicalPayload, locale: finalLocale },
       };
       store.setCompletedArticle(completedInfo);
 
@@ -1029,6 +1046,8 @@ ${
         status: "error",
         error: errorMsg,
       });
+    } finally {
+      isGeneratingArticleRef.current = false;
     }
   }, [
     currentIdea,
