@@ -5,6 +5,12 @@ import Placeholder from "@tiptap/extension-placeholder";
 import TextAlign from "@tiptap/extension-text-align";
 import { TextStyleKit } from "@tiptap/extension-text-style";
 import FileHandler from "@tiptap/extension-file-handler";
+import {
+  Table,
+  TableRow,
+  TableHeader,
+  TableCell,
+} from "@tiptap/extension-table";
 import type { Editor } from "@tiptap/react";
 
 import { HardBreakExtension } from "./hardBreak";
@@ -98,8 +104,17 @@ export function createEditorExtensions(
       placeholder,
     }),
     TextAlign.configure({
-      types: ["heading", "paragraph"],
+      types: ["heading", "paragraph", "tableCell", "tableHeader"],
     }),
+    Table.configure({
+      resizable: false,
+      HTMLAttributes: {
+        class: "tiptap-table",
+      },
+    }),
+    TableRow,
+    TableHeader,
+    TableCell,
     RawHtmlExtension,
     ImagePlaceholderExtension,
     ProductEmbedExtension,
