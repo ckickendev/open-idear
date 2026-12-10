@@ -20,14 +20,20 @@ const IdeaSchema = z.object({
 });
 
 const ContentBriefSchema = z.object({
-  targetAudience: z.union([
-    z.array(z.string().max(200)).min(1).max(20),
-    z.string().trim().min(1).max(2000),
-  ]),
-  tone: z.string().min(1).max(200),
-  length: z.string().min(1).max(200),
-  category: z.string().min(1).max(200),
-  objective: z.string().min(1).max(500),
+  targetAudience: z
+    .array(
+      z
+        .string()
+        .trim()
+        .min(1, "targetAudience entry must be a non-empty string")
+        .max(200, "targetAudience entry exceeds 200 characters")
+    )
+    .min(1, "targetAudience must contain at least 1 item")
+    .max(20, "targetAudience exceeds maximum of 20 items"),
+  tone: z.string().trim().min(1).max(200),
+  length: z.string().trim().min(1).max(200),
+  category: z.string().trim().min(1).max(200),
+  objective: z.string().trim().min(1).max(500),
 });
 
 const RequestSchema = z.object({
@@ -35,6 +41,8 @@ const RequestSchema = z.object({
   contentBrief: ContentBriefSchema,
   language: z.enum(["en", "vi"]).optional(),
   locale: z.enum(["en", "vi"]).optional(),
+  brandVoiceId: z.string().trim().min(1).max(120).optional(),
+  brandVoice: z.record(z.string(), z.unknown()).optional(),
 });
 
 export async function POST(request: Request) {

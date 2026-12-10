@@ -15,6 +15,16 @@ import { toast } from "sonner";
 import PreviewToolbar from "./PreviewToolbar";
 import HtmlRenderer from "./HtmlRenderer";
 import { StickyOutlineNav } from "@/features/editor";
+import { sanitizeArticleHtml } from "@/lib/security/sanitizeHtml";
+
+function escapeHtmlText(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 interface LivePreviewSystemProps {
   readonly html: string;
@@ -66,10 +76,13 @@ export default function LivePreviewSystem({ html, title }: LivePreviewSystemProp
         onOpenNewWindow={() => {
           const win = window.open("", "_blank");
           if (win) {
+            const safeWindowTitle = escapeHtmlText(title || "Draft Preview");
+            const safeHeadingTitle = escapeHtmlText(title || "Untitled Draft");
+            const safeBodyHtml = sanitizeArticleHtml(html);
             win.document.write(`
               <html>
                 <head>
-                  <title>${title || "Draft Preview"}</title>
+                  <title>${safeWindowTitle}</title>
                   <style>
                     body {
                       background: ${isPreviewDark ? "#090d16" : "#ffffff"};
@@ -83,8 +96,8 @@ export default function LivePreviewSystem({ html, title }: LivePreviewSystemProp
                   </style>
                 </head>
                 <body>
-                  <h1>${title || "Untitled Draft"}</h1>
-                  <div>${html}</div>
+                  <h1>${safeHeadingTitle}</h1>
+                  <div>${safeBodyHtml}</div>
                 </body>
               </html>
             `);

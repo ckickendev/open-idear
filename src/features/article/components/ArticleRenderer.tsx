@@ -44,14 +44,20 @@ interface ArticleRendererProps {
   blocks?: ArticleBlock[] | null;
 
   /**
-   * Legacy HTML content string. Required when contentVersion !== "blocks-v1".
-   * This is passed directly to HtmlRenderer.
+   * Authoritative TipTap HTML content string (`post.content`).
+   * Takes canonical precedence over stale `blocks` when valid rich HTML is present (`S2-INT-04`).
    */
-  htmlContent?: string;
+  htmlContent?: string | null;
+
+  /**
+   * Optional auxiliary/legacy Markdown content string (`post.markdown`).
+   * Used only when neither valid rich HTML nor structured `blocks` exist.
+   */
+  markdownContent?: string | null;
 
   /**
    * Whether the parent container uses the dark theme.
-   * Forwarded to HtmlRenderer for legacy rendering.
+   * Forwarded to HtmlRenderer for HTML rendering.
    */
   isDark?: boolean;
 }
@@ -221,6 +227,7 @@ function ArticleBlockItem({ block }: { block: ArticleBlock }) {
 }
 
 import HTMLRenderer from "./HTMLRenderer";
+import { resolveCanonicalArticleContent } from "../utils/resolveCanonicalArticleContent";
 
 // ─── Main Renderer ─────────────────────────────────────────────────────────
 
@@ -228,19 +235,31 @@ export default function ArticleRenderer({
   contentVersion,
   blocks,
   htmlContent = "",
+  markdownContent = "",
   isDark = false,
 }: ArticleRendererProps) {
-  // ── Backward Compatibility Branch ────────────────────────────────────────
-  if (contentVersion !== "blocks-v1" || !blocks || blocks.length === 0) {
-    return <HTMLRenderer html={htmlContent} isDark={isDark} />;
+  const renderPlan = React.useMemo(
+    () =>
+      resolveCanonicalArticleContent({
+        contentVersion,
+        blocks,
+        htmlContent,
+        markdownContent,
+      }),
+    [contentVersion, blocks, htmlContent, markdownContent]
+  );
+
+  // ── Structured Block Branch (only when no authoritative rich HTML is present) ──
+  if (renderPlan.mode === "blocks" && renderPlan.blocks && renderPlan.blocks.length > 0) {
+    return (
+      <article className="article-blocks-renderer" aria-label="Article content">
+        {renderPlan.blocks.map((block) => (
+          <ArticleBlockItem key={block.id} block={block} />
+        ))}
+      </article>
+    );
   }
 
-  // ── Structured Block Rendering Branch ────────────────────────────────────
-  return (
-    <article className="article-blocks-renderer" aria-label="Article content">
-      {blocks.map((block) => (
-        <ArticleBlockItem key={block.id} block={block} />
-      ))}
-    </article>
-  );
+  // ── Authoritative Rich HTML / Sanitized Markdown / Empty Branch ───────────
+  return <HTMLRenderer html={renderPlan.html} isDark={isDark} />;
 }

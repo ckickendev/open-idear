@@ -40,6 +40,48 @@ export function isRichHtmlContent(value?: unknown): boolean {
 }
 
 /**
+ * Returns true when string contains canonical HTML / TipTap NodeView tags AND
+ * has meaningful visible text or safe rich elements (not an empty `<p></p>` stub
+ * or script/unsafe-only markup).
+ */
+export function hasMeaningfulRichHtml(value?: unknown): boolean {
+  if (!isRichHtmlContent(value)) return false;
+  const raw = (value as string).trim();
+  const withoutActiveTags = raw
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<style[\s\S]*?<\/style>/gi, "")
+    .replace(/<iframe[\s\S]*?<\/iframe>/gi, "")
+    .replace(/<object[\s\S]*?<\/object>/gi, "")
+    .replace(/<svg[\s\S]*?<\/svg>/gi, "");
+
+  if (!withoutActiveTags.trim() || !isRichHtmlContent(withoutActiveTags)) {
+    return false;
+  }
+
+  if (stripHtmlToPlainText(withoutActiveTags).length > 0) {
+    return true;
+  }
+
+  if (/<(?:table|hr)\b/i.test(withoutActiveTags)) {
+    return true;
+  }
+
+  if (/data-type=["'](?:image-placeholder|product-card|product-embed)["']/i.test(withoutActiveTags)) {
+    return true;
+  }
+
+  const imgMatches = withoutActiveTags.match(/<img\b[^>]*>/gi) || [];
+  for (const imgTag of imgMatches) {
+    const srcMatch = imgTag.match(/\bsrc\s*=\s*(?:["']([^"']*)["']|([^\s>]+))/i);
+    const candidateSrc = srcMatch ? (srcMatch[1] ?? srcMatch[2] ?? "") : "";
+    if (isSafeImageUrl(candidateSrc)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+/**
  * Converts HTML or Markdown into clean plain text for full-article indexing & readtime.
  */
 export function stripHtmlToPlainText(value?: unknown): string {
@@ -120,7 +162,7 @@ export function resolvePostEditorContent(
   const rawMarkdown = typeof post.markdown === "string" ? post.markdown : "";
 
   // 1. Authoritative rich HTML content (preserves links, code blocks, tables, NodeViews, inline formatting)
-  if (rawContent.trim() && isRichHtmlContent(rawContent)) {
+  if (rawContent.trim() && hasMeaningfulRichHtml(rawContent)) {
     return {
       html: rawContent,
       markdown: rawMarkdown,
@@ -145,8 +187,8 @@ export function resolvePostEditorContent(
     }
   }
 
-  // 4. Raw Markdown or plain string stored in post.content
-  if (rawContent.trim()) {
+  // 4. Raw Markdown or plain string stored in post.content (skip empty/invalid HTML stubs)
+  if (rawContent.trim() && !isRichHtmlContent(rawContent)) {
     if (/^\s*#{1,6}\s+/m.test(rawContent)) {
       return {
         html: convertMarkdown(rawContent),

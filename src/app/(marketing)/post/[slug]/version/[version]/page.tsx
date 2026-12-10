@@ -149,7 +149,8 @@ export default async function ArticleVersionPage({
               : "html-v1"
           }
           blocks={currentVersion.blocks ?? null}
-          htmlContent={currentVersion.html || currentVersion.markdown || ""}
+          htmlContent={currentVersion.html || ""}
+          markdownContent={currentVersion.markdown || ""}
           isDark={false}
         />
 

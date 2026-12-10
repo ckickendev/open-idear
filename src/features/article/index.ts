@@ -16,8 +16,20 @@ export { default as TableOfContents } from "./components/TableOfContents";
 export { default as ReadingProgress } from "./components/ReadingProgress";
 export { default as ArticleMeta } from "./components/ArticleMeta";
 export type { ArticleMetaProps, ArticleMetaAuthor } from "./components/ArticleMeta";
-export { buildTableOfContents } from "./utils/buildTableOfContents";
+export {
+  buildTableOfContents,
+  buildTableOfContentsFromHtml,
+  buildCanonicalTableOfContents,
+} from "./utils/buildTableOfContents";
 export type { TableOfContentsItem } from "./utils/buildTableOfContents";
+export {
+  resolveCanonicalArticleContent,
+  hasMeaningfulSanitizedHtml,
+} from "./utils/resolveCanonicalArticleContent";
+export type {
+  CanonicalArticleContentInput,
+  CanonicalArticleRenderPlan,
+} from "./utils/resolveCanonicalArticleContent";
 export { calculateReadingTime } from "./utils/calculateReadingTime";
 export type { ReadingTimeResult } from "./utils/calculateReadingTime";
 
