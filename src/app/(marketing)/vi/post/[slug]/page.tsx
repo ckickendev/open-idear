@@ -13,30 +13,55 @@ import {
 } from "@/features/article";
 import TableOfContents from "@/features/article/components/TableOfContents";
 import ReadingProgress from "@/features/article/components/ReadingProgress";
-import { buildTableOfContents } from "@/features/article/utils/buildTableOfContents";
+import { buildCanonicalTableOfContents } from "@/features/article/utils/buildTableOfContents";
 import { calculateReadingTime } from "@/features/article/utils/calculateReadingTime";
 import { ReadingTrackerWrapper } from "@/features/reading";
 import { buildPostMetadata, getPostStructuredData, JsonLd } from "@/features/seo";
+import { serverFetch } from "@/lib/api/serverFetch";
 import "@/styles/editorial.css";
+
+// ─── Route Segment Config ───────────────────────────────────────────────────
+// Fallback to on-demand generation for articles outside the top 100
+export const dynamicParams = true;
+
+// ─── Pre-render Vietnamese Top 100 Articles at Build Time ────────────────────
+
+export async function generateStaticParams() {
+  try {
+    const { data } = await serverFetch<any>(
+      "/post/getHotPostsWeek?limit=100&page=1&locale=vi",
+      {
+        tags: ["posts"],
+        revalidate: 86400,
+        timeoutMs: 5000, // 5s build-time timeout
+      }
+    );
+
+    const posts = data?.posts || (Array.isArray(data) ? data : []);
+    if (!Array.isArray(posts)) return [];
+
+    return posts
+      .filter((p: any) => Boolean(p.slug))
+      .map((p: any) => ({ slug: p.slug }));
+  } catch (err) {
+    console.warn("[generateStaticParams:vi-post] Fallback to on-demand generation:", err);
+    return [];
+  }
+}
 
 // ─── Post Fetcher ────────────────────────────────────────────────────────────
 
 async function getPost(slug: string) {
-  try {
-    const res = await fetch(`${ENV.ROOT_API}/post/getPostBySlug/${slug}?locale=vi`, {
-      next: { revalidate: 3600 },
-    });
-
-    if (!res.ok) {
-      return null;
+  const { data } = await serverFetch<{ post: any }>(
+    `/post/getPostBySlug/${slug}?locale=vi`,
+    {
+      tags: ["posts", `post-${slug}`],
+      revalidate: 3600,
+      timeoutMs: 8000,
     }
+  );
 
-    const data = await res.json();
-    return data.post;
-  } catch (error) {
-    console.error("Error fetching Vietnamese post for metadata/render:", error);
-    return null;
-  }
+  return data?.post || null;
 }
 
 // ─── Server-Side Metadata Generator ──────────────────────────────────────────
@@ -74,22 +99,15 @@ export default async function ViPostLists({
   const { slug } = await params;
 
   const getRandomTopic = async () => {
-    try {
-      const res = await fetch(
-        `${ENV.ROOT_API}/category/getRandomTopic?limit=5&page=1`,
-        {
-          next: { revalidate: 3600 },
-        },
-      );
-      if (!res.ok) {
-        throw new Error(`HTTP error! status: ${res.status}`);
+    const { data } = await serverFetch<{ topic: any[] }>(
+      "/category/getRandomTopic?limit=5&page=1",
+      {
+        tags: ["categories", "topics"],
+        revalidate: 3600,
+        timeoutMs: 8000,
       }
-      const data = await res.json();
-      return data.topic;
-    } catch (error) {
-      console.error("Error fetching random topic:", error);
-      return [];
-    }
+    );
+    return data?.topic || [];
   };
 
   const postData = await getPost(slug);
@@ -108,13 +126,21 @@ export default async function ViPostLists({
   // Fallback detection: if activeLocale is not 'vi', English fallback is being served
   const isFallback = postData.activeLocale !== "vi";
 
-  // Build TOC items server-side from structured blocks
-  const tocItems = buildTableOfContents(postData.blocks ?? null);
+  // Build TOC items server-side aligned with the canonical rendered source (HTML -> Blocks -> Markdown)
+  const tocItems = buildCanonicalTableOfContents({
+    contentVersion: postData.contentVersion ?? "html-v1",
+    blocks: postData.blocks ?? null,
+    htmlContent: postData.content,
+    markdownContent: postData.markdown,
+  });
   const hasToc = tocItems.length > 0;
 
-  // Calculate reading time from structured blocks
+  // Prefer authoritative backend readtime calculated from latest content; fallback to block estimate
   const calculatedReadingTime = calculateReadingTime(postData.blocks ?? null);
   const displayReadingTime: number | undefined =
+    (typeof postData.readtime === "number" && postData.readtime > 0
+      ? postData.readtime
+      : undefined) ??
     postData.aiContext?.writerOutput?.estimatedReadingTime ??
     (calculatedReadingTime.readingTimeMinutes > 0
       ? calculatedReadingTime.readingTimeMinutes
@@ -239,11 +265,12 @@ export default async function ViPostLists({
           ) : undefined
         }
       >
-        {/* ── Article Body — version-aware rendering ── */}
+        {/* ── Article Body — canonical HTML-first rendering ── */}
         <ArticleRenderer
           contentVersion={postData.contentVersion ?? "html-v1"}
           blocks={postData.blocks ?? null}
           htmlContent={postData.content}
+          markdownContent={postData.markdown}
           isDark={false}
         />
 

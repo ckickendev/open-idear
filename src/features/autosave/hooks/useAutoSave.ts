@@ -7,6 +7,10 @@ import type {
   UseAutoSaveReturn,
 } from "../types/autosave.types";
 import { postApi } from "@/features/ideas/api/post.api";
+import {
+  AutoSaveQueueController,
+  computeAutoSaveHash,
+} from "@/features/editor/utils/studioHandoff";
 import { toast } from "sonner";
 import { useRouter, usePathname } from "next/navigation";
 
@@ -14,14 +18,8 @@ const DEFAULT_DEBOUNCE_MS = 3000;
 const STATUS_FADE_DELAY = 4000;
 
 /**
- * Auto-save hook with debounce, content hashing, and beforeunload guard.
- *
- * KEY DESIGN DECISIONS:
- * 1. Uses content hashing (simple string comparison) to avoid saving
- *    identical content on every keystroke.
- * 2. The debounce timer is reset on every `markDirty()` call.
- * 3. `beforeunload` event is registered when there are unsaved changes.
- * 4. All closures use refs to avoid stale captures.
+ * Auto-save hook with serialized queue, stale-response protection,
+ * content hashing, and beforeunload guard.
  */
 export function useAutoSave(options: UseAutoSaveOptions): UseAutoSaveReturn {
   const {
@@ -38,160 +36,109 @@ export function useAutoSave(options: UseAutoSaveOptions): UseAutoSaveReturn {
   const [status, setStatus] = useState<SaveStatus>("idle");
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
 
-  // Refs for values that callbacks need without re-creating the callback
   const postIdRef = useRef(postId);
   const localeRef = useRef(locale);
   const getContentRef = useRef(getContent);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
-  const lastSavedHash = useRef<string>("");
   const statusFadeTimer = useRef<NodeJS.Timeout | null>(null);
 
-  // Keep refs in sync
+  const controllerRef = useRef<AutoSaveQueueController | null>(null);
+  if (!controllerRef.current) {
+    controllerRef.current = new AutoSaveQueueController({
+      postId,
+      locale,
+      getSnapshot: () => getContentRef.current(),
+      transport: {
+        updatePost: (payload) => postApi.updatePost(payload),
+        createPost: (payload) => postApi.createPost(payload),
+      },
+      onStateChange: (next) => {
+        setStatus(next.status);
+        if (next.lastSavedAt) {
+          setLastSavedAt(next.lastSavedAt);
+        }
+      },
+    });
+  }
+
   useEffect(() => {
     postIdRef.current = postId;
+    controllerRef.current?.setPostId(postId);
   }, [postId]);
 
   useEffect(() => {
     localeRef.current = locale;
+    controllerRef.current?.setLocale(locale);
   }, [locale]);
 
   useEffect(() => {
     getContentRef.current = getContent;
   }, [getContent]);
 
-  // ─── Content Hash ───────────────────────────────────────────────────────
-
-  const computeHash = useCallback(
-    (content: { title: string; html: string }, loc: string = "en"): string => {
-      return `${loc}::${content.title}::${content.html}`;
-    },
-    [],
-  );
-
   // ─── Perform Save ──────────────────────────────────────────────────────
 
   const performSave = useCallback(
     async (isAutoSave: boolean) => {
-      const content = getContentRef.current();
-      const currentPostId = postIdRef.current;
-      const currentLocale = localeRef.current;
+      const controller = controllerRef.current;
+      if (!controller) return;
 
-      // Don't save empty titles
-      if (!content.title.trim()) {
-        if (!isAutoSave) {
-          toast.error("Please enter a title before saving.");
-        }
-        return;
-      }
+      const result = await controller.performSave(isAutoSave);
 
-      // Don't save if content hasn't changed
-      const hash = computeHash(content, currentLocale);
-      if (hash === lastSavedHash.current && currentPostId) {
-        if (!isAutoSave) {
+      if (result.outcome === "skipped") {
+        if (result.errorMessage && !isAutoSave) {
+          toast.error(result.errorMessage);
+        } else if (!result.errorMessage && !isAutoSave) {
           toast.info("All changes are already saved!");
         }
         return;
       }
 
-      setStatus("saving");
+      if (result.outcome === "stale") {
+        return;
+      }
 
-      try {
-        if (currentPostId) {
-          // Update existing post for the specific locale
-          const res = await postApi.updatePost({
-            postId: currentPostId,
-            locale: currentLocale,
-            title: content.title,
-            text: content.text,
-            content: content.html,
-            markdown: content.markdown,
-            contentVersion: content.contentVersion,
-            blocks: content.blocks,
-            aiContext: content.aiContext,
-            hero: content.hero,
-            seo: content.seo,
-          });
-
-          if (res.success) {
-            lastSavedHash.current = hash;
-            setStatus("saved");
-            setLastSavedAt(new Date());
-            if (!isAutoSave) {
-              toast.success(`Post updated (${currentLocale.toUpperCase()}) successfully!`);
-            }
-          } else {
-            setStatus("error");
-            toast.error(res.message || "Error updating post");
-          }
-        } else {
-          // Create new post
-          const res = await postApi.createPost({
-            title: content.title,
-            locale: currentLocale,
-            text: content.text,
-            content: content.html,
-            markdown: content.markdown,
-            contentVersion: content.contentVersion,
-            blocks: content.blocks,
-            aiContext: content.aiContext,
-            hero: content.hero,
-            seo: content.seo,
-          });
-
-          if (res.success) {
-            lastSavedHash.current = hash;
-            postIdRef.current = res.data.post._id;
-            setStatus("saved");
-            setLastSavedAt(new Date());
-
-            // Update URL with new post ID and preserve active locale
-            const params = new URLSearchParams();
-            params.set("id", res.data.post._id);
-            if (currentLocale && currentLocale !== "en") {
-              params.set("locale", currentLocale);
-            }
-            router.push(`${pathname}?${params.toString()}`);
-
-            if (!isAutoSave) {
-              toast.success("Post created successfully!");
-            }
-          } else {
-            setStatus("error");
-            toast.error(res.message || "Error creating post");
-          }
+      if (result.outcome === "created" && result.postId) {
+        postIdRef.current = result.postId;
+        const currentLocale = localeRef.current;
+        const params = new URLSearchParams();
+        params.set("id", result.postId);
+        if (currentLocale && currentLocale !== "en") {
+          params.set("locale", currentLocale);
         }
-      } catch (err: unknown) {
-        const error = err as { message?: string };
-        setStatus("error");
+        router.push(`${pathname}?${params.toString()}`);
         if (!isAutoSave) {
-          toast.error(error?.message || "Failed to save post");
+          toast.success("Post created successfully!");
+        }
+      } else if (result.outcome === "saved") {
+        if (!isAutoSave) {
+          const currentLocale = localeRef.current;
+          toast.success(`Post updated (${currentLocale.toUpperCase()}) successfully!`);
+        }
+      } else if (result.outcome === "error") {
+        if (!isAutoSave || result.errorMessage) {
+          toast.error(result.errorMessage || "Failed to save post");
         }
       }
 
-      // Fade status after delay
       if (statusFadeTimer.current) clearTimeout(statusFadeTimer.current);
       statusFadeTimer.current = setTimeout(() => {
         setStatus((prev) => (prev === "saved" ? "idle" : prev));
       }, STATUS_FADE_DELAY);
     },
-    [computeHash, router, pathname],
+    [router, pathname],
   );
 
-  // ─── Reset Hash baseline (e.g. on locale switch) ───────────────────────
+  // ─── Reset Hash baseline (e.g. on locale switch or post load) ──────────
 
-  const resetHash = useCallback(
-    (newHash?: string) => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-      if (newHash !== undefined) {
-        lastSavedHash.current = newHash;
-      } else {
-        const content = getContentRef.current();
-        lastSavedHash.current = computeHash(content, localeRef.current);
-      }
+  const resetHash = useCallback((newHash?: string) => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    if (controllerRef.current) {
+      controllerRef.current.resetHash(newHash);
+    } else if (newHash === undefined) {
+      computeAutoSaveHash(getContentRef.current(), localeRef.current);
       setStatus("idle");
-    },
-    [computeHash],
-  );
+    }
+  }, []);
 
   // ─── Mark Dirty (triggers debounced auto-save) ─────────────────────────
 
@@ -200,7 +147,6 @@ export function useAutoSave(options: UseAutoSaveOptions): UseAutoSaveReturn {
 
     setStatus("unsaved");
 
-    // Reset debounce timer
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
       performSave(true);

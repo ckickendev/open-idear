@@ -18,7 +18,7 @@
 //    fully preserved in the studio so users can immediately write more articles.
 // =============================================================================
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import {
   Sparkles,
   Loader2,
@@ -67,6 +67,35 @@ export function ArticleWritingProgress({
   const hasError = stages.some((s) => s.status === "error");
   const isAllCompleted =
     stages.length > 0 && stages.every((s) => s.status === "completed");
+
+  // Sync fallback draft to localStorage ONLY when DB persistence did not return a postId
+  const syncDraftToLocalStorage = useCallback(() => {
+    if (completedArticle?.postId) return;
+    try {
+      const urlObj = completedArticle?.url ? new URL(completedArticle.url, "http://localhost") : null;
+      const draftToken = urlObj?.searchParams.get("studioDraft");
+      if (completedArticle?.draft) {
+        const serialized = JSON.stringify(completedArticle.draft);
+        if (draftToken) {
+          localStorage.setItem(`content_studio_draft_${draftToken}`, serialized);
+        }
+        localStorage.setItem("content_studio_draft", serialized);
+      } else if (draftToken) {
+        const sessionDraft = sessionStorage.getItem(`content_studio_draft_${draftToken}`);
+        if (sessionDraft) {
+          localStorage.setItem(`content_studio_draft_${draftToken}`, sessionDraft);
+        }
+      }
+    } catch (e) {
+      console.warn("[ArticleWritingProgress] sync to localStorage warning:", e);
+    }
+  }, [completedArticle]);
+
+  useEffect(() => {
+    if (isAllCompleted) {
+      syncDraftToLocalStorage();
+    }
+  }, [isAllCompleted, syncDraftToLocalStorage]);
 
   useEffect(() => {
     if (isAllCompleted || hasError) return;
@@ -147,6 +176,7 @@ export function ArticleWritingProgress({
                   href={editorUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={syncDraftToLocalStorage}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-primary text-primary-foreground hover:brightness-105 active:scale-[0.98] transition-all shadow-md shadow-primary/25 cursor-pointer"
                 >
                   <span>Open in Editor (New Tab)</span>
@@ -317,6 +347,7 @@ export function ArticleWritingProgress({
               href={editorUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={syncDraftToLocalStorage}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-primary text-primary-foreground hover:brightness-105 transition-all shadow-xs cursor-pointer"
             >
               <span>Open Editor</span>

@@ -1,0 +1,353 @@
+// =============================================================================
+//  AI CONTENT STUDIO — PURE API CLIENT & ERROR CLASSIFICATION
+//  src/features/content-studio/api/contentStudioClient.ts
+//
+//  Sprint 3 Phase 0 (S2-INT-08):
+//  - Zero fabricated fallback ideas, hardware slugs, briefs, or outlines.
+//  - Surfaces structured, secret-redacted ContentStudioApiError responses for
+//    401, 403, 429, 503, network errors, and other 4xx/5xx API failures.
+// =============================================================================
+
+import type {
+  GenerateIdeasRequest,
+  GenerateIdeasResponse,
+  GenerateBriefRequest,
+  GenerateBriefResponse,
+  GenerateOutlineRequest,
+  ContentIdea,
+  ContentBrief,
+  ContentOutline,
+  ContentIntelligence,
+} from "../types/contentStudio.types.ts";
+
+export interface ContentStudioTransportResponse<T = unknown> {
+  success: boolean;
+  data: T;
+  status: number;
+  message?: string;
+}
+
+export type ContentStudioPostFn = <T = unknown>(
+  url: string,
+  data?: unknown
+) => Promise<ContentStudioTransportResponse<T>>;
+
+export type ContentStudioErrorCode =
+  | "UNAUTHORIZED"
+  | "FORBIDDEN"
+  | "RATE_LIMITED"
+  | "SERVICE_UNAVAILABLE"
+  | "NETWORK_ERROR"
+  | "API_ERROR";
+
+export class ContentStudioApiError extends Error {
+  readonly status: number;
+  readonly code: ContentStudioErrorCode;
+  readonly retryable: boolean;
+  readonly retryAfterSeconds?: number;
+
+  constructor(params: {
+    status: number;
+    code: ContentStudioErrorCode;
+    message: string;
+    retryable: boolean;
+    retryAfterSeconds?: number;
+  }) {
+    super(params.message);
+    this.name = "ContentStudioApiError";
+    this.status = params.status;
+    this.code = params.code;
+    this.retryable = params.retryable;
+    if (params.retryAfterSeconds !== undefined) {
+      this.retryAfterSeconds = params.retryAfterSeconds;
+    }
+  }
+}
+
+const NETWORK_ERROR_REGEX =
+  /network error|failed to fetch|load failed|econnrefused|enotfound|etimedout|timeout|socket hang up|err_network/i;
+
+/**
+ * Redacts credentials, tokens, connection strings, and stack traces so
+ * client-visible error messages remain safe and actionable.
+ */
+export function sanitizeContentStudioErrorMessage(
+  rawMessage: unknown,
+  fallback: string
+): string {
+  if (typeof rawMessage !== "string") return fallback;
+  const firstLine = rawMessage.split(/\r?\n/)[0]?.trim() || "";
+  if (!firstLine) return fallback;
+
+  if (/^\s*at\s+\S+\s*\(/.test(firstLine)) {
+    return fallback;
+  }
+
+  const redacted = firstLine
+    .replace(/Bearer\s+[A-Za-z0-9._\-+/=]+/gi, "Bearer [REDACTED]")
+    .replace(/AIza[0-9A-Za-z\-_]{16,}/g, "[REDACTED_API_KEY]")
+    .replace(/sk-[A-Za-z0-9\-_]{16,}/g, "[REDACTED_API_KEY]")
+    .replace(/mongodb(?:\+srv)?:\/\/[^\s"']+/gi, "[REDACTED_DB_URI]")
+    .replace(/([?&]key=)[^&\s]+/gi, "$1[REDACTED]")
+    .slice(0, 240)
+    .trim();
+
+  return redacted || fallback;
+}
+
+/**
+ * Normalizes failed API responses or thrown transport errors into a structured
+ * ContentStudioApiError preserving HTTP status semantics.
+ */
+export function toContentStudioApiError(
+  input: {
+    status?: number;
+    message?: unknown;
+    retryAfterSeconds?: number;
+  },
+  defaultContextMessage: string
+): ContentStudioApiError {
+  const rawMessage = typeof input.message === "string" ? input.message : "";
+  const status = typeof input.status === "number" ? input.status : 0;
+
+  if (status === 401) {
+    return new ContentStudioApiError({
+      status: 401,
+      code: "UNAUTHORIZED",
+      retryable: false,
+      message: sanitizeContentStudioErrorMessage(
+        rawMessage,
+        "Your session has expired. Please sign in again to continue."
+      ),
+    });
+  }
+
+  if (status === 403) {
+    return new ContentStudioApiError({
+      status: 403,
+      code: "FORBIDDEN",
+      retryable: false,
+      message: sanitizeContentStudioErrorMessage(
+        rawMessage,
+        "You do not have permission to perform this Content Studio action."
+      ),
+    });
+  }
+
+  if (status === 429) {
+    return new ContentStudioApiError({
+      status: 429,
+      code: "RATE_LIMITED",
+      retryable: true,
+      retryAfterSeconds: input.retryAfterSeconds,
+      message: sanitizeContentStudioErrorMessage(
+        rawMessage,
+        "Too many AI requests. Please wait a moment before retrying."
+      ),
+    });
+  }
+
+  if (status === 503) {
+    return new ContentStudioApiError({
+      status: 503,
+      code: "SERVICE_UNAVAILABLE",
+      retryable: true,
+      retryAfterSeconds: input.retryAfterSeconds,
+      message: sanitizeContentStudioErrorMessage(
+        rawMessage,
+        "AI service is temporarily busy or unavailable. Please retry shortly."
+      ),
+    });
+  }
+
+  if (status === 0 || (status === 500 && NETWORK_ERROR_REGEX.test(rawMessage))) {
+    return new ContentStudioApiError({
+      status: 0,
+      code: "NETWORK_ERROR",
+      retryable: true,
+      message: "Connection to the AI service failed. Please check your network and try again.",
+    });
+  }
+
+  const isServerError = status >= 500;
+  return new ContentStudioApiError({
+    status: status || 500,
+    code: "API_ERROR",
+    retryable: isServerError,
+    message: sanitizeContentStudioErrorMessage(rawMessage, defaultContextMessage),
+  });
+}
+
+function normalizeThrownError(
+  err: unknown,
+  defaultContextMessage: string
+): ContentStudioApiError {
+  if (err instanceof ContentStudioApiError) {
+    return err;
+  }
+  const anyErr = err as {
+    status?: number;
+    response?: {
+      status?: number;
+      headers?: Record<string, string>;
+      data?: { error?: string; message?: string; retryAfter?: number };
+    };
+    message?: string;
+  };
+  const status = anyErr?.response?.status ?? anyErr?.status ?? 0;
+  const retryAfterHeader = anyErr?.response?.headers?.["retry-after"];
+  const retryAfterParsed = retryAfterHeader
+    ? Number.parseInt(retryAfterHeader, 10)
+    : anyErr?.response?.data?.retryAfter;
+  const rawMessage =
+    anyErr?.response?.data?.error ||
+    anyErr?.response?.data?.message ||
+    anyErr?.message ||
+    "";
+
+  return toContentStudioApiError(
+    {
+      status,
+      message: rawMessage,
+      retryAfterSeconds: Number.isFinite(retryAfterParsed) ? retryAfterParsed : undefined,
+    },
+    defaultContextMessage
+  );
+}
+
+export function createContentStudioApi(postFn: ContentStudioPostFn) {
+  return {
+    async generateIdeas(payload: GenerateIdeasRequest): Promise<{
+      ideas: ContentIdea[];
+      intelligence?: ContentIntelligence;
+    }> {
+      let res: ContentStudioTransportResponse<GenerateIdeasResponse>;
+      try {
+        res = await postFn<GenerateIdeasResponse>(
+          "/ai/v1/content-studio/ideas",
+          payload
+        );
+      } catch (err) {
+        throw normalizeThrownError(
+          err,
+          "Failed to generate content ideas. Please try again."
+        );
+      }
+
+      if (!res.success) {
+        throw toContentStudioApiError(
+          { status: res.status, message: res.message },
+          "Failed to generate content ideas. Please try again."
+        );
+      }
+
+      if (!Array.isArray(res.data?.ideas) || res.data.ideas.length === 0) {
+        throw new ContentStudioApiError({
+          status: res.status || 502,
+          code: "API_ERROR",
+          retryable: true,
+          message: "The AI service returned no content ideas. Please try again.",
+        });
+      }
+
+      return {
+        ideas: res.data.ideas,
+        intelligence: res.data.intelligence,
+      };
+    },
+
+    async getContentIntelligence(
+      topic: string
+    ): Promise<ContentIntelligence | null> {
+      let res: ContentStudioTransportResponse<{ intelligence?: ContentIntelligence }>;
+      try {
+        res = await postFn<{ intelligence?: ContentIntelligence }>(
+          "/ai/v1/content-studio/intelligence",
+          { topic }
+        );
+      } catch (err) {
+        throw normalizeThrownError(
+          err,
+          "Failed to analyze content inventory. Please try again."
+        );
+      }
+
+      if (!res.success) {
+        throw toContentStudioApiError(
+          { status: res.status, message: res.message },
+          "Failed to analyze content inventory. Please try again."
+        );
+      }
+
+      return res.data?.intelligence ?? null;
+    },
+
+    async generateBrief(payload: GenerateBriefRequest): Promise<ContentBrief> {
+      let res: ContentStudioTransportResponse<GenerateBriefResponse>;
+      try {
+        res = await postFn<GenerateBriefResponse>(
+          "/ai/v1/content-studio/brief",
+          payload
+        );
+      } catch (err) {
+        throw normalizeThrownError(
+          err,
+          "Failed to generate content brief. Please try again."
+        );
+      }
+
+      if (!res.success) {
+        throw toContentStudioApiError(
+          { status: res.status, message: res.message },
+          "Failed to generate content brief. Please try again."
+        );
+      }
+
+      if (!res.data?.brief) {
+        throw new ContentStudioApiError({
+          status: res.status || 502,
+          code: "API_ERROR",
+          retryable: true,
+          message: "The AI service returned an empty content brief. Please try again.",
+        });
+      }
+
+      return res.data.brief;
+    },
+
+    async generateOutline(
+      payload: GenerateOutlineRequest
+    ): Promise<ContentOutline> {
+      let res: ContentStudioTransportResponse<{ outline?: ContentOutline }>;
+      try {
+        res = await postFn<{ outline?: ContentOutline }>(
+          "/ai/v1/content-studio/outline",
+          payload
+        );
+      } catch (err) {
+        throw normalizeThrownError(
+          err,
+          "Failed to generate content outline. Please try again."
+        );
+      }
+
+      if (!res.success) {
+        throw toContentStudioApiError(
+          { status: res.status, message: res.message },
+          "Failed to generate content outline. Please try again."
+        );
+      }
+
+      if (!res.data?.outline || !Array.isArray(res.data.outline.sections)) {
+        throw new ContentStudioApiError({
+          status: res.status || 502,
+          code: "API_ERROR",
+          retryable: true,
+          message: "The AI service returned an incomplete outline. Please try again.",
+        });
+      }
+
+      return res.data.outline;
+    },
+  };
+}

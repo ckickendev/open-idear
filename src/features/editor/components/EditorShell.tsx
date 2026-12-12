@@ -18,6 +18,10 @@ import { useContentMetrics } from "@/features/seo/hooks/useContentMetrics";
 import { useAIPlanner, AIPlannerView, AIImageGeneratorView, AIImageEditorView, AIDiagramView, ImageEnhancementReviewModal, useImageEnhancementReview, AIGenerationModal, OneClickPublisherModal, type PipelineData, type PublisherResponse, aiApi } from "@/features/ai";
 import { toEditorHtml } from "@/features/ai/utils/contentTransformer";
 import { mergeAiDraftWithExistingEditorImages } from "../utils/editorImagePreservation";
+import {
+  resolvePostEditorContent,
+  isSafeImageUrl,
+} from "../utils/studioHandoff";
 import { LivePreviewSystem } from "@/features/preview";
 import { useTranslation } from "@/app/hook/useTranslation";
 import { useLanguageStore } from "@/store/useLanguage";
@@ -413,6 +417,7 @@ export default function EditorShell() {
   } = usePostEditor({
     placeholder: "Start writing your ideas...",
     onContentChange: () => {
+      hasUserEditedRef.current = true;
       // When editor content changes, mark auto-save as dirty
       if (postId) {
         autoSave.markDirty();
@@ -472,7 +477,10 @@ export default function EditorShell() {
 
   const [generatedMarkdown, setGeneratedMarkdown] = useState<string>("");
   const [generatedAiContext, setGeneratedAiContext] = useState<Record<string, unknown> | null>(null);
+  const [loadedSeo, setLoadedSeo] = useState<Record<string, unknown> | null>(null);
+  const hasUserEditedRef = useRef(false);
 
+  // Kept only for explicit AI preview panels (never sent over autosave to overwrite rich HTML)
   const getCurrentArticleMarkdown = useCallback(() => {
     if (editor && !editor.isEmpty) {
       const html = editor.getHTML();
@@ -519,11 +527,18 @@ export default function EditorShell() {
       title,
       html: getHTML(),
       text: getText().replace(/\n+/g, " ").trim(),
-      ...(getCurrentArticleMarkdown() ? {
-        markdown: getCurrentArticleMarkdown(),
-        aiContext: generatedAiContext || undefined,
-        contentVersion: "blocks-v1" as const,
-      } : {}),
+      description: descriptionPublic,
+      ...(generatedAiContext ? { aiContext: generatedAiContext } : {}),
+      ...(loadedSeo ? { seo: loadedSeo } : {}),
+      ...(imagePublic && isSafeImageUrl(imagePublic)
+        ? {
+            hero: {
+              title,
+              subtitle: descriptionPublic,
+              image: { src: imagePublic, alt: title },
+            },
+          }
+        : {}),
     }),
     enabled: !!postId,
   });
@@ -630,48 +645,35 @@ function convertBlocksToHtml(blocks: any[]): string {
     .join("\n");
 }
 
-function resolvePostEditorContent(post: any): { html: string; markdown: string } {
-  if (!post) return { html: "", markdown: "" };
-
-  // 1. Pristine Markdown from ArticleVersion or post.markdown
-  if (post.markdown && typeof post.markdown === "string" && post.markdown.trim()) {
-    const html = toEditorHtml(post.markdown);
-    return { html, markdown: post.markdown };
-  }
-
-  const rawContent = post.content || "";
-
-  // 2. Structured blocks with headings if content is unparsed or corrupted
-  const hasHtmlHeadings = /<h[1-6][^>]*>/i.test(rawContent);
-  const blocksHaveHeadings = Array.isArray(post.blocks) && post.blocks.some((b: any) => b.type === "heading");
-
-  if (!hasHtmlHeadings && blocksHaveHeadings) {
-    const htmlFromBlocks = convertBlocksToHtml(post.blocks);
-    if (htmlFromBlocks) {
-      return { html: htmlFromBlocks, markdown: "" };
+function getStudioDraftRaw(draftToken?: string | null): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    if (draftToken) {
+      return (
+        sessionStorage.getItem(`content_studio_draft_${draftToken}`) ||
+        localStorage.getItem(`content_studio_draft_${draftToken}`)
+      );
     }
+    return sessionStorage.getItem("content_studio_draft") || localStorage.getItem("content_studio_draft");
+  } catch {
+    return null;
   }
+}
 
-  // 3. Raw markdown string stored in post.content
-  if (/#{1,6}\s+/.test(rawContent) || /^\s*#[^#]/.test(rawContent)) {
-    let md = rawContent;
-    if (md.includes("<p") || md.includes("<h") || md.includes("<br")) {
-      md = md
-        .replace(/\r\n/g, "\n")
-        .replace(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/gi, "\n\n## $1\n\n")
-        .replace(/<p[^>]*>([\s\S]*?)<\/p>/gi, "$1\n\n")
-        .replace(/<br\s*\/?>/gi, "\n")
-        .replace(/<li[^>]*>([\s\S]*?)<\/li>/gi, "* $1\n")
-        .replace(/<[^>]+>/g, " ")
-        .replace(/\n{3,}/g, "\n\n")
-        .trim();
+function clearStudioDraft(draftToken?: string | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (draftToken) {
+      sessionStorage.removeItem(`content_studio_draft_${draftToken}`);
+      localStorage.removeItem(`content_studio_draft_${draftToken}`);
     }
-    const html = toEditorHtml(md);
-    return { html, markdown: md };
-  }
-
-  // 4. Content is already valid HTML
-  return { html: rawContent, markdown: "" };
+  } catch {}
+  try {
+    sessionStorage.removeItem("content_studio_draft");
+  } catch {}
+  try {
+    localStorage.removeItem("content_studio_draft");
+  } catch {}
 }
 
   // ─── Track fetched post for editor sync ──────────────────────────────
@@ -681,37 +683,41 @@ function resolvePostEditorContent(post: any): { html: string; markdown: string }
   // Sync post content into TipTap editor whenever editor becomes ready or loadedPost updates
   useEffect(() => {
     if (editor) {
+      const draftToken = searchParams.get("studioDraft");
       if (loadedPost) {
         const key = `${loadedPost._id || loadedPost.title}::${editorLocale}`;
-        if (contentAppliedKeyRef.current !== key) {
-          const resolved = resolvePostEditorContent(loadedPost);
+        if (contentAppliedKeyRef.current !== key && !hasUserEditedRef.current) {
+          const resolved = resolvePostEditorContent(loadedPost, toEditorHtml, convertBlocksToHtml);
           if (resolved.html) {
             editor.commands.setContent(resolved.html, { emitUpdate: false });
             contentAppliedKeyRef.current = key;
-            try {
-              sessionStorage.removeItem("content_studio_draft");
-            } catch {}
+            clearStudioDraft(draftToken);
           }
           if (resolved.markdown) {
             setGeneratedMarkdown(resolved.markdown);
           }
         }
-      } else if (!searchParams.get("id")) {
-        // Immediate fallback: load studio draft from sessionStorage if editor mounted asynchronously
+      } else if (!searchParams.get("id") && !hasUserEditedRef.current) {
+        // Immediate fallback: load studio draft from storage if editor mounted asynchronously
         try {
-          const studioDraftRaw = sessionStorage.getItem("content_studio_draft");
+          const studioDraftRaw = getStudioDraftRaw(draftToken);
           if (studioDraftRaw) {
             const draft = JSON.parse(studioDraftRaw);
             if (draft.title) setTitle(draft.title);
             if (draft.description) setDescriptionPublic(draft.description);
             if (draft.category) setCategoryPublic(draft.category);
-            const resolved = resolvePostEditorContent(draft);
+            if (draft.image || draft.hero?.image?.src) {
+              setImagePublic(draft.image || draft.hero?.image?.src || null);
+            }
+            if (draft.seo) setLoadedSeo(draft.seo);
+            if (draft.aiContext) setGeneratedAiContext(draft.aiContext);
+            const resolved = resolvePostEditorContent(draft, toEditorHtml, convertBlocksToHtml);
             if (resolved.markdown) setGeneratedMarkdown(resolved.markdown);
             setLoadedPost(draft);
             if (resolved.html) {
               editor.commands.setContent(resolved.html, { emitUpdate: false });
               contentAppliedKeyRef.current = `${draft._id || draft.title}::${editorLocale}`;
-              sessionStorage.removeItem("content_studio_draft");
+              clearStudioDraft(draftToken);
             }
           }
         } catch (e) {
@@ -755,18 +761,17 @@ function resolvePostEditorContent(post: any): { html: string; markdown: string }
           setSeriesPublic(
             typeof post.series === "object" ? post.series?._id || "" : post.series || ""
           );
-          let studioDraftImage: string | null = null;
-          try {
-            const raw = sessionStorage.getItem("content_studio_draft");
-            if (raw) studioDraftImage = JSON.parse(raw)?.image || null;
-          } catch {}
           const imgVal =
             (typeof post.image === "object" ? post.image?.url || null : post.image || null) ||
-            studioDraftImage ||
+            post.hero?.image?.src ||
+            post.translation?.hero?.image?.src ||
             null;
           setImagePublic(imgVal);
           const bgVal = post.background || post.hero?.background || post.translation?.background || post.translation?.hero?.background || "";
           setBackgroundPublic(bgVal);
+          setLoadedSeo(post.seo || post.translation?.seo || null);
+          setGeneratedAiContext(post.aiContext || post.translation?.aiContext || null);
+          hasUserEditedRef.current = false;
 
           // Update available locales status
           const translations: any[] = post.translations || [];
@@ -804,45 +809,20 @@ function resolvePostEditorContent(post: any): { html: string; markdown: string }
             contentAppliedKeyRef.current = `${targetPostId}::${resolvedLocale}`;
             autoSave.resetHash(`${resolvedLocale}::::`);
           } else {
-            let studioDraft: any = null;
-            try {
-              const studioDraftRaw = sessionStorage.getItem("content_studio_draft");
-              if (studioDraftRaw) {
-                studioDraft = JSON.parse(studioDraftRaw);
-              }
-            } catch {}
-
-            const finalTitle = post.title || studioDraft?.title || "";
-            const finalDesc = post.description || studioDraft?.description || "";
-            const finalCat =
-              (typeof post.category === "object" ? post.category?._id : post.category) ||
-              studioDraft?.category ||
-              "";
-
-            setTitle(finalTitle);
-            setDescriptionPublic(finalDesc);
-            if (finalCat) setCategoryPublic(finalCat);
+            setTitle(post.title || "");
+            setDescriptionPublic(post.description || "");
             publishHook.setIsPublished(!!post.published);
 
-            let resolved = resolvePostEditorContent(post);
-            if ((!resolved.html || resolved.html.trim() === "") && studioDraft) {
-              resolved = resolvePostEditorContent(studioDraft);
-              post.content = studioDraft.content || post.content;
-              post.markdown = studioDraft.markdown || post.markdown;
-              post.blocks = studioDraft.blocks || post.blocks;
-            }
-
+            const resolved = resolvePostEditorContent(post, toEditorHtml, convertBlocksToHtml);
             setGeneratedMarkdown(resolved.markdown);
 
             if (editor) {
               editor.commands.setContent(resolved.html, { emitUpdate: false });
               contentAppliedKeyRef.current = `${targetPostId}::${resolvedLocale}`;
             }
-            autoSave.resetHash(`${resolvedLocale}::${finalTitle}::${resolved.html}`);
+            autoSave.resetHash(`${resolvedLocale}::${post.title || ""}::${resolved.html}`);
 
-            try {
-              sessionStorage.removeItem("content_studio_draft");
-            } catch {}
+            clearStudioDraft(searchParams.get("studioDraft"));
           }
 
           setLoadedPost(post);
@@ -954,23 +934,28 @@ function resolvePostEditorContent(post: any): { html: string; markdown: string }
         setPostId(currentPostId);
         if (!currentPostId) {
           loadedLocaleRef.current = null;
+          hasUserEditedRef.current = false;
+          const draftToken = searchParams.get("studioDraft");
           try {
-            const studioDraftRaw = sessionStorage.getItem("content_studio_draft");
+            const studioDraftRaw = getStudioDraftRaw(draftToken);
             if (studioDraftRaw) {
               const draft = JSON.parse(studioDraftRaw);
               if (draft.title) setTitle(draft.title);
               if (draft.description) setDescriptionPublic(draft.description);
               if (draft.category) setCategoryPublic(draft.category);
-              const resolved = resolvePostEditorContent(draft);
+              if (draft.image || draft.hero?.image?.src) {
+                setImagePublic(draft.image || draft.hero?.image?.src || null);
+              }
+              if (draft.seo) setLoadedSeo(draft.seo);
+              if (draft.aiContext) setGeneratedAiContext(draft.aiContext);
+              const resolved = resolvePostEditorContent(draft, toEditorHtml, convertBlocksToHtml);
               if (resolved.markdown) setGeneratedMarkdown(resolved.markdown);
               setLoadedPost(draft);
               if (editor && resolved.html) {
                 const draftKey = `${draft._id || draft.title}::${localeParam || editorLocale}`;
                 editor.commands.setContent(resolved.html, { emitUpdate: false });
                 contentAppliedKeyRef.current = draftKey;
-                try {
-                  sessionStorage.removeItem("content_studio_draft");
-                } catch {}
+                clearStudioDraft(draftToken);
               }
               setPageLoading(false);
               return;
@@ -986,6 +971,7 @@ function resolvePostEditorContent(post: any): { html: string; markdown: string }
           setImagePublic(null);
           setBackgroundPublic("");
           setLoadedPost(null);
+          setLoadedSeo(null);
           setIsNewTranslationDraft(false);
           setLocalesStatus({});
           setGeneratedMarkdown("");
@@ -1623,6 +1609,8 @@ function resolvePostEditorContent(post: any): { html: string; markdown: string }
         setImagePublic(null);
         setBackgroundPublic("");
         setLoadedPost(null);
+        setLoadedSeo(null);
+        hasUserEditedRef.current = false;
         setIsNewTranslationDraft(false);
         setLocalesStatus({});
         setGeneratedMarkdown("");
@@ -1718,7 +1706,7 @@ function resolvePostEditorContent(post: any): { html: string; markdown: string }
       }
 
       const src = resPost.data.post;
-      const resolved = resolvePostEditorContent(src);
+      const resolved = resolvePostEditorContent(src, toEditorHtml, convertBlocksToHtml);
       const sourceContent = resolved.markdown || src.markdown || src.content || "";
       if (!sourceContent.trim() && !src.title?.trim()) {
         toast.error(t("editor.banner.no_content", { source: sourceLabel }));

@@ -37,6 +37,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import BunnyPlayer, { BunnyPlayerRef } from "@/components/video/BunnyPlayer";
+import { sanitizeArticleHtml } from "@/lib/security/sanitizeHtml";
 import { toast } from "sonner";
 import {
   KnowledgeCheck,
@@ -606,7 +607,9 @@ const WatchPage = () => {
                     <h2 className="text-3xl font-bold mb-6">{currentLesson.title}</h2>
                     <div
                       className="prose max-w-none text-foreground"
-                      dangerouslySetInnerHTML={{ __html: currentLesson.content }}
+                      dangerouslySetInnerHTML={{
+                        __html: sanitizeArticleHtml(currentLesson.content),
+                      }}
                     />
                   </div>
                 )}

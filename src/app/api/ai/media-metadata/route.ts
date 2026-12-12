@@ -1,10 +1,18 @@
 import { NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import {
+  redactSensitiveError,
+  validateSafeImageUrl,
+  verifyServerAuth,
+} from "@/lib/ai/serverAuth";
 
 // ═══════════════════════════════════════════════════════════════════
 //  POST /api/ai/media-metadata
 //  Generate alt text, description, and tags for an image via Gemini
+//  Protected by Express JWT verification + SSRF-safe HTTPS image fetch
 // ═══════════════════════════════════════════════════════════════════
+
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB
 
 const SYSTEM_PROMPT = `You are an accessibility and SEO expert analyzing images for a content platform.
 
@@ -22,27 +30,32 @@ Respond ONLY with valid JSON in this exact format:
 
 export async function POST(request: Request) {
   try {
+    const auth = await verifyServerAuth(request);
+    if (!auth.ok) {
+      return auth.response;
+    }
+
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return NextResponse.json(
-        { error: "GEMINI_API_KEY not configured" },
-        { status: 500 }
+        { error: "AI metadata service is not configured" },
+        { status: 503 }
       );
     }
 
-    const { imageUrl } = await request.json();
-    if (!imageUrl) {
+    const body = await request.json().catch(() => ({}));
+    const urlValidation = validateSafeImageUrl(body?.imageUrl);
+    if (!urlValidation.ok) {
       return NextResponse.json(
-        { error: "imageUrl is required" },
+        { error: urlValidation.error },
         { status: 400 }
       );
     }
 
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
-
-    // Fetch the image and convert to base64 for Gemini inline_data
-    const imageResponse = await fetch(imageUrl);
+    // Fetch the image with redirect disabled to prevent SSRF redirect bypasses
+    const imageResponse = await fetch(urlValidation.url.toString(), {
+      redirect: "error",
+    });
     if (!imageResponse.ok) {
       return NextResponse.json(
         { error: "Failed to fetch image from URL" },
@@ -50,17 +63,40 @@ export async function POST(request: Request) {
       );
     }
 
+    const contentType = (imageResponse.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    if (!contentType.startsWith("image/")) {
+      return NextResponse.json(
+        { error: "URL did not return a valid image content type" },
+        { status: 400 }
+      );
+    }
+
+    const contentLengthHeader = imageResponse.headers.get("content-length");
+    if (contentLengthHeader && Number(contentLengthHeader) > MAX_IMAGE_BYTES) {
+      return NextResponse.json(
+        { error: "Image exceeds maximum allowed size of 10MB" },
+        { status: 413 }
+      );
+    }
+
     const imageBuffer = await imageResponse.arrayBuffer();
+    if (imageBuffer.byteLength > MAX_IMAGE_BYTES) {
+      return NextResponse.json(
+        { error: "Image exceeds maximum allowed size of 10MB" },
+        { status: 413 }
+      );
+    }
+
     const base64Image = Buffer.from(imageBuffer).toString("base64");
-    const mimeType =
-      imageResponse.headers.get("content-type") || "image/jpeg";
+    const genAI = new GoogleGenerativeAI(apiKey.trim());
+    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
 
     const result = await model.generateContent([
       SYSTEM_PROMPT,
       {
         inlineData: {
           data: base64Image,
-          mimeType,
+          mimeType: contentType,
         },
       },
     ]);
@@ -85,11 +121,9 @@ export async function POST(request: Request) {
       },
     });
   } catch (error: unknown) {
-    const message =
-      error instanceof Error ? error.message : "Unknown error";
-    console.error("AI media metadata error:", message);
+    console.error("AI media metadata error:", redactSensitiveError(error));
     return NextResponse.json(
-      { error: "Failed to generate metadata", details: message },
+      { error: "Failed to generate image metadata" },
       { status: 500 }
     );
   }

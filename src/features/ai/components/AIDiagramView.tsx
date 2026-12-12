@@ -44,9 +44,13 @@ function MermaidRenderer({ code }: { code: string }) {
     if (!code || !containerRef.current) return;
     setRenderError(null);
 
-    // Create unique ID for this render to avoid conflicts
-    const uniqueId = `mermaid-${Math.random().toString(36).substr(2, 9)}`;
-    containerRef.current.innerHTML = `<div class="mermaid" id="${uniqueId}">${code}</div>`;
+    // Create unique ID for this render and assign textContent safely (never raw innerHTML)
+    const uniqueId = `mermaid-${Math.random().toString(36).slice(2, 11)}`;
+    const mermaidNode = document.createElement("div");
+    mermaidNode.className = "mermaid";
+    mermaidNode.id = uniqueId;
+    mermaidNode.textContent = code;
+    containerRef.current.replaceChildren(mermaidNode);
 
     const initializeAndRender = () => {
       try {
@@ -54,7 +58,7 @@ function MermaidRenderer({ code }: { code: string }) {
         m.initialize({
           startOnLoad: false,
           theme: "dark",
-          securityLevel: "loose",
+          securityLevel: "strict",
           themeVariables: {
             background: "#1e1e2e",
             primaryColor: "#cba6f7",

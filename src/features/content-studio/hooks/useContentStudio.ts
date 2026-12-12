@@ -15,11 +15,15 @@
 import { useCallback, useMemo, useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { contentStudioApi } from "../api/contentStudio.api";
-import { aiApi, type PlannerResponse } from "@/features/ai/api/ai.api";
+import {
+  contentStudioApi,
+  sanitizeContentStudioErrorMessage,
+} from "../api/contentStudio.api";
+import { aiApi } from "@/features/ai/api/ai.api";
 import { postApi } from "@/features/ideas/api/post.api";
 import { categoryApi } from "@/features/categories/api/category.api";
 import { toEditorHtml } from "@/features/ai/utils/contentTransformer";
+import { buildStudioDraftPayload } from "@/features/editor/utils/studioHandoff";
 import { aiVisualApi } from "@/features/ai-visual";
 import { useLanguageStore } from "@/store/useLanguage";
 import {
@@ -141,6 +145,7 @@ export function useContentStudio(): UseContentStudioReturn {
   const store = useContentStudioStore();
   const [streamChunkText, setStreamChunkText] = useState("");
   const abortControllerRef = useRef<AbortController | null>(null);
+  const isGeneratingArticleRef = useRef(false);
 
   // Load existing system categories on mount
   useEffect(() => {
@@ -311,12 +316,13 @@ export function useContentStudio(): UseContentStudioReturn {
         store.setBrief(idea.id, brief, force);
         return brief;
       } catch (err: unknown) {
-        const msg =
-          err instanceof Error
-            ? err.message
-            : "Failed to infer content brief suggestions.";
+        const msg = sanitizeContentStudioErrorMessage(
+          err instanceof Error ? err.message : "",
+          "Failed to generate content brief suggestions. Please try again."
+        );
         store.setBriefError(msg);
-        return store.briefs[idea.id] || null;
+        toast.error(msg);
+        return null;
       } finally {
         store.setIsGeneratingBrief(false);
       }
@@ -437,8 +443,10 @@ export function useContentStudio(): UseContentStudioReturn {
   const regenerateBriefSuggestions = useCallback(async () => {
     if (!currentIdea) return;
     toast.info("Regenerating AI brief specifications...");
-    await generateBriefForIdea(currentIdea, true);
-    toast.success("Brief suggestions updated!");
+    const updated = await generateBriefForIdea(currentIdea, true);
+    if (updated) {
+      toast.success("Brief suggestions updated!");
+    }
   }, [currentIdea, generateBriefForIdea]);
 
   const backToIdeas = useCallback(() => {
@@ -527,8 +535,10 @@ export function useContentStudio(): UseContentStudioReturn {
   const regenerateOutline = useCallback(async () => {
     if (!currentIdea || !currentBrief) return;
     toast.info("Regenerating article outline...");
-    await generateOutlineForIdea(currentIdea, currentBrief, true);
-    toast.success("Outline updated!");
+    const updated = await generateOutlineForIdea(currentIdea, currentBrief, true);
+    if (updated) {
+      toast.success("Outline updated!");
+    }
   }, [currentIdea, currentBrief, generateOutlineForIdea]);
 
   const backToBrief = useCallback(() => {
@@ -651,11 +661,15 @@ export function useContentStudio(): UseContentStudioReturn {
   // ─── STEP 4: Article Generation Workflow ──────────────────────────────────
 
   const generateArticle = useCallback(async () => {
+    if (isGeneratingArticleRef.current) {
+      return;
+    }
     if (!currentIdea || !currentBrief || !currentOutline) {
       toast.error("Missing brief or outline specifications for article generation.");
       return;
     }
 
+    isGeneratingArticleRef.current = true;
     store.setStep("writing");
     store.resetWritingStages();
     store.setCompletedArticle(null);
@@ -670,74 +684,29 @@ export function useContentStudio(): UseContentStudioReturn {
       await new Promise((r) => setTimeout(r, 600)); // real validation & context compile
       store.updateWritingStage("brief", { status: "completed" });
 
-      // ── Stage 2: Building article structure ───────────────────────────────
+      // ── Stage 2: Preparing canonical outline & brief context ──────────────
       store.updateWritingStage("structure", { status: "running" });
 
-      const plannerPlan: PlannerResponse = {
-        title: currentOutline.title || currentIdea.title,
-        difficulty: (currentIdea.difficulty as any) || "intermediate",
-        estimatedReadingTime: Math.max(
-          5,
-          Math.ceil(
-            parseInt(currentBrief.length.replace(/\D/g, "") || "2500", 10) / 250
-          )
-        ),
-        keywords: currentIdea.keywords || [],
-        outline: [
-          {
-            title: "Introduction",
-            description: currentOutline.introduction,
-            level: 2,
-          },
-          ...currentOutline.sections.map((s) => ({
-            title: s.heading,
-            description: `Purpose: ${s.purpose}. Key points: ${s.keyPoints.join(", ")}`,
-            level: 2,
-          })),
-          {
-            title: "Conclusion",
-            description: currentOutline.conclusion,
-            level: 2,
-          },
-          ...(currentOutline.faq && currentOutline.faq.length > 0
-            ? [
-                {
-                  title: "Frequently Asked Questions",
-                  description: currentOutline.faq
-                    .map((f) => `Q: ${f.question} | A: ${f.answerDirection}`)
-                    .join("; "),
-                  level: 2,
-                },
-              ]
-            : []),
-        ],
-      };
-
       const langLabel = store.language === "vi" ? "Vietnamese (Tiếng Việt)" : "English";
-      const additionalInstructions = `
-Target Audience: ${currentBrief.targetAudience.join(", ")}
-Tone: ${currentBrief.tone}
-Length: ${currentBrief.length}
-Category: ${currentBrief.category}
-Objective: ${currentBrief.objective}
-Search Intent: ${currentIdea.searchIntent}
-Editorial Angle: ${currentIdea.hook || currentIdea.title}
-Target Language: ${langLabel} (Write 100% of the article strictly in ${langLabel}. Do NOT mix languages).
-`.trim();
+      const additionalInstructions = [
+        `Search Intent: ${currentIdea.searchIntent}`,
+        `Editorial Angle: ${currentIdea.hook || currentIdea.title}`,
+        `Target Language: ${langLabel} (Write 100% of the article strictly in ${langLabel}. Do NOT mix languages).`,
+      ].join("\n");
 
-      await new Promise((r) => setTimeout(r, 600));
       store.updateWritingStage("structure", { status: "completed" });
 
-      // ── Stage 3: Writing sections via AI Writer ───────────────────────────
+      // ── Stage 3: Writing sections via canonical WriterAgent stream ────────
       store.updateWritingStage("writing", { status: "running" });
 
       let articleMarkdown = "";
 
       try {
-        // Attempt streaming with existing writer architecture
+        // Send canonical ContentOutline + ContentBrief directly (no lossy PlannerResponse flattening)
         const stream = await aiApi.runWriterStream(
           {
-            plan: plannerPlan,
+            outline: currentOutline,
+            brief: currentBrief,
             additionalInstructions,
             language: store.language,
           },
@@ -781,10 +750,15 @@ Target Language: ${langLabel} (Write 100% of the article strictly in ${langLabel
           }
         }
       } catch (streamErr) {
-        console.warn(
-          "[useContentStudio] Writer stream fallback to direct generation:",
-          streamErr
+        if (controller.signal.aborted) {
+          console.info("[useContentStudio] Article generation aborted by user.");
+          return;
+        }
+        const safeErrMessage = sanitizeContentStudioErrorMessage(
+          streamErr instanceof Error ? streamErr.message : "",
+          "Failed to generate article content. Please try again."
         );
+        throw new Error(safeErrMessage);
       }
 
       // Check if user navigated away or cancelled
@@ -793,53 +767,11 @@ Target Language: ${langLabel} (Write 100% of the article strictly in ${langLabel
         return;
       }
 
-      // Resilient Fallback: If streaming was aborted, network dropped, or returned insufficient text (< 150 chars),
-      // assemble a comprehensive initial draft based on the user-approved outline so the editor is NEVER empty.
-      if (!articleMarkdown || articleMarkdown.trim().length < 150) {
-        console.info(
-          "[useContentStudio] Assembling robust outline-based draft fallback (locale: " +
-            store.language +
-            ")"
+      // Never fabricate static boilerplate when AI streaming returns empty or truncated text.
+      if (!articleMarkdown || articleMarkdown.trim().length < 50) {
+        throw new Error(
+          "Article generation returned incomplete content. Please retry."
         );
-        const isVi = store.language === "vi";
-        articleMarkdown = `
-# ${plannerPlan.title}
-
-${currentOutline.introduction}
-
-${currentOutline.sections
-  .map(
-    (sec) => `## ${sec.heading}
-
-${sec.purpose}
-
-${sec.keyPoints
-  .map(
-    (pt) =>
-      `* **${pt}**: ${
-        isVi
-          ? "Phân tích kỹ thuật chuyên sâu và hướng dẫn ứng dụng thực tế."
-          : "Practical insights, benchmarks, and actionable technical recommendations."
-      }`
-  )
-  .join("\n")}
-`
-  )
-  .join("\n\n")}
-
-## ${isVi ? "Kết luận" : "Conclusion"}
-
-${currentOutline.conclusion}
-
-${
-  currentOutline.faq && currentOutline.faq.length > 0
-    ? `## ${isVi ? "Câu hỏi thường gặp" : "Frequently Asked Questions"}\n\n` +
-      currentOutline.faq
-        .map((faq) => `### ${faq.question}\n\n${faq.answerDirection}\n`)
-        .join("\n")
-    : ""
-}
-`.trim();
       }
 
       store.updateWritingStage("writing", { status: "completed" });
@@ -913,21 +845,24 @@ ${
             .filter(Boolean)
         : ["technology"];
 
+      const canonicalPayload = buildStudioDraftPayload({
+        title: postTitle,
+        editorHtml,
+        articleMarkdown,
+        description,
+        category: currentBrief.category || "Technology",
+        tags: sanitizedTags.length > 0 ? sanitizedTags : ["technology"],
+        coverImage: resolvedCoverImage,
+        blocks: articleBlocks,
+        locale: determinedLocale,
+        topic: store.topic,
+        idea: currentIdea,
+        brief: currentBrief,
+        outline: currentOutline,
+      });
+
       try {
-        const draftRes = await postApi.createPost({
-          title: postTitle,
-          text: currentOutline.introduction,
-          content: editorHtml,
-          markdown: articleMarkdown,
-          contentVersion: "blocks-v1",
-          blocks: articleBlocks,
-          description,
-          category: currentBrief.category || "Technology",
-          tags: sanitizedTags.length > 0 ? sanitizedTags : ["technology"],
-          image: resolvedCoverImage,
-          published: false, // AI-generated content must NEVER automatically publish
-          locale: determinedLocale,
-        });
+        const draftRes = await postApi.createPost(canonicalPayload);
 
         if (draftRes.success && draftRes.data?.post?._id) {
           createdPostId = draftRes.data.post._id;
@@ -937,32 +872,39 @@ ${
         }
       } catch (saveDraftErr) {
         console.warn(
-          "[useContentStudio] Draft database save fallback to sessionStorage:",
+          "[useContentStudio] Draft database save fallback to scoped storage:",
           saveDraftErr
         );
       }
 
-      // Store in sessionStorage as guaranteed fallback for EditorShell
-      const draftPayload = {
-        title: postTitle,
-        content: editorHtml,
-        markdown: articleMarkdown,
-        description,
-        category: currentBrief.category,
-        blocks: articleBlocks,
-        contentVersion: "blocks-v1",
-        image: resolvedCoverImage,
-        published: false,
-        locale: finalLocale,
-      };
+      const fallbackDraftToken = !createdPostId
+        ? `cs_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`
+        : null;
 
-      try {
-        sessionStorage.setItem(
-          "content_studio_draft",
-          JSON.stringify(draftPayload)
-        );
-      } catch (sessionErr) {
-        console.warn("[useContentStudio] sessionStorage write warning:", sessionErr);
+      if (createdPostId) {
+        // DB draft is authoritative; clear any stale storage drafts to prevent cross-tab leakage
+        try {
+          sessionStorage.removeItem("content_studio_draft");
+          localStorage.removeItem("content_studio_draft");
+        } catch {}
+      } else {
+        // Only write fallback draft when DB creation failed, scoped by token to avoid tab collisions
+        try {
+          const payloadStr = JSON.stringify({
+            ...canonicalPayload,
+            locale: finalLocale,
+            draftToken: fallbackDraftToken,
+          });
+          if (fallbackDraftToken) {
+            sessionStorage.setItem(`content_studio_draft_${fallbackDraftToken}`, payloadStr);
+            if (store.openInNewTab) {
+              localStorage.setItem(`content_studio_draft_${fallbackDraftToken}`, payloadStr);
+            }
+          }
+          sessionStorage.setItem("content_studio_draft", payloadStr);
+        } catch (sessionErr) {
+          console.warn("[useContentStudio] storage write warning:", sessionErr);
+        }
       }
 
       store.updateWritingStage("editor", { status: "completed" });
@@ -970,7 +912,7 @@ ${
 
       const editorUrl = createdPostId
         ? `/create?id=${createdPostId}&locale=${finalLocale}`
-        : `/create?locale=${finalLocale}`;
+        : `/create?locale=${finalLocale}&studioDraft=${fallbackDraftToken}`;
 
       const completedInfo: CompletedArticleInfo = {
         postId: createdPostId,
@@ -978,6 +920,7 @@ ${
         title: postTitle,
         locale: finalLocale,
         completedAt: Date.now(),
+        draft: createdPostId ? undefined : { ...canonicalPayload, locale: finalLocale },
       };
       store.setCompletedArticle(completedInfo);
 
@@ -1029,6 +972,8 @@ ${
         status: "error",
         error: errorMsg,
       });
+    } finally {
+      isGeneratingArticleRef.current = false;
     }
   }, [
     currentIdea,

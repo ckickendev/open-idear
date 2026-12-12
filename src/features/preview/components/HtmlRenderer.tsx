@@ -17,15 +17,13 @@ import React, { useMemo, useState, useRef, useEffect } from "react";
 import { X } from "lucide-react";
 import { slugifyHeading } from "@/features/editor/hooks/useHeadingOutline";
 import { ArticleProductEmbed } from "@/features/shop/components/embed/ArticleProductEmbed";
+import {
+  buildSanitizedHtmlSegments,
+  sanitizeSafeUrl,
+  type SanitizedHtmlSegment,
+} from "@/lib/security/sanitizeHtml";
 
-interface HtmlSegment {
-  type: "html" | "product-embed";
-  content?: string;
-  productId?: string;
-  contextualLabel?: string;
-  layout?: "card" | "compact";
-  embedId?: string;
-}
+type HtmlSegment = SanitizedHtmlSegment;
 
 interface HtmlRendererProps {
   readonly html: string;
@@ -47,76 +45,9 @@ export default function HtmlRenderer({ html, isDark }: HtmlRendererProps) {
   } | null>(null);
 
   // ─── Rendering Pipeline ──────────────────────────────────────────────────────
-  // Parse HTML into text/HTML chunks and interactive product embed cards
+  // Sanitize untrusted HTML first, then parse into HTML chunks and validated product embed cards
   const processedSegments = useMemo<HtmlSegment[]>(() => {
-    if (!html) {
-      return [{ type: "html", content: "<p class='text-gray-400 italic'>No content written yet.</p>" }];
-    }
-
-    // 1. Wrap tables in responsive containers
-    let parsed = html.replace(
-      /<table([^>]*)>([\s\S]*?)<\/table>/g,
-      '<div class="responsive-table-wrapper"><table class="preview-table" $1>$2</table></div>'
-    );
-
-    // 2. Inject anchor IDs into heading elements for scroll targets
-    let headingCount = 0;
-    parsed = parsed.replace(
-      /<(h[1-6])([^>]*)>([\s\S]*?)<\/\1>/gi,
-      (match, tag, attrs, innerText) => {
-        if (/id=["']/i.test(attrs)) {
-          return match;
-        }
-        const cleanText = innerText.replace(/<[^>]*>/g, "").trim();
-        const id = slugifyHeading(cleanText, headingCount++);
-        return `<${tag}${attrs} id="${id}">${innerText}</${tag}>`;
-      }
-    );
-
-    // 3. Parse out product embeds
-    const embedRegex = /<div\s+[^>]*data-type=["'](?:product-card|product-embed)["'][^>]*>(?:<\/div>)?/gi;
-    const segments: HtmlSegment[] = [];
-    let lastIndex = 0;
-    let match: RegExpExecArray | null;
-
-    while ((match = embedRegex.exec(parsed)) !== null) {
-      if (match.index > lastIndex) {
-        const textBefore = parsed.substring(lastIndex, match.index);
-        if (textBefore.trim()) {
-          segments.push({ type: "html", content: textBefore });
-        }
-      }
-
-      const tagStr = match[0];
-      const idMatch =
-        tagStr.match(/data-product-id=["']([^"']*)["']/i) ||
-        tagStr.match(/data-id=["']([^"']*)["']/i);
-      const labelMatch = tagStr.match(/data-contextual-label=["']([^"']*)["']/i);
-      const layoutMatch = tagStr.match(/data-layout=["']([^"']*)["']/i);
-      const embedIdMatch = tagStr.match(/data-embed-id=["']([^"']*)["']/i);
-
-      const productId = idMatch ? idMatch[1] : "";
-      if (productId) {
-        segments.push({
-          type: "product-embed",
-          productId,
-          contextualLabel: labelMatch ? labelMatch[1] : undefined,
-          layout: (layoutMatch?.[1] as "card" | "compact") || "card",
-          embedId: embedIdMatch ? embedIdMatch[1] : undefined,
-        });
-      }
-
-      lastIndex = match.index + match[0].length;
-    }
-
-    if (lastIndex < parsed.length) {
-      const remaining = parsed.substring(lastIndex);
-      if (remaining.trim()) {
-        segments.push({ type: "html", content: remaining });
-      }
-    }
-
-    return segments.length > 0 ? segments : [{ type: "html", content: parsed }];
+    return buildSanitizedHtmlSegments(html, slugifyHeading);
   }, [html]);
 
   // ─── Event Delegation & Interaction Interceptors ────────────────────────────
@@ -131,8 +62,8 @@ export default function HtmlRenderer({ html, isDark }: HtmlRendererProps) {
       // 1. Intercept Image clicks for Lightbox
       if (target.tagName === "IMG") {
         e.preventDefault();
-        const src = target.getAttribute("src");
-        if (src) setLightboxImage(src);
+        const safeSrc = sanitizeSafeUrl(target.getAttribute("src"));
+        if (safeSrc) setLightboxImage(safeSrc);
       }
 
       // 2. Intercept copy code blocks button clicks
@@ -157,14 +88,25 @@ export default function HtmlRenderer({ html, isDark }: HtmlRendererProps) {
       const link = target.closest("a");
       if (link) {
         e.preventDefault();
-        const href = link.getAttribute("href") || "";
-        const isInternal = href.startsWith("/") || href.includes(window.location.host);
-        
+        const safeHref = sanitizeSafeUrl(link.getAttribute("href"), {
+          allowHashAnchor: true,
+        });
+        if (!safeHref) return;
+        if (safeHref.startsWith("#")) {
+          const anchorTarget = container.querySelector(safeHref);
+          if (anchorTarget) {
+            anchorTarget.scrollIntoView({ behavior: "smooth" });
+          }
+          return;
+        }
+        const isInternal =
+          safeHref.startsWith("/") || safeHref.includes(window.location.host);
+
         // Show notification or inline status instead of redirecting
         if (isInternal) {
-          alert(`Internal Link Intercepted: "${href}"\nWithin the Editor preview, internal routes do not trigger page changes.`);
+          alert(`Internal Link Intercepted: "${safeHref}"\nWithin the Editor preview, internal routes do not trigger page changes.`);
         } else {
-          window.open(href, "_blank", "noopener,noreferrer");
+          window.open(safeHref, "_blank", "noopener,noreferrer");
         }
       }
     };
@@ -174,13 +116,17 @@ export default function HtmlRenderer({ html, isDark }: HtmlRendererProps) {
       const target = e.target as HTMLElement;
       const link = target.closest("a");
       if (link) {
-        const href = link.getAttribute("href") || "";
-        const isInternal = href.startsWith("/") || href.includes(window.location.host);
-        
+        const safeHref = sanitizeSafeUrl(link.getAttribute("href"), {
+          allowHashAnchor: true,
+        });
+        if (!safeHref) return;
+        const isInternal =
+          safeHref.startsWith("/") || safeHref.includes(window.location.host);
+
         if (isInternal) {
           const rect = link.getBoundingClientRect();
           setHoverLink({
-            url: href,
+            url: safeHref,
             text: link.textContent || "Internal Link",
             x: rect.left + window.scrollX,
             y: rect.bottom + window.scrollY + 8,

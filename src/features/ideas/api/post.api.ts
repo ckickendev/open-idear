@@ -1,16 +1,44 @@
 import { api } from "@/lib/api/axios";
 
+export interface PostPayloadBase {
+  title?: string;
+  content?: string;
+  text?: string;
+  markdown?: string;
+  description?: string;
+  background?: string;
+  image?: string | null;
+  category?: string;
+  tags?: string[];
+  contentVersion?: "html-v1" | "blocks-v1";
+  blocks?: unknown[];
+  hero?: Record<string, unknown>;
+  aiContext?: Record<string, unknown> | null;
+  seo?: Record<string, unknown>;
+  locale?: "en" | "vi";
+}
+
+export interface CreatePostPayload extends PostPayloadBase {
+  title: string;
+  content: string;
+  published?: false;
+}
+
+export interface UpdatePostPayload extends PostPayloadBase {
+  postId: string;
+}
+
 export const postApi = {
   getPostToEdit: async (postId: string, locale?: string) => {
     return await api.get(`/post/getPostToEdit?postId=${postId}${locale ? `&locale=${locale}` : ""}`);
   },
-  createPost: async (data: any) => {
+  createPost: async (data: CreatePostPayload | Record<string, unknown>) => {
     return await api.post("/post/create", data);
   },
-  updatePost: async (data: any) => {
+  updatePost: async (data: UpdatePostPayload | Record<string, unknown>) => {
     return await api.patch("/post/update", data);
   },
-  publishPost: async (data: any) => {
+  publishPost: async (data: Record<string, unknown>) => {
     return await api.post("/post/public", data);
   },
   getHotPosts: async () => {

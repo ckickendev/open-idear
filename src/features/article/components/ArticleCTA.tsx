@@ -12,12 +12,16 @@
 import React from "react";
 import type { CTABlock } from "../types/article.types";
 import { ArrowRight } from "lucide-react";
+import { sanitizeSafeUrl } from "@/lib/security/sanitizeHtml";
 
 interface ArticleCTAProps {
   block: CTABlock;
 }
 
 export default function ArticleCTA({ block }: ArticleCTAProps) {
+  const safeHref =
+    sanitizeSafeUrl(block.button?.href, { allowHashAnchor: true }) || "#";
+  const isExternal = /^https?:\/\//i.test(safeHref);
   return (
     <div
       id={`block-${block.id}`}
@@ -41,7 +45,8 @@ export default function ArticleCTA({ block }: ArticleCTAProps) {
       {/* Actions */}
       <div className="ed-cta__actions">
         <a
-          href={block.button.href}
+          href={safeHref}
+          rel={isExternal ? "noopener noreferrer" : undefined}
           className="ed-cta__btn-primary"
           aria-label={block.button.label}
         >

@@ -17,7 +17,6 @@ import {
   RotateCcw,
   Plus,
   Minus,
-  Check,
   Columns,
   List,
   Eye,
@@ -27,6 +26,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { computeLineDiff } from "../utils/lineDiff";
+import { renderSanitizedVersionPreviewHtml } from "@/lib/security/sanitizeHtml";
 
 interface VersionDiffViewerProps {
   readonly oldText: string;
@@ -58,6 +58,10 @@ export const VersionDiffViewer: React.FC<VersionDiffViewerProps> = ({
   const diffResult = useMemo(() => {
     return computeLineDiff(oldText, newText);
   }, [oldText, newText]);
+
+  const sanitizedPreviewHtml = useMemo(() => {
+    return renderSanitizedVersionPreviewHtml(oldText);
+  }, [oldText]);
 
   const handleConfirmRestore = async () => {
     if (onRestore) {
@@ -209,7 +213,7 @@ export const VersionDiffViewer: React.FC<VersionDiffViewerProps> = ({
               </span>
               <div
                 className="mt-3 prose dark:prose-invert max-w-none text-sm leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: oldText }}
+                dangerouslySetInnerHTML={{ __html: sanitizedPreviewHtml }}
               />
             </div>
           </div>

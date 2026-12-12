@@ -12,6 +12,7 @@
 
 import React, { useMemo } from "react";
 import HtmlRenderer from "@/features/preview/components/HtmlRenderer";
+import { sanitizeArticleHtml } from "@/lib/security/sanitizeHtml";
 
 export interface HTMLRendererProps {
   /** Raw HTML or legacy content string */
@@ -25,10 +26,11 @@ export const HTMLRenderer: React.FC<HTMLRendererProps> = ({
   isDark = false,
 }) => {
   const safeHtml = useMemo(() => {
-    if (!html || !html.trim()) {
+    const sanitized = sanitizeArticleHtml(html);
+    if (!sanitized) {
       return "<p class='text-gray-400 italic'>No content available.</p>";
     }
-    return html;
+    return sanitized;
   }, [html]);
 
   return <HtmlRenderer html={safeHtml} isDark={isDark} />;

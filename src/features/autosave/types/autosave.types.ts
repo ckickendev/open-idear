@@ -20,6 +20,7 @@ export interface UseAutoSaveOptions {
     title: string;
     html: string;
     text: string;
+    description?: string;
     markdown?: string;
     contentVersion?: "html-v1" | "blocks-v1";
     blocks?: unknown[];

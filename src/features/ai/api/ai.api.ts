@@ -83,10 +83,17 @@ export const aiApi = {
 
   /**
    * Triggers the article writing workflow with raw SSE stream chunks.
-   * Returns a promise resolving to the readable stream.
+   * Accepts canonical ContentOutline (+ optional ContentBrief) or legacy PlannerResponse.
    */
   runWriterStream: async (
-    payload: { plan: PlannerResponse; additionalInstructions?: string; language?: string; userPreference?: string },
+    payload: {
+      plan?: PlannerResponse;
+      outline?: import("@/features/content-studio/types/contentStudio.types").ContentOutline;
+      brief?: import("@/features/content-studio/types/contentStudio.types").ContentBrief;
+      additionalInstructions?: string;
+      language?: string;
+      userPreference?: string;
+    },
     signal?: AbortSignal
   ): Promise<ReadableStream<Uint8Array>> => {
     const token = getToken();
