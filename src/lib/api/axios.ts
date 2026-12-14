@@ -5,7 +5,12 @@ import axios, { AxiosRequestConfig, AxiosResponse } from "axios";
 export const getCookie = (name: string): string | null => {
   if (typeof document === "undefined") return null;
   const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]*)`));
-  return match ? decodeURIComponent(match[1]) : null;
+  if (!match) return null;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return null;
+  }
 };
 
 // Get token securely with localStorage + cookie fallback
@@ -59,6 +64,7 @@ export const removeToken = () => {
 
 export const apiClient = axios.create({
   baseURL: ENV.ROOT_API || "http://localhost:5001",
+  timeout: 60000,
 });
 
 export const getHeadersToken = () => {
@@ -169,7 +175,7 @@ export const api = {
       return {
         success: false,
         data: null as any,
-        status: error?.response?.status || 500,
+        status: error?.response?.status ?? 0,
         message: extractErrorMessage(error),
       };
     }
@@ -191,7 +197,7 @@ export const api = {
       const requestUrl = isInternalApi
         ? url
         : url;
-      const instance = isInternalApi ? axios.create() : apiClient;
+      const instance = isInternalApi ? axios.create({ timeout: 60000 }) : apiClient;
       if (isInternalApi && typeof window !== "undefined") {
         const headers = getHeadersToken();
         if (!config) config = {};
@@ -208,7 +214,7 @@ export const api = {
       return {
         success: false,
         data: null as any,
-        status: error?.response?.status || 500,
+        status: error?.response?.status ?? 0,
         message: extractErrorMessage(error),
       };
     }
@@ -229,7 +235,7 @@ export const api = {
       return {
         success: false,
         data: null as any,
-        status: error?.response?.status || 500,
+        status: error?.response?.status ?? 0,
         message: extractErrorMessage(error),
       };
     }
@@ -250,7 +256,7 @@ export const api = {
       return {
         success: false,
         data: null as any,
-        status: error?.response?.status || 500,
+        status: error?.response?.status ?? 0,
         message: extractErrorMessage(error),
       };
     }
@@ -270,7 +276,7 @@ export const api = {
       return {
         success: false,
         data: null as any,
-        status: error?.response?.status || 500,
+        status: error?.response?.status ?? 0,
         message: extractErrorMessage(error),
       };
     }

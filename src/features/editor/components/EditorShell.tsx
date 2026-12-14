@@ -769,8 +769,12 @@ function clearStudioDraft(draftToken?: string | null): void {
           setImagePublic(imgVal);
           const bgVal = post.background || post.hero?.background || post.translation?.background || post.translation?.hero?.background || "";
           setBackgroundPublic(bgVal);
-          setLoadedSeo(post.seo || post.translation?.seo || null);
-          setGeneratedAiContext(post.aiContext || post.translation?.aiContext || null);
+          setLoadedSeo(post.translation?.seo || post.seo || null);
+          setGeneratedAiContext(
+            post.isNewTranslation
+              ? null
+              : post.translation?.aiContext || post.aiContext || null
+          );
           hasUserEditedRef.current = false;
 
           // Update available locales status
