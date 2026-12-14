@@ -63,7 +63,10 @@ export function buildArticleSchema(post: PostSchemaInput): ArticleSchemaObject {
       : null;
 
   const validKeywords = rawKeywords
-    ? rawKeywords.filter((k): k is string => Boolean(k && k.trim()))
+    ? rawKeywords.filter(
+        (keyword): keyword is string =>
+          typeof keyword === "string" && keyword.trim().length > 0,
+      )
     : [];
 
   // Image URLs as array

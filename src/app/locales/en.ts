@@ -220,6 +220,7 @@ const en = {
     }
   },
   "editor": {
+    "auth_required": "Sign in to create and manage your posts.",
     "header": {
       "my_posts": "My Posts",
       "hide_sidebar": "Hide My Posts sidebar (⌘\\)",

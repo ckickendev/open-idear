@@ -15,7 +15,9 @@ import {
   getPostStructuredData,
   getSiteUrl,
   cleanSlug,
+  buildPostMetadata,
   type PostSchemaInput,
+  type PostSEOInput,
 } from "../index";
 
 // ─── Mock Post Data ───────────────────────────────────────────────────────────
@@ -133,6 +135,40 @@ export function runTests(): { passed: number; failed: number } {
     const schema = buildArticleSchema(postSameDate);
     assert.strictEqual(schema.dateModified, undefined);
     assert.strictEqual("dateModified" in schema, false);
+  });
+
+  test("ignores non-string tags and SEO keywords from API responses", () => {
+    const malformedPost = JSON.parse(
+      JSON.stringify({
+        ...sampleGeneralPost,
+        tags: ["web", 42, { name: "invalid" }],
+        seo: { keywords: ["article", null] },
+      }),
+    ) as PostSchemaInput;
+    const article = buildArticleSchema(malformedPost);
+    assert.deepStrictEqual(article.keywords, ["web"]);
+
+    const keywordsOnlyPost = JSON.parse(
+      JSON.stringify({
+        ...sampleGeneralPost,
+        tags: null,
+        seo: { keywords: ["article", 42] },
+      }),
+    ) as PostSchemaInput;
+    assert.deepStrictEqual(
+      buildArticleSchema(keywordsOnlyPost).keywords,
+      ["article"],
+    );
+
+    const malformedMetadataPost = JSON.parse(
+      JSON.stringify({
+        ...sampleGeneralPost,
+        tags: ["web", 42, { name: "invalid" }],
+      }),
+    ) as PostSEOInput;
+    const metadata = buildPostMetadata(malformedMetadataPost);
+    const metadataTags = JSON.parse(JSON.stringify(metadata.openGraph)).tags;
+    assert.deepStrictEqual(metadataTags, ["web"]);
   });
 
   // 3. buildTechArticleSchema

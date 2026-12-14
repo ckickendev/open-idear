@@ -55,6 +55,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import authenticationStore from "@/store/AuthenticationStore";
 import { ENV } from "@/api/const";
+import { removeToken } from "@/lib/api/axios";
 import axios from "axios";
 
 export interface AdminNotification {
@@ -175,8 +176,7 @@ export function AdminHeaderActions({ onSelectTab, className = "" }: AdminHeaderA
 
   const handleLogout = () => {
     try {
-      localStorage.removeItem("access_token");
-      localStorage.removeItem("refresh_token");
+      removeToken();
       authenticationStore.setState({
         currentUser: {
           _id: "",
@@ -190,6 +190,7 @@ export function AdminHeaderActions({ onSelectTab, className = "" }: AdminHeaderA
           background: "",
           avatar: "",
         },
+        currentUserID: "",
       });
       toast.success("Successfully logged out.");
       setIsUserMenuOpen(false);

@@ -47,10 +47,12 @@ export const removeToken = () => {
   if (typeof window !== "undefined") {
     try {
       localStorage.removeItem("access_token");
+      localStorage.removeItem("refresh_token");
     } catch {
       // ignore
     }
     document.cookie = "access_token=; path=/; max-age=0; SameSite=Lax";
+    document.cookie = "refresh_token=; path=/; max-age=0; SameSite=Lax";
     document.cookie = "token=; path=/; max-age=0; SameSite=Lax";
   }
 };

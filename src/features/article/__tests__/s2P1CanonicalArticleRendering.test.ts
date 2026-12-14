@@ -29,6 +29,7 @@ import {
   resolveCanonicalArticleContent,
   hasMeaningfulSanitizedHtml,
 } from "../utils/resolveCanonicalArticleContent.ts";
+import { normalizeArticleTags } from "../utils/normalizeArticleTags.ts";
 import {
   buildCanonicalTableOfContents,
   buildTableOfContents,
@@ -132,6 +133,20 @@ const STALE_INITIAL_BLOCKS: ArticleBlock[] = [
 console.log("\n=========================================================================");
 console.log("  SPRINT 2 P1 FRONTEND SUITE — CANONICAL ARTICLE RENDERING (S2-INT-04)");
 console.log("=========================================================================\n");
+
+runTest("normalizes object-backed article tags and ignores malformed values", () => {
+  assert.deepEqual(
+    normalizeArticleTags([
+      " technology ",
+      { _id: "tag-1", name: "Strategy" },
+      42,
+      null,
+      { name: false },
+      "",
+    ]),
+    ["technology", "Strategy"],
+  );
+});
 
 // 1. contentVersion: "blocks-v1" with stale blocks and newer valid TipTap HTML -> render HTML
 runTest("1. contentVersion: 'blocks-v1' with stale blocks and newer valid TipTap HTML renders latest HTML & HTML TOC", () => {

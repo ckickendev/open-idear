@@ -2,6 +2,7 @@
 
 import React, { Suspense } from "react";
 import EditorShell from "@/features/editor/components/EditorShell";
+import EditorAuthGate from "./EditorAuthGate";
 
 /**
  * Create/Edit Post page.
@@ -30,7 +31,9 @@ export default function CreatePost() {
         </div>
       }
     >
-      <EditorShell />
+      <EditorAuthGate>
+        <EditorShell />
+      </EditorAuthGate>
     </Suspense>
   );
 }

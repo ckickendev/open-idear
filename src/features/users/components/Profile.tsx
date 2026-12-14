@@ -17,6 +17,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import authenticationStore from "@/store/AuthenticationStore";
+import { removeToken } from "@/lib/api/axios";
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import Image from "next/image";
@@ -33,8 +34,7 @@ export default function Profile() {
   const userInfo = authenticationStore((state) => state.currentUser);
 
   const logout = () => {
-    localStorage.removeItem("access_token");
-    localStorage.removeItem("refresh_token");
+    removeToken();
     authenticationStore.setState({
       currentUser: {
         _id: "",
@@ -48,6 +48,7 @@ export default function Profile() {
         background: "",
         avatar: "",
       },
+      currentUserID: "",
     });
     setIsOpen(false);
     window.location.href = "/";

@@ -215,6 +215,7 @@ const vi = {
     }
   },
   "editor": {
+    "auth_required": "Vui lòng đăng nhập để tạo và quản lý bài viết.",
     "header": {
       "my_posts": "Bài viết của tôi",
       "hide_sidebar": "Ẩn thanh bên bài viết (⌘\\)",

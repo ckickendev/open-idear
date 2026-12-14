@@ -7,6 +7,7 @@ import LoadingComponent from "@/components/common/Loading";
 import ConfirmSignUp from "@/features/auth/components/ConfirmSignUp";
 import { ForgotPassword } from "@/features/auth/components/ForgotPassword";
 import authenticationStore from "@/store/AuthenticationStore";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 export const AuthenPage = () => {
   const setIsAuthenFromDisplay = authenticationStore(
@@ -61,11 +62,24 @@ export const AuthenPage = () => {
   };
 
   return (
-    <div className="overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full flex justify-center items-center bg-background/70 backdrop-blur-sm">
-      <div className="relative p-4 w-full max-w-md max-h-full bg-card border border-border shadow-xl sm:rounded-xl sm:px-10 flex flex-col items-center justify-center py-12 sm:px-6 lg:px-8">
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) {
+          setIsAuthenFromDisplay(false);
+          setAuthenState(0);
+        }
+      }}
+    >
+      <DialogContent
+        aria-label="Account authentication"
+        showCloseButton={false}
+        className="flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col items-center justify-start overflow-y-auto border-border bg-card p-4 py-12 shadow-xl sm:rounded-xl sm:px-6 lg:px-8"
+      >
+        <DialogTitle className="sr-only">Account authentication</DialogTitle>
         <LoadingComponent isLoading={isLoading} />
         {renderCore()}
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 };

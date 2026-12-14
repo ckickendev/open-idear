@@ -171,7 +171,10 @@ export function buildPostMetadata(post: PostSEOInput): Metadata {
   const authorName = extractAuthorName(post.author);
   const categoryName = extractCategoryName(post.category);
   const validTags = Array.isArray(post.tags)
-    ? post.tags.filter((t): t is string => Boolean(t && t.trim()))
+    ? post.tags.filter(
+        (tag): tag is string =>
+          typeof tag === "string" && tag.trim().length > 0,
+      )
     : undefined;
 
   const imageUrl = post.image?.url?.trim() || undefined;

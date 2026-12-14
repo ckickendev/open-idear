@@ -26,6 +26,7 @@
 import React from "react";
 import Link from "next/link";
 import { Calendar, Clock } from "lucide-react";
+import { normalizeArticleTags } from "../utils/normalizeArticleTags";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
 
@@ -73,7 +74,7 @@ export interface ArticleMetaProps {
   /**
    * Optional tag strings shown below the metadata row.
    */
-  tags?: string[];
+  tags?: unknown;
 
   /**
    * Featured cover image rendered in high-end editorial frame below author bar.
@@ -165,6 +166,8 @@ export default function ArticleMeta({
   actions,
   locale = "en",
 }: ArticleMetaProps) {
+  const displayTags = normalizeArticleTags(tags);
+
   return (
     <header className="ed-article-meta pt-4 pb-2">
       {/* ── 1. Eyebrow Metadata Row ────────────────────────────────────────── */}
@@ -272,9 +275,9 @@ export default function ArticleMeta({
       )}
 
       {/* ── 6. Tags ─────────────────────────────────────────────────────────── */}
-      {tags && tags.length > 0 && (
+      {displayTags.length > 0 && (
         <div className="flex flex-wrap gap-2 mb-6" aria-label="Article tags">
-          {tags.map((tag) => (
+          {displayTags.map((tag) => (
             <span
               key={tag}
               className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-muted/60 hover:bg-muted text-muted-foreground border border-border/50 transition-colors"
