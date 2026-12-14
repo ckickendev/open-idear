@@ -242,6 +242,10 @@ export interface BuildStudioDraftPayloadInput {
   } | null;
   wordCount?: number;
   estimatedReadingTime?: number;
+  researchReport?: unknown;
+  factCheckReport?: unknown;
+  aeoReport?: unknown;
+  reviewRequired?: boolean;
 }
 
 /**
@@ -274,6 +278,21 @@ export function buildStudioDraftPayload(input: BuildStudioDraftPayloadInput) {
     keywords: cleanTags.slice(0, 25),
   };
 
+  const hasResearchReport =
+    Boolean(input.researchReport) && typeof input.researchReport === "object";
+  const hasFactCheckReport =
+    Boolean(input.factCheckReport) && typeof input.factCheckReport === "object";
+  const hasAeoReport =
+    Boolean(input.aeoReport) && typeof input.aeoReport === "object";
+  const factCheckForcesReview =
+    hasFactCheckReport &&
+    (input.factCheckReport as Record<string, unknown>).reviewRequired === true;
+  const effectiveReviewRequired = factCheckForcesReview
+    ? true
+    : typeof input.reviewRequired === "boolean"
+      ? input.reviewRequired
+      : undefined;
+
   const aiContext = {
     plannerOutput: {
       source: "content-studio",
@@ -293,6 +312,18 @@ export function buildStudioDraftPayload(input: BuildStudioDraftPayloadInput) {
     generation: {
       generatedAt: new Date().toISOString(),
     },
+    ...(hasResearchReport
+      ? { researchReport: input.researchReport as Record<string, unknown> }
+      : {}),
+    ...(hasFactCheckReport
+      ? { factCheckReport: input.factCheckReport as Record<string, unknown> }
+      : {}),
+    ...(hasAeoReport
+      ? { aeoReport: input.aeoReport as Record<string, unknown> }
+      : {}),
+    ...(effectiveReviewRequired !== undefined
+      ? { reviewRequired: effectiveReviewRequired }
+      : {}),
   };
 
   const hero = {

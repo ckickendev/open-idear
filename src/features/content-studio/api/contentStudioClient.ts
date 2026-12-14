@@ -14,6 +14,9 @@ import type {
   GenerateBriefRequest,
   GenerateBriefResponse,
   GenerateOutlineRequest,
+  GenerateStudioArticleRequest,
+  GenerateStudioArticleResponse,
+  GeneratedStudioArticleResult,
   ContentIdea,
   ContentBrief,
   ContentOutline,
@@ -348,6 +351,63 @@ export function createContentStudioApi(postFn: ContentStudioPostFn) {
       }
 
       return res.data.outline;
+    },
+
+    async generateArticlePipeline(
+      payload: GenerateStudioArticleRequest
+    ): Promise<{
+      jobId: string;
+      isReplayed: boolean;
+      job?: Record<string, unknown>;
+      data: GeneratedStudioArticleResult;
+    }> {
+      let res: ContentStudioTransportResponse<GenerateStudioArticleResponse>;
+      try {
+        res = await postFn<GenerateStudioArticleResponse>(
+          "/ai/v1/content-studio/generate",
+          payload
+        );
+      } catch (err) {
+        throw normalizeThrownError(
+          err,
+          "Failed to generate research-grounded article draft. Please try again."
+        );
+      }
+
+      if (!res.success) {
+        throw toContentStudioApiError(
+          { status: res.status, message: res.message },
+          "Failed to generate research-grounded article draft. Please try again."
+        );
+      }
+
+      const envelope = res.data;
+      const articleData = envelope?.data;
+      if (
+        !envelope?.jobId ||
+        !articleData ||
+        typeof articleData.markdown !== "string" ||
+        articleData.markdown.trim().length < 20
+      ) {
+        throw new ContentStudioApiError({
+          status: res.status || 502,
+          code: "API_ERROR",
+          retryable: true,
+          message:
+            "The AI pipeline returned an incomplete article draft. Please retry.",
+        });
+      }
+
+      return {
+        jobId: envelope.jobId,
+        isReplayed: Boolean(envelope.isReplayed),
+        ...(envelope.job ? { job: envelope.job } : {}),
+        data: {
+          ...articleData,
+          published: false,
+          requiresHumanApproval: true,
+        },
+      };
     },
   };
 }

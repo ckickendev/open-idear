@@ -302,6 +302,18 @@ export interface WritingStageStatus {
   error?: string;
 }
 
+import type {
+  Sprint4ResearchReport,
+  Sprint4FactCheckReport,
+  Sprint4AEOReport,
+} from "../../article/types/article.types.ts";
+
+export type {
+  Sprint4ResearchReport,
+  Sprint4FactCheckReport,
+  Sprint4AEOReport,
+};
+
 export interface CompletedArticleInfo {
   postId: string | null;
   url: string;
@@ -309,6 +321,49 @@ export interface CompletedArticleInfo {
   locale?: string;
   completedAt: number;
   draft?: any;
+}
+
+// ─── Sprint 4 Governed Article Pipeline Contract ──────────────────────────────
+
+export interface GenerateStudioArticleRequest {
+  idea: ContentIdea;
+  contentBrief: ContentBrief;
+  outline?: ContentOutline;
+  additionalInstructions?: string;
+  enableResearch?: boolean;
+  researchQuery?: string;
+  enableFactCheck?: boolean;
+  enableAEO?: boolean;
+  language?: "en" | "vi";
+  articleId?: string;
+  brandVoiceId?: string;
+  forceNew?: boolean;
+}
+
+export interface GeneratedStudioArticleResult {
+  outline: ContentOutline;
+  markdown: string;
+  html: string;
+  blocks: unknown[];
+  title: string;
+  slug: string;
+  wordCount: number;
+  estimatedReadingTime: number;
+  researchReport?: Sprint4ResearchReport;
+  factCheckReport?: Sprint4FactCheckReport;
+  aeoReport?: Sprint4AEOReport;
+  reviewRequired?: boolean;
+  published: false;
+  requiresHumanApproval: true;
+}
+
+export interface GenerateStudioArticleResponse {
+  status?: string;
+  jobId: string;
+  isReplayed?: boolean;
+  job?: Record<string, unknown>;
+  data: GeneratedStudioArticleResult;
+  error?: string;
 }
 
 

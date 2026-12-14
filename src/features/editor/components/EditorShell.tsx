@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useEffect, useRef } from "react";
+import React, { useState, useCallback, useEffect, useRef, useMemo } from "react";
 import { useSearchParams, usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -46,6 +46,8 @@ import EditorCanvas from "./EditorCanvas";
 import StickyOutlineNav from "./StickyOutlineNav";
 import BlockActionMenu from "./BlockActionMenu";
 import SEOScoreSidebar from "./SEOScoreSidebar";
+import { Sprint4ReviewSidebar } from "./Sprint4ReviewSidebar";
+import { buildSprint4ReviewViewModel } from "../utils/sprint4ReviewModel";
 import { AssetPickerDrawer } from "./AssetPickerDrawer";
 import { BatchVisualsModal } from "./BatchVisualsModal";
 import { AIImageModal } from "./AIImageModal";
@@ -83,6 +85,8 @@ import {
   Loader2,
   Image as ImageIcon,
   Languages,
+  ShieldAlert,
+  ShieldCheck,
 } from "lucide-react";
 import { BubbleMenu } from "@tiptap/react/menus";
 
@@ -229,7 +233,7 @@ export default function EditorShell() {
   // ─── Unified right-panel state ────────────────────────────────────────
   // Replaces separate booleans with a discriminated union.
   // Only one panel can be open at a time (exclusive drawer pattern).
-  type RightPanel = "planner" | "image-gen" | "image-edit" | "diagram" | "seo" | "asset-picker" | null;
+  type RightPanel = "planner" | "image-gen" | "image-edit" | "diagram" | "seo" | "asset-picker" | "ai-review" | null;
   const [activeSidePanel, setActiveSidePanel] = useState<RightPanel>(null);
 
   // Derived boolean helpers for backwards-compatible prop passing
@@ -239,6 +243,7 @@ export default function EditorShell() {
   const aiDiagramOpen = activeSidePanel === "diagram";
   const seoOpen = activeSidePanel === "seo";
   const assetPickerOpen = activeSidePanel === "asset-picker";
+  const aiReviewOpen = activeSidePanel === "ai-review";
 
   // Shop Product Embed Modal state (Sprint S5)
   const [showProductModal, setShowProductModal] = useState(false);
@@ -1826,6 +1831,12 @@ function clearStudioDraft(draftToken?: string | null): void {
     };
   }, [postId, editorLocale, editor, title, language, autoSave]);
 
+  // ─── Sprint 4 Advisory Research, Fact-Check & AEO View Model ─────────
+  const sprint4ReviewModel = useMemo(
+    () => buildSprint4ReviewViewModel(generatedAiContext),
+    [generatedAiContext]
+  );
+
   // ─── Loading State ───────────────────────────────────────────────────
 
   if (pageLoading) {
@@ -1955,6 +1966,67 @@ function clearStudioDraft(draftToken?: string | null): void {
                     <Sparkles size={14} className="text-amber-300" />
                     <span>{t("editor.ai_banner.button", "Launch AI Content Studio")}</span>
                   </Link>
+                </div>
+              )}
+
+              {/* Sprint 4 Advisory Grounding, Fact-Check & AEO Status Banner */}
+              {mode !== "preview" && sprint4ReviewModel.hasAnySprint4Data && (
+                <div
+                  className={`mb-5 p-3.5 rounded-xl border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-[fade-in_0.2s_ease-out] ${
+                    sprint4ReviewModel.reviewRequired
+                      ? "border-amber-500/35 bg-amber-500/10"
+                      : "border-emerald-500/30 bg-emerald-500/10"
+                  }`}
+                >
+                  <div className="flex items-start sm:items-center gap-3 min-w-0">
+                    {sprint4ReviewModel.reviewRequired ? (
+                      <ShieldAlert className="w-5 h-5 text-amber-500 shrink-0 mt-0.5 sm:mt-0" />
+                    ) : (
+                      <ShieldCheck className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5 sm:mt-0" />
+                    )}
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-bold text-[var(--color-editor-text)]">
+                          {sprint4ReviewModel.reviewRequired
+                            ? "Editorial Review Required Before Publishing"
+                            : "AI Grounding & Advisory Review Attached"}
+                        </span>
+                        {sprint4ReviewModel.factCheck.available && (
+                          <span className="text-[11px] px-2 py-0.5 rounded-full border border-[var(--color-editor-border)] bg-[var(--color-editor-bg)] text-[var(--color-editor-text)] font-medium">
+                            Fact-Check: {sprint4ReviewModel.factCheck.counts.supported}/
+                            {sprint4ReviewModel.factCheck.counts.total} supported
+                            {sprint4ReviewModel.factCheck.attentionCount > 0
+                              ? ` • ${sprint4ReviewModel.factCheck.attentionCount} need review`
+                              : ""}
+                          </span>
+                        )}
+                        {sprint4ReviewModel.aeo.available &&
+                          sprint4ReviewModel.aeo.overallScore !== null && (
+                            <span
+                              title={sprint4ReviewModel.aeo.disclaimer}
+                              className="text-[11px] px-2 py-0.5 rounded-full border border-[var(--color-editor-border)] bg-[var(--color-editor-bg)] text-[var(--color-editor-text)] font-medium"
+                            >
+                              AEO Heuristic: {sprint4ReviewModel.aeo.overallScore}/100
+                            </span>
+                          )}
+                        {sprint4ReviewModel.research.available && (
+                          <span className="text-[11px] px-2 py-0.5 rounded-full border border-[var(--color-editor-border)] bg-[var(--color-editor-bg)] text-[var(--color-editor-text)] font-medium">
+                            Sources: {sprint4ReviewModel.research.retrievedCount}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-[var(--color-editor-muted)]">
+                        Draft remains unpublished until manual approval. AEO scores are structural heuristics and do not verify factual truth.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => togglePanel("ai-review")}
+                    className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--color-editor-bg)] hover:bg-[var(--color-editor-elevated)] text-[var(--color-editor-text)] border border-[var(--color-editor-border)] focus-visible:ring-2 focus-visible:ring-[var(--color-editor-accent)] transition-all shrink-0 cursor-pointer"
+                  >
+                    {aiReviewOpen ? "Hide AI Review" : "Inspect Findings"}
+                  </button>
                 </div>
               )}
 
@@ -2491,6 +2563,15 @@ function clearStudioDraft(draftToken?: string | null): void {
                   setAssetPickerContext(null);
                 }}
                 onSelectAsset={handleSelectAssetForPlaceholder}
+              />
+            </aside>
+          )}
+          {/* Sprint 4 Advisory Grounding, Fact-Check & AEO Review side drawer (right) */}
+          {aiReviewOpen && sprint4ReviewModel.hasAnySprint4Data && (
+            <aside className="w-88 border-l border-[var(--color-editor-border)] bg-[var(--color-editor-bg)] h-full overflow-hidden shrink-0 animate-[slide-left_0.2s_ease-out] z-30">
+              <Sprint4ReviewSidebar
+                model={sprint4ReviewModel}
+                onClose={() => setActiveSidePanel(null)}
               />
             </aside>
           )}

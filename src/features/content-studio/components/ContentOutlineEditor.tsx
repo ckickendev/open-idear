@@ -62,6 +62,12 @@ interface ContentOutlineEditorProps {
   onDeleteFaqItem: (faqIndex: number) => void;
   onBack: () => void;
   onGenerateArticle: () => void;
+  enableResearch?: boolean;
+  onToggleResearch?: (enabled: boolean) => void;
+  enableFactCheck?: boolean;
+  onToggleFactCheck?: (enabled: boolean) => void;
+  enableAEO?: boolean;
+  onToggleAEO?: (enabled: boolean) => void;
 }
 
 export function ContentOutlineEditor({
@@ -89,6 +95,12 @@ export function ContentOutlineEditor({
   onDeleteFaqItem,
   onBack,
   onGenerateArticle,
+  enableResearch = false,
+  onToggleResearch,
+  enableFactCheck = false,
+  onToggleFactCheck,
+  enableAEO = false,
+  onToggleAEO,
 }: ContentOutlineEditorProps) {
   const currentIdea = selectedIdeas[activeIdeaIndex] || selectedIdeas[0];
   const [showFaq, setShowFaq] = useState(true);
@@ -583,6 +595,56 @@ export function ContentOutlineEditor({
             )}
           </div>
         </div>
+
+        {/* ─── Sprint 4 Research, Fact-Check & AEO Opt-in Controls ──────── */}
+        {(onToggleResearch || onToggleFactCheck || onToggleAEO) && (
+          <div className="px-6 py-3.5 border-t border-border/60 bg-primary/5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <p className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
+                <span>Research Grounding & Editorial Quality Pipeline (Advisory)</span>
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                Attaches retrieved sources, claim verification, and AEO heuristic review to your unpublished Editor draft.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {onToggleResearch && (
+                <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-background text-xs font-medium cursor-pointer select-none hover:border-primary/40 transition-colors">
+                  <input
+                    type="checkbox"
+                    checked={enableResearch}
+                    onChange={(e) => onToggleResearch(e.target.checked)}
+                    className="rounded border-border text-primary focus:ring-primary"
+                  />
+                  <span>Web Research</span>
+                </label>
+              )}
+              {onToggleFactCheck && (
+                <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-background text-xs font-medium cursor-pointer select-none hover:border-primary/40 transition-colors">
+                  <input
+                    type="checkbox"
+                    checked={enableFactCheck}
+                    onChange={(e) => onToggleFactCheck(e.target.checked)}
+                    className="rounded border-border text-primary focus:ring-primary"
+                  />
+                  <span>Fact-Check Claims</span>
+                </label>
+              )}
+              {onToggleAEO && (
+                <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-background text-xs font-medium cursor-pointer select-none hover:border-primary/40 transition-colors">
+                  <input
+                    type="checkbox"
+                    checked={enableAEO}
+                    onChange={(e) => onToggleAEO(e.target.checked)}
+                    className="rounded border-border text-primary focus:ring-primary"
+                  />
+                  <span>AEO Readiness</span>
+                </label>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* ─── Footer Action Bar ────────────────────────────────────────── */}
         <div className="px-6 py-4 border-t border-border/60 bg-muted/20 flex flex-col sm:flex-row items-center justify-between gap-3">

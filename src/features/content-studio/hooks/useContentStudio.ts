@@ -132,6 +132,12 @@ export interface UseContentStudioReturn {
   writingStages: WritingStageStatus[];
   streamChunkText: string;
   generateArticle: () => Promise<void>;
+  enableResearch: boolean;
+  setEnableResearch: (enabled: boolean) => void;
+  enableFactCheck: boolean;
+  setEnableFactCheck: (enabled: boolean) => void;
+  enableAEO: boolean;
+  setEnableAEO: (enabled: boolean) => void;
 
   // New Tab Navigation & State Preservation
   openInNewTab: boolean;
@@ -696,111 +702,181 @@ export function useContentStudio(): UseContentStudioReturn {
 
       store.updateWritingStage("structure", { status: "completed" });
 
-      // ── Stage 3: Writing sections via canonical WriterAgent stream ────────
+      // ── Stage 3: Writing sections via governed Sprint 4 pipeline or Writer stream ─
       store.updateWritingStage("writing", { status: "running" });
 
+      const useSprint4Pipeline =
+        store.enableResearch || store.enableFactCheck || store.enableAEO;
+
       let articleMarkdown = "";
+      let pipelineEditorHtml = "";
+      let articleBlocks: any[] = [];
+      let pipelineWordCount: number | undefined;
+      let pipelineReadingTime: number | undefined;
+      let pipelineResearchReport: unknown;
+      let pipelineFactCheckReport: unknown;
+      let pipelineAeoReport: unknown;
+      let pipelineReviewRequired: boolean | undefined;
 
-      try {
-        // Send canonical ContentOutline + ContentBrief directly (no lossy PlannerResponse flattening)
-        const stream = await aiApi.runWriterStream(
-          {
-            outline: currentOutline,
-            brief: currentBrief,
-            additionalInstructions,
-            language: store.language,
-          },
-          controller.signal
-        );
+      if (useSprint4Pipeline) {
+        const pipelineRes = await contentStudioApi.generateArticlePipeline({
+          idea: currentIdea,
+          contentBrief: currentBrief,
+          outline: currentOutline,
+          additionalInstructions,
+          enableResearch: store.enableResearch,
+          researchQuery: (store.topic || currentIdea.title).trim(),
+          enableFactCheck: store.enableFactCheck,
+          enableAEO: store.enableAEO,
+          language: store.language,
+        });
 
-        const reader = stream.getReader();
-        const decoder = new TextDecoder("utf-8");
-        let buffer = "";
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split("\n\n");
-          buffer = lines.pop() || "";
-
-          for (const line of lines) {
-            const trimmed = line.trim();
-            if (!trimmed.startsWith("data:")) continue;
-            const dataStr = trimmed.replace(/^data:\s*/, "");
-            if (dataStr === "[DONE]") break;
-
-            try {
-              const parsed = JSON.parse(dataStr);
-              if (parsed.error) {
-                console.warn("[useContentStudio] SSE stream reported error:", parsed.error);
-                throw new Error(parsed.error);
-              }
-              if (parsed.chunk) {
-                articleMarkdown += parsed.chunk;
-                setStreamChunkText((prev) => (prev + parsed.chunk).slice(-400));
-              }
-            } catch (pErr: any) {
-              if (pErr?.message && !pErr.message.includes("JSON")) {
-                throw pErr;
-              }
-              // Ignore partial JSON parse
-            }
-          }
-        }
-      } catch (streamErr) {
         if (controller.signal.aborted) {
           console.info("[useContentStudio] Article generation aborted by user.");
           return;
         }
-        const safeErrMessage = sanitizeContentStudioErrorMessage(
-          streamErr instanceof Error ? streamErr.message : "",
-          "Failed to generate article content. Please try again."
-        );
-        throw new Error(safeErrMessage);
-      }
 
-      // Check if user navigated away or cancelled
-      if (controller.signal.aborted) {
-        console.info("[useContentStudio] Article generation aborted by user.");
-        return;
-      }
-
-      // Never fabricate static boilerplate when AI streaming returns empty or truncated text.
-      if (!articleMarkdown || articleMarkdown.trim().length < 50) {
-        throw new Error(
-          "Article generation returned incomplete content. Please retry."
-        );
-      }
-
-      store.updateWritingStage("writing", { status: "completed" });
-
-      // ── Stage 4: Structuring into blocks-v1 format ────────────────────────
-      store.updateWritingStage("blocks", { status: "running" });
-
-      let articleBlocks: any[] = [];
-      try {
-        const structureRes = await aiApi.structureArticle({
-          markdown: articleMarkdown,
-        });
-        if (structureRes.data?.blocks && Array.isArray(structureRes.data.blocks)) {
-          articleBlocks = structureRes.data.blocks;
+        articleMarkdown = pipelineRes.data.markdown || "";
+        pipelineEditorHtml = pipelineRes.data.html || "";
+        if (Array.isArray(pipelineRes.data.blocks)) {
+          articleBlocks = pipelineRes.data.blocks;
         }
-      } catch (structErr) {
-        console.warn(
-          "[useContentStudio] ContentStructureService warning (using markdown fallback):",
-          structErr
-        );
-      }
+        pipelineWordCount = pipelineRes.data.wordCount;
+        pipelineReadingTime = pipelineRes.data.estimatedReadingTime;
+        pipelineResearchReport = pipelineRes.data.researchReport;
+        pipelineFactCheckReport = pipelineRes.data.factCheckReport;
+        pipelineAeoReport = pipelineRes.data.aeoReport;
+        pipelineReviewRequired = pipelineRes.data.reviewRequired;
+        setStreamChunkText(articleMarkdown.slice(-400));
 
-      await new Promise((r) => setTimeout(r, 600));
-      store.updateWritingStage("blocks", { status: "completed" });
+        if (!articleMarkdown || articleMarkdown.trim().length < 50) {
+          throw new Error(
+            "Article generation returned incomplete content. Please retry."
+          );
+        }
+
+        store.updateWritingStage("writing", { status: "completed" });
+        store.updateWritingStage("blocks", { status: "running" });
+        if (articleBlocks.length === 0) {
+          try {
+            const structureRes = await aiApi.structureArticle({
+              markdown: articleMarkdown,
+            });
+            if (
+              structureRes.data?.blocks &&
+              Array.isArray(structureRes.data.blocks)
+            ) {
+              articleBlocks = structureRes.data.blocks;
+            }
+          } catch (structErr) {
+            console.warn(
+              "[useContentStudio] ContentStructureService warning (using markdown fallback):",
+              structErr
+            );
+          }
+        }
+        store.updateWritingStage("blocks", { status: "completed" });
+      } else {
+        try {
+          // Send canonical ContentOutline + ContentBrief directly (no lossy PlannerResponse flattening)
+          const stream = await aiApi.runWriterStream(
+            {
+              outline: currentOutline,
+              brief: currentBrief,
+              additionalInstructions,
+              language: store.language,
+            },
+            controller.signal
+          );
+
+          const reader = stream.getReader();
+          const decoder = new TextDecoder("utf-8");
+          let buffer = "";
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split("\n\n");
+            buffer = lines.pop() || "";
+
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed.startsWith("data:")) continue;
+              const dataStr = trimmed.replace(/^data:\s*/, "");
+              if (dataStr === "[DONE]") break;
+
+              try {
+                const parsed = JSON.parse(dataStr);
+                if (parsed.error) {
+                  console.warn("[useContentStudio] SSE stream reported error:", parsed.error);
+                  throw new Error(parsed.error);
+                }
+                if (parsed.chunk) {
+                  articleMarkdown += parsed.chunk;
+                  setStreamChunkText((prev) => (prev + parsed.chunk).slice(-400));
+                }
+              } catch (pErr: any) {
+                if (pErr?.message && !pErr.message.includes("JSON")) {
+                  throw pErr;
+                }
+                // Ignore partial JSON parse
+              }
+            }
+          }
+        } catch (streamErr) {
+          if (controller.signal.aborted) {
+            console.info("[useContentStudio] Article generation aborted by user.");
+            return;
+          }
+          const safeErrMessage = sanitizeContentStudioErrorMessage(
+            streamErr instanceof Error ? streamErr.message : "",
+            "Failed to generate article content. Please try again."
+          );
+          throw new Error(safeErrMessage);
+        }
+
+        // Check if user navigated away or cancelled
+        if (controller.signal.aborted) {
+          console.info("[useContentStudio] Article generation aborted by user.");
+          return;
+        }
+
+        // Never fabricate static boilerplate when AI streaming returns empty or truncated text.
+        if (!articleMarkdown || articleMarkdown.trim().length < 50) {
+          throw new Error(
+            "Article generation returned incomplete content. Please retry."
+          );
+        }
+
+        store.updateWritingStage("writing", { status: "completed" });
+
+        // ── Stage 4: Structuring into blocks-v1 format ────────────────────────
+        store.updateWritingStage("blocks", { status: "running" });
+
+        try {
+          const structureRes = await aiApi.structureArticle({
+            markdown: articleMarkdown,
+          });
+          if (structureRes.data?.blocks && Array.isArray(structureRes.data.blocks)) {
+            articleBlocks = structureRes.data.blocks;
+          }
+        } catch (structErr) {
+          console.warn(
+            "[useContentStudio] ContentStructureService warning (using markdown fallback):",
+            structErr
+          );
+        }
+
+        await new Promise((r) => setTimeout(r, 600));
+        store.updateWritingStage("blocks", { status: "completed" });
+      }
 
       // ── Stage 5: Initializing editor draft & autosave ──────────────────────
       store.updateWritingStage("editor", { status: "running" });
 
-      const editorHtml = toEditorHtml(articleMarkdown);
+      const editorHtml = pipelineEditorHtml || toEditorHtml(articleMarkdown);
       const postTitle = currentOutline.title || currentIdea.title;
       const description = currentOutline.introduction
         .slice(0, 160)
@@ -859,6 +935,20 @@ export function useContentStudio(): UseContentStudioReturn {
         idea: currentIdea,
         brief: currentBrief,
         outline: currentOutline,
+        ...(pipelineWordCount !== undefined ? { wordCount: pipelineWordCount } : {}),
+        ...(pipelineReadingTime !== undefined
+          ? { estimatedReadingTime: pipelineReadingTime }
+          : {}),
+        ...(pipelineResearchReport !== undefined
+          ? { researchReport: pipelineResearchReport }
+          : {}),
+        ...(pipelineFactCheckReport !== undefined
+          ? { factCheckReport: pipelineFactCheckReport }
+          : {}),
+        ...(pipelineAeoReport !== undefined ? { aeoReport: pipelineAeoReport } : {}),
+        ...(pipelineReviewRequired !== undefined
+          ? { reviewRequired: pipelineReviewRequired }
+          : {}),
       });
 
       try {
@@ -1075,6 +1165,12 @@ export function useContentStudio(): UseContentStudioReturn {
     writingStages: store.writingStages,
     streamChunkText,
     generateArticle,
+    enableResearch: store.enableResearch,
+    setEnableResearch: store.setEnableResearch,
+    enableFactCheck: store.enableFactCheck,
+    setEnableFactCheck: store.setEnableFactCheck,
+    enableAEO: store.enableAEO,
+    setEnableAEO: store.setEnableAEO,
 
     openInNewTab: store.openInNewTab,
     setOpenInNewTab: store.setOpenInNewTab,

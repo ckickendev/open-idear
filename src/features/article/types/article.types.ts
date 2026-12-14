@@ -186,7 +186,206 @@ export interface ArticleHero {
   readingTime?: number;
 }
 
-/** Persisted AI context alongside the post. */
+// ─── Sprint 4 Research, Fact-Check & AEO Advisory Report Contracts ───────────
+//  Mirrors backend `ai/research/evidence.schema.ts`, `factCheck.schema.ts`,
+//  and `aeo.schema.ts` 1:1.
+
+export interface Sprint4ResearchSource {
+  sourceId: string;
+  url: string;
+  canonicalUrl: string;
+  title: string;
+  publisher: string;
+  domain: string;
+  publishedAt?: string;
+  retrievedAt: string;
+  snippet: string;
+  extractedContent?: string;
+  retrievalStatus: "retrieved" | "snippet_only" | "failed";
+}
+
+export interface Sprint4ResearchFinding {
+  findingId: string;
+  statement: string;
+  sourceIds: string[];
+  evidenceSummary: string;
+  classification: "supported" | "inferred" | "unverified" | "conflicting";
+  evidenceSnippet?: string;
+  uncertaintyNote?: string;
+  conflictExplanation?: string;
+}
+
+export interface Sprint4ResearchReport {
+  schemaVersion: 1;
+  researchId: string;
+  query: string;
+  topic: string;
+  locale: "en" | "vi";
+  generatedAt: string;
+  retrievedAt: string;
+  status: "completed" | "partial" | "insufficient_evidence" | "unavailable";
+  sources: Sprint4ResearchSource[];
+  findings: Sprint4ResearchFinding[];
+  limitations: string[];
+  validationSummary?: {
+    valid: boolean;
+    warningCount: number;
+    errorCount: number;
+    warnings: string[];
+    errors: string[];
+    stats?: Record<string, number>;
+  };
+}
+
+export type Sprint4FactCheckClassification =
+  | "supported"
+  | "contradicted"
+  | "insufficient_evidence"
+  | "conflicting"
+  | "not_verifiable";
+
+export interface Sprint4FactCheckClaim {
+  claimId: string;
+  claimText: string;
+  category:
+    | "verifiable_statement"
+    | "quantitative"
+    | "date_timeline"
+    | "named_entity"
+    | "technical_spec"
+    | "comparative_causal";
+  classification: Sprint4FactCheckClassification;
+  sourceIds: string[];
+  evidenceExplanation: string;
+  uncertaintyNote: string;
+  sectionHeading?: string;
+  contextExcerpt?: string;
+  revisionSuggestion?: string;
+}
+
+export interface Sprint4FactCheckReport {
+  schemaVersion: 1;
+  factCheckId: string;
+  generatedAt: string;
+  researchId?: string;
+  status: "verified" | "review_required" | "issues_found" | "insufficient_evidence";
+  reviewRequired: boolean;
+  additionalResearchRequired: boolean;
+  counts: {
+    total: number;
+    supported: number;
+    contradicted: number;
+    insufficient_evidence: number;
+    conflicting: number;
+    not_verifiable: number;
+  };
+  claims: Sprint4FactCheckClaim[];
+  warnings: string[];
+  recommendations: string[];
+}
+
+export type Sprint4AEODimension =
+  | "direct_answer"
+  | "question_coverage"
+  | "structure"
+  | "entity_clarity"
+  | "citation_readiness"
+  | "faq_usefulness"
+  | "metadata_readiness";
+
+export interface Sprint4AEODimensionScore {
+  dimension: Sprint4AEODimension;
+  weight: number;
+  assessed: boolean;
+  score: number | null;
+  points: number;
+  rule: string;
+  deductions: string[];
+  note?: string;
+}
+
+export interface Sprint4AEOIssue {
+  issueId: string;
+  category:
+    | "answer"
+    | "questions"
+    | "structure"
+    | "entity"
+    | "citation"
+    | "faq"
+    | "metadata";
+  kind: "missing" | "quality";
+  severity: "low" | "medium" | "high" | "critical";
+  explanation: string;
+  location?: string;
+  excerpt?: string;
+  suggestedImprovement: string;
+  relatedClaimId?: string;
+}
+
+export interface Sprint4AEOSchemaRecommendation {
+  schemaType: "Article" | "TechArticle" | "FAQPage" | "BreadcrumbList";
+  recommended: boolean;
+  reason: string;
+  requirements: string[];
+}
+
+export interface Sprint4AEORevisionSuggestion {
+  revisionId: string;
+  issueId: string;
+  priority: "low" | "medium" | "high";
+  affectedSection: string;
+  suggestedChange: string;
+  expectedImprovement: string;
+  evidenceRequirement?: string;
+}
+
+export interface Sprint4AEOReport {
+  schemaVersion: 1;
+  aeoId: string;
+  generatedAt: string;
+  overallScore: number;
+  scoreBreakdown: Sprint4AEODimensionScore[];
+  strengths: string[];
+  issues: Sprint4AEOIssue[];
+  questionCoverage?: {
+    questionSource: "outline_faq" | "question_headings" | "none";
+    expectedCount: number;
+    coveredCount: number;
+    covered: string[];
+    uncovered: string[];
+    note: string;
+  };
+  entityClarity?: {
+    unexplainedAcronyms: string[];
+    ambiguousReferenceCount: number;
+    inconsistentNames: string[];
+    comparisonsMissingBasis: number;
+  };
+  answerReadiness?: {
+    hasEarlyAnswer: boolean;
+    leadWordCount: number;
+    hasConciseLead: boolean;
+    headingCount: number;
+    descriptiveHeadingRatio: number;
+  };
+  citationReadiness?: {
+    evidenceContext: "full" | "research_only" | "none";
+    supportedClaims: number;
+    insufficientEvidenceClaims: number;
+    notVerifiableClaims: number;
+    conflictingClaims: number;
+    contradictedClaims: number;
+    visibleCitationMarkers: number;
+    note: string;
+  };
+  schemaRecommendations: Sprint4AEOSchemaRecommendation[];
+  revisionSuggestions: Sprint4AEORevisionSuggestion[];
+  limitations: string[];
+  disclaimer: string;
+}
+
+/** Persisted AI context alongside the post (stripped from all public endpoints). */
 export interface ArticleAIContext {
   plannerOutput?: unknown;
   writerOutput?: {
@@ -198,6 +397,10 @@ export interface ArticleAIContext {
     model?: string;
     generatedAt?: string;
   };
+  researchReport?: Sprint4ResearchReport;
+  factCheckReport?: Sprint4FactCheckReport;
+  aeoReport?: Sprint4AEOReport;
+  reviewRequired?: boolean;
 }
 
 /** SEO metadata for structured articles. */

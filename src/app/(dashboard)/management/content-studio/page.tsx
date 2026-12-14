@@ -109,6 +109,12 @@ export default function ContentStudioPage() {
     writingStages,
     streamChunkText,
     generateArticle,
+    enableResearch,
+    setEnableResearch,
+    enableFactCheck,
+    setEnableFactCheck,
+    enableAEO,
+    setEnableAEO,
     openInNewTab,
     setOpenInNewTab,
     completedArticle,
@@ -400,6 +406,12 @@ export default function ContentStudioPage() {
                 onDeleteFaqItem={deleteFaqItem}
                 onBack={backToBrief}
                 onGenerateArticle={generateArticle}
+                enableResearch={enableResearch}
+                onToggleResearch={setEnableResearch}
+                enableFactCheck={enableFactCheck}
+                onToggleFactCheck={setEnableFactCheck}
+                enableAEO={enableAEO}
+                onToggleAEO={setEnableAEO}
               />
             )}
 
