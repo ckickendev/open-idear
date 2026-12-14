@@ -1,28 +1,31 @@
-# OpenIdear AI Content Engine — Sprint 6 Phase 1 Cost and Quality Report
+# OpenIdear AI Content Engine — Sprint 6 Phase 1 Cost and Quality Report (WP6.7)
 
-**Date**: 2026-12-14  
-**Data Status**: **UNAVAILABLE — LIVE PILOT NOT YET EXECUTED**
+**Timestamp**: `2026-12-14T17:13:00Z` (2026-12-15 00:13:00 +07:00)  
+**Status**: **NOT_AVAILABLE (WP6.6 Controlled Pilot Not Yet Executed)**
 
-> Per Sprint 6 Section 10 & Section 13: *"Do not invent token usage or cost data when provider telemetry is unavailable. Mark unavailable metrics explicitly."*  
-> No live Gemini API pilot runs have been executed yet because deployment readiness gates (WP6.1 merge approval, WP6.2 Atlas index confirmation, WP6.3 topology verification, WP6.4–WP6.5 deployment) are still open.
+> Per Sprint 6 Section 8: *"Never fabricate missing metrics. Mark unavailable measurements as `NOT_AVAILABLE`. Distinguish estimated cost from billed cost."*
 
 ---
 
-## 1. Per-Article Pilot Telemetry Table (Template Ready for Live Pilot)
+## 1. Aggregate Pilot Metrics
 
-| Workflow ID | Research | FactCheck | AEO | Total Duration | Research / Write / FC / AEO Durations | Provider Calls | Input / Output Tokens | Est. AI Cost (USD) | Resumes | Failures | Human Corrections |
+| Metric | Value |
+|---|---|
+| Total Pilot Articles | `0` |
+| Successful Workflows | `0` |
+| Failed Workflows | `0` |
+| Recovery Success Rate | `NOT_AVAILABLE` |
+| Average Generation Duration | `NOT_AVAILABLE` |
+| Total Input / Output Token Usage | `NOT_AVAILABLE` |
+| Estimated Provider Cost (USD) | `NOT_AVAILABLE` |
+| Billed Provider Cost (USD) | `NOT_AVAILABLE` |
+| Average Human Quality Score | `NOT_AVAILABLE` |
+| Common Manual Correction Categories | `NOT_AVAILABLE` |
+
+---
+
+## 2. Per-Workflow Tracking Table
+
+| Workflow ID | Mode | Start / End | Duration | Provider Calls | Tokens | Est. Cost | Retries | Resumes | Failures | Human Corrections | Quality Assessment |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| *No pilot runs executed yet* | — | — | — | — | — | — | Unavailable (pilot pending) | Unavailable (pilot pending) | — | — | — |
-
----
-
-## 2. Human Editorial Quality Assessment (Pending Pilot Runs)
-
-| Quality Dimension | Assessed Status | Notes |
-|---|---|---|
-| Factual Accuracy | **PENDING** | FactCheck output will be treated as advisory, never absolute truth |
-| Evidence Quality & Source Relevance | **PENDING** | Verify real retrieved sources and snippet alignment |
-| Completeness & Technical Correctness | **PENDING** | Human editorial review required per article |
-| Readability & SEO Quality | **PENDING** | Verify TipTap rich HTML, Markdown, and SEO metadata preservation |
-| AEO Usefulness | **PENDING** | AEO score is heuristic and never treated as proof of factual accuracy |
-| Manual Correction Rate | **PENDING** | Record major editorial edits required before human publish approval |
+| *None executed — blocked at WP6.3* | `NOT_AVAILABLE` | `NOT_AVAILABLE` | `NOT_AVAILABLE` | `NOT_AVAILABLE` | `NOT_AVAILABLE` | `NOT_AVAILABLE` | `NOT_AVAILABLE` | `NOT_AVAILABLE` | `NOT_AVAILABLE` | `NOT_AVAILABLE` | `NOT_AVAILABLE` |

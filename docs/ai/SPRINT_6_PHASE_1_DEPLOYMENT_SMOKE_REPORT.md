@@ -1,30 +1,33 @@
-# OpenIdear AI Content Engine — Sprint 6 Phase 1 Deployment Smoke Report
+# OpenIdear AI Content Engine — Sprint 6 Phase 1 Deployment Smoke Report (WP6.4 & WP6.5)
 
-**Date**: 2026-12-14  
-**Deployment Smoke Status**: **NOT EXECUTED YET (Blocked on Pre-Deployment Prerequisites in WP6.1–WP6.3)**
-
-> Per Sprint 6 execution rules: *"Do not claim a production smoke check succeeded without an actual response."*  
-> No live production deployment or live smoke requests were executed because frontend branch merge approval, Sprint 5 commits/deployments, and MongoDB Atlas index confirmation are still pending.
+**Timestamp**: `2026-12-14T17:13:00Z` (2026-12-15 00:13:00 +07:00)  
+**Gate WP6.4 (Backend Deployment & Smoke)**: **BLOCKED (Not Executed — Stopped at Gate WP6.3)**  
+**Gate WP6.5 (Frontend Deployment & Integration)**: **BLOCKED (Not Executed — Stopped at Gate WP6.4)**
 
 ---
 
-## 1. Local Pre-Deployment Evidence vs. Deployed Production Smoke Status
+## 1. Verified Release Commits Ready for Deployment
 
-| Check Area | Local Automated Evidence (Verified) | Deployed Production Smoke Status | Required Live Production Command / Check |
-|---|---|---|---|
-| **Health (`GET /health`)** | PASS — Verified via real local `http.createServer` (`sprint5Phase2ProductionReadiness.test.js` Test #1) | **NOT EXECUTED** | `curl -i https://<PRIMARY_API_DOMAIN>/health` — confirm HTTP `200`, `database.connected: true`, `instance.role: "primary"`, `instance.workersEnabled: true`, `ai.configured: true` |
-| **Admin Telemetry (`GET /ai/v1/telemetry`)** | PASS — Verified unauthenticated 401, non-admin 403, admin 200 (`sprint5Phase2ProductionReadiness.test.js` Test #9) | **NOT EXECUTED** | 1) Unauth `curl` → `401`; 2) Non-admin token → `403`; 3) Admin token → `200` with operational snapshot and zero secrets/article PII |
-| **Authentication & Security** | PASS — `AuthMiddleware` malformed cookie 401, P0 XSS & public API stripping suites (33/33 backend, 9/9 frontend) | **NOT EXECUTED** | Verify login/cookie auth on deployed frontend → primary backend via Cloudflare Tunnel |
-| **Graceful Shutdown (`SIGTERM`)** | PASS — Verified in-flight lease release to `pending`, 503 draining, stale write 409, and resume (`sprint5Phase2ProductionReadiness.test.js` Test #2) | **NOT EXECUTED** | During maintenance window on primary: send `SIGTERM`, verify logs emit `workflow_shutdown_completed`, process exits within deadline, and restart resumes cleanly without duplicate execution |
-| **Worker Recovery** | PASS — Verified `checkpointSeq` + `lockToken` fencing and `AIQueueService` `media_metadata` scoping (Tests #2, #3, #4) | **NOT EXECUTED** | Confirm after restart that interrupted test job resumes from latest checkpoint and completes with `published: false` |
-| **Frontend Connectivity** | PASS — `npm run build` Exit `0` (43/43 pages), `npx tsc --noEmit` 0 errors, Axios retry/timeout tests 4/4 | **NOT EXECUTED** | Load deployed Content Studio & Editor, verify zero CORS/TLS/proxy errors |
-| **Editor Integration (`S4-INT-01.4`)** | PASS on `develop` (`2528c52`); **NOT YET MERGED TO `main`** | **NOT EXECUTED** | After merging `2528c52` and deploying: verify `ResearchReport`, `FactCheckReport`, `AEOReport`, `reviewRequired`, autosave persistence, and reload restoration |
+| Component | Repository | Branch | Verified Commit | Remote Sync |
+|---|---|---|---|---|
+| Backend | `open-trash-tech-be` | `main` | `02bf341876054cc55781b264fec6575fab44b68d` (`02bf341`) | Synchronized with `origin/main` |
+| Frontend | `open-trash-tech` | `main` | `21a344b1ab7334d9fcafb8ce81e030d314865881` (`21a344b`) | Synchronized with `origin/main` |
 
 ---
 
-## 2. Post-Deployment Smoke Execution Runbook (Ready to Run After Deploy)
+## 2. Why WP6.4 & WP6.5 Were Not Executed
 
-1. **Health Check**: Confirm `GET /health` returns HTTP `200` and `ai.configured: true`, `database.connected: true`, `instance.role: "primary"`.
-2. **Standby Check**: Confirm Render standby `GET /health` reports `instance.role: "backup"`, `instance.workersEnabled: false`, and receives zero production AI workflow traffic.
-3. **Telemetry Auth Check**: Confirm `GET /ai/v1/telemetry` returns `401` (no auth), `403` (standard user), and `200` (admin) without leaking `GEMINI_API_KEY`, `MONGO_URL`, or private article content.
-4. **Controlled `SIGTERM` Check (Maintenance Window Only)**: Confirm draining returns `503` with `Connection: close` for non-health routes while `/health` stays reachable, active leases release to `pending`, and restart completes cleanly.
+1. **Gate WP6.3 Failed/Blocked**: Home Server Primary runtime environment, Cloudflare Tunnel routing, and Render Standby environment variables (`INSTANCE_ROLE=backup`, `ENABLE_BACKGROUND_WORKERS=false`) could not be verified from this workstation.
+2. **No Deployment Access**: Neither Windows Home Server deployment access nor Vercel deployment control is available from this local macOS environment. *(Note: Because `21a344b` was pushed to `origin/main`, Vercel may auto-deploy the frontend if Git auto-deploy is enabled — verify in the Vercel dashboard before enabling pilot traffic.)*
+3. **Live Render Probe Observation**: `https://open-trash-tech-be.onrender.com/health` returned `HTTP 200`, confirming Render is still running an older pre-Sprint 5 build (missing `instance` metadata and production `system` redaction, with `ai.configured: false`).
+
+---
+
+## 3. Pending Smoke Checklist (Execute After WP6.3 Passes & Deployment Completes)
+
+| Check | Target | Status |
+|---|---|---|
+| `GET /health` on Primary | `status: "healthy"`, `instance.role: "primary"`, `workersEnabled: true`, `ai.configured: true`, `database.connected: true`, no `system` leak | **NOT EXECUTED** |
+| `GET /ai/v1/telemetry` Auth & Redaction | `401` unauth, `403` non-admin, `200` admin with zero secrets/article PII | **NOT EXECUTED** |
+| Controlled `SIGTERM` Shutdown (Maintenance Window) | `503` draining on non-health routes, active lease released to `pending`, clean exit, zero duplicate execution on restart | **NOT EXECUTED** |
+| Frontend Content Studio + Editor AI Review Panel (`21a344b`) | Brief → Outline → Research/FactCheck/AEO → Editor Sidebar → Autosave/Reload → Locale `aiContext` isolation → Human-only publish (`published: false` by default) | **NOT EXECUTED** |

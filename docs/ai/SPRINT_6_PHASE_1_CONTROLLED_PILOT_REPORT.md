@@ -1,47 +1,36 @@
-# OpenIdear AI Content Engine — Sprint 6 Phase 1 Controlled Pilot Report
+# OpenIdear AI Content Engine — Sprint 6 Phase 1 Controlled Pilot Report (WP6.6)
 
-**Date**: 2026-12-14  
-**Pilot Execution Status**: **NOT STARTED (Blocked on WP6.1–WP6.5 Deployment & Smoke Gate)**
-
-> Per Sprint 6 execution rules: *"Complete deployment readiness before deploying. ... Do not hide failed or incomplete pilot scenarios."*  
-> Zero live pilot articles have been generated yet. This report records the pre-execution baseline and the exact 6-scenario controlled pilot plan (5–10 articles, human-approval-only, zero auto-publishing) to be executed immediately once deployment and smoke checks pass.
+**Timestamp**: `2026-12-14T17:13:00Z` (2026-12-15 00:13:00 +07:00)  
+**Gate WP6.6 Verdict**: **BLOCKED (Not Executed — 0 of 5–10 Pilot Articles Completed)**
 
 ---
 
-## 1. Pilot Summary Counts (Current State)
+## 1. Execution Status
 
-| Metric | Count |
+Per Sprint 6 Section 7, WP6.6 may proceed **only after Gate WP6.5 PASS**. Because WP6.3 (Single-Active-Node Verification), WP6.4 (Backend Deployment & Smoke), and WP6.5 (Frontend Deployment & Integration) are blocked on missing production host/platform access, **zero live pilot articles were generated**.
+
+| Metric | Actual Value |
 |---|---|
-| Target Pilot Size | 5–10 articles |
-| Articles Executed | **0** (pending deployment) |
+| Target Pilot Sample Size | 5–10 articles |
+| Articles Completed | **0** |
 | Successful Workflows | **0** |
 | Failed Workflows | **0** |
 | Resumed Workflows | **0** |
-| Human-Approved Publications | **0** |
-| Auto-Published Articles (Must Remain 0) | **0** |
+| Human Editorial Reviews Completed | **0** |
+| Auto-Published Articles | **0** |
 
 ---
 
-## 2. Controlled Pilot Scenario Matrix (Ready for Execution)
+## 2. Pending Pilot Scenarios (Scenarios 1–10)
 
-| Scenario | Scope | Verification Criteria | Status |
-|---|---|---|---|
-| **A — Basic Generation** | Brief → Outline → Article (Research/FactCheck/AEO off) → Draft → Manual Edit → Human Publish | Rich HTML, Markdown, SEO, hero preserved; remains `published: false` until explicit human publish; public API strips `aiContext` | **PENDING** |
-| **B — Research-Enabled Generation** | `enableResearch: true` | Sources retrieved via `SafeWebFetcher`; provenance preserved; unsupported claims never marked `supported` | **PENDING** |
-| **C — FactCheck** | `enableResearch: true`, `enableFactCheck: true` | All 5 classifications (`supported`, `contradicted`, `insufficient_evidence`, `conflicting`, `not_verifiable`) visible in Editor; suggestions never auto-mutate HTML | **PENDING** |
-| **D — AEO** | `enableResearch: true`, `enableFactCheck: true`, `enableAEO: true` | Score, assessed & unassessed dimensions, and advisory revisions visible; AEO never overrides FactCheck | **PENDING** |
-| **E — Workflow Recovery** | Start workflow → controlled interrupt → resume from latest checkpoint | Completed stages not repeated; single worker ownership via `lockToken`/`checkpointSeq`; draft remains `published: false` | **PENDING** |
-| **F — Partial Failure** | Provider unavailable, search unavailable, insufficient evidence, invalid FactCheck/AEO, user cancellation, network drop | Accurate error states surfaced in backend & UI; zero fabricated/mock fallback outputs | **PENDING** |
-
----
-
-## 3. Active Stop Conditions (WP6.8)
-
-Pilot execution must pause immediately if any of the following is observed:
-1. More than one active AI control-plane node processing workflows concurrently.
-2. Unauthorized access to private AI reports or public API exposing `aiContext`.
-3. Duplicate workflow execution or stale worker overwriting a newer checkpoint.
-4. Job cancellation overwritten by late completion or persistent lease corruption.
-5. Unexpected repeated provider requests / cost amplification.
-6. Database instability affecting article persistence.
-7. Any generated content published without explicit human approval.
+All 10 required scenarios remain **NOT EXECUTED** pending completion of WP6.3–WP6.5:
+1. Basic article generation (draft-only, human edit & explicit publish approval).
+2. Research-enabled generation (source provenance & unsupported claim enforcement).
+3. FactCheck-enabled generation (all 5 classifications visible, advisory-only).
+4. AEO optimization (heuristic score, assessed/unassessed dimensions, never overrides FactCheck).
+5. Workflow checkpoint & recovery (controlled interrupt + resume without repeating completed stages).
+6. Provider failure or timeout handling (honest error state, zero mock fallback).
+7. Insufficient research evidence handling.
+8. Invalid FactCheck output handling.
+9. User cancellation or network interruption handling.
+10. Editor review and manual human editorial correction.
