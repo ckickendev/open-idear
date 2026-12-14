@@ -174,11 +174,10 @@ const AdminDashboard = () => {
  w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-left
  transition-all duration-150 text-[13.5px] font-medium
  focus:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer
- ${
-   isActive
-     ? "bg-primary/10 text-primary border-l-[3px] border-primary pl-[9px]"
-     : "text-muted-foreground hover:bg-muted hover:text-foreground border-l-[3px] border-transparent pl-[9px]"
- }
+ ${isActive
+                      ? "bg-primary/10 text-primary border-l-[3px] border-primary pl-[9px]"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground border-l-[3px] border-transparent pl-[9px]"
+                    }
  `}
                   title={!sidebarOpen ? item.label : undefined}
                 >
