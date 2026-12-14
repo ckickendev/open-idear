@@ -139,6 +139,14 @@ interface ContentStudioState {
   updateWritingStage: (id: WritingStageId, update: Partial<WritingStageStatus>) => void;
   resetWritingStages: () => void;
 
+  // Sprint 4 Research, Fact-Check & AEO Opt-in Flags
+  enableResearch: boolean;
+  setEnableResearch: (enabled: boolean) => void;
+  enableFactCheck: boolean;
+  setEnableFactCheck: (enabled: boolean) => void;
+  enableAEO: boolean;
+  setEnableAEO: (enabled: boolean) => void;
+
   // New Tab / Window Mechanism & Completion
   openInNewTab: boolean;
   setOpenInNewTab: (openInNewTab: boolean) => void;
@@ -522,6 +530,12 @@ export const useContentStudioStore = create<ContentStudioState>()(
 
   openInNewTab: true,
   setOpenInNewTab: (openInNewTab) => set({ openInNewTab }),
+  enableResearch: false,
+  setEnableResearch: (enableResearch) => set({ enableResearch }),
+  enableFactCheck: false,
+  setEnableFactCheck: (enableFactCheck) => set({ enableFactCheck }),
+  enableAEO: false,
+  setEnableAEO: (enableAEO) => set({ enableAEO }),
   completedArticle: null,
   setCompletedArticle: (completedArticle) => set({ completedArticle }),
 
@@ -550,6 +564,9 @@ export const useContentStudioStore = create<ContentStudioState>()(
       completedArticle: null,
       intelligence: null,
       isAnalyzingIntelligence: false,
+      enableResearch: false,
+      enableFactCheck: false,
+      enableAEO: false,
     }),
   }),
   {
@@ -568,6 +585,9 @@ export const useContentStudioStore = create<ContentStudioState>()(
         activeIdeaIndex: state.activeIdeaIndex,
         categories: state.categories,
         openInNewTab: state.openInNewTab,
+        enableResearch: state.enableResearch,
+        enableFactCheck: state.enableFactCheck,
+        enableAEO: state.enableAEO,
         completedArticle: state.completedArticle,
       }),
     }
