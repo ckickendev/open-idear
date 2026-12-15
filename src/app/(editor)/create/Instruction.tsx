@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useInstructionStore } from "@/store/useInstruction";
+import authenticationStore from "@/store/AuthenticationStore";
 import Image from "next/image";
 
 const TOTAL_PAGES = 4;
@@ -17,6 +18,9 @@ const TOTAL_PAGES = 4;
 export default function Instruction() {
   const displayInstructions = useInstructionStore(
     (state) => state.displayInstructions,
+  );
+  const isAuthenFormDisplay = authenticationStore(
+    (state) => state.isAuthenFormDisplay,
   );
   const dismissForever = useInstructionStore((state) => state.dismissForever);
 
@@ -29,7 +33,7 @@ export default function Instruction() {
     setMounted(true);
   }, []);
 
-  if (!mounted || !displayInstructions) return null;
+  if (!mounted || !displayInstructions || isAuthenFormDisplay) return null;
 
   const handleContinue = () => {
     if (currentPage < TOTAL_PAGES) {

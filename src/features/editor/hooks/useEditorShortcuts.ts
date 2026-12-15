@@ -51,6 +51,8 @@ export function useEditorShortcuts(options: UseEditorShortcutsOptions): void {
     if (!editor) return;
 
     const handler = (e: KeyboardEvent) => {
+      if (document.querySelector('[role="dialog"]')) return;
+
       const isMod = e.metaKey || e.ctrlKey;
 
       // ⌘+S → Save

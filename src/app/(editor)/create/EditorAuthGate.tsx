@@ -47,26 +47,36 @@ export default function EditorAuthGate({ children }: { children: ReactNode }) {
   if (!isAuthenticated) {
     return (
       <>
-        <main className="flex min-h-dvh items-center justify-center bg-editor-bg px-4">
-          <section className="w-full max-w-md rounded-xl border border-border bg-card p-8 text-center shadow-lg">
-            <h1 className="text-xl font-semibold text-foreground">
-              {t("component.authen.login.title")}
-            </h1>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {t("editor.auth_required")}
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setAuthenState(1);
-                setIsAuthenFromDisplay(true);
-              }}
-              className="mt-6 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-            >
-              {t("component.authen.login.signIn")}
-            </button>
-          </section>
-        </main>
+        {isAuthenFormDisplay ? (
+          <div
+            aria-hidden="true"
+            inert
+            className="pointer-events-none select-none"
+          >
+            {children}
+          </div>
+        ) : (
+          <main className="flex min-h-dvh items-center justify-center bg-editor-bg px-4">
+            <section className="w-full max-w-md rounded-xl border border-border bg-card p-8 text-center shadow-lg">
+              <h1 className="text-xl font-semibold text-foreground">
+                {t("component.authen.login.title")}
+              </h1>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {t("editor.auth_required")}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthenState(1);
+                  setIsAuthenFromDisplay(true);
+                }}
+                className="mt-6 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              >
+                {t("component.authen.login.signIn")}
+              </button>
+            </section>
+          </main>
+        )}
         {isAuthenFormDisplay && <AuthenPage />}
       </>
     );
