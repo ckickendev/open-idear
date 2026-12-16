@@ -198,27 +198,43 @@ export function useAIGeneratorPipeline(
 
           const reader = stream.getReader();
           const decoder = new TextDecoder();
+          let buffer = "";
+
+          const processSseLine = (rawLine: string) => {
+            const cleanLine = rawLine.trim();
+            if (!cleanLine.startsWith("data: ")) return;
+            const dataStr = cleanLine.substring(6).trim();
+            if (!dataStr || dataStr === "[DONE]") return;
+            let parsed: { error?: string; chunk?: string } | null = null;
+            try {
+              parsed = JSON.parse(dataStr);
+            } catch {
+              // ignore non-json SSE lines
+              return;
+            }
+            if (parsed?.error) {
+              throw new Error(parsed.error);
+            }
+            if (parsed?.chunk) {
+              rawMarkdown += parsed.chunk;
+            }
+          };
 
           while (true) {
             const { value, done } = await reader.read();
-            if (done) break;
+            if (done) {
+              if (buffer.trim()) {
+                processSseLine(buffer);
+              }
+              break;
+            }
             if (signal.aborted) throw new Error("Aborted");
 
-            const textChunk = decoder.decode(value, { stream: true });
-            const lines = textChunk.split("\n");
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop() || "";
             for (const line of lines) {
-              if (line.startsWith("data: ")) {
-                const dataStr = line.replace("data: ", "").trim();
-                if (dataStr === "[DONE]") continue;
-                try {
-                  const parsed = JSON.parse(dataStr);
-                  if (parsed.chunk) {
-                    rawMarkdown += parsed.chunk;
-                  }
-                } catch {
-                  // ignore non-json SSE lines
-                }
-              }
+              processSseLine(line);
             }
           }
 
@@ -460,6 +476,7 @@ export function useAIGeneratorPipeline(
 
   const startPipeline = async (input: PipelineInput) => {
     resetPipeline();
+    dataRef.current = {};
     await runPipelineFromStage("planner", input);
   };
 

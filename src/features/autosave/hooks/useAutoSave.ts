@@ -10,6 +10,7 @@ import { postApi } from "@/features/ideas/api/post.api";
 import {
   AutoSaveQueueController,
   computeAutoSaveHash,
+  type AutoSaveResult,
 } from "@/features/editor/utils/studioHandoff";
 import { toast } from "sonner";
 import { useRouter, usePathname } from "next/navigation";
@@ -28,6 +29,7 @@ export function useAutoSave(options: UseAutoSaveOptions): UseAutoSaveReturn {
     getContent,
     debounceMs = DEFAULT_DEBOUNCE_MS,
     enabled = true,
+    onPostCreated,
   } = options;
 
   const router = useRouter();
@@ -39,6 +41,7 @@ export function useAutoSave(options: UseAutoSaveOptions): UseAutoSaveReturn {
   const postIdRef = useRef(postId);
   const localeRef = useRef(locale);
   const getContentRef = useRef(getContent);
+  const onPostCreatedRef = useRef(onPostCreated);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const statusFadeTimer = useRef<NodeJS.Timeout | null>(null);
 
@@ -75,12 +78,16 @@ export function useAutoSave(options: UseAutoSaveOptions): UseAutoSaveReturn {
     getContentRef.current = getContent;
   }, [getContent]);
 
+  useEffect(() => {
+    onPostCreatedRef.current = onPostCreated;
+  }, [onPostCreated]);
+
   // ─── Perform Save ──────────────────────────────────────────────────────
 
   const performSave = useCallback(
-    async (isAutoSave: boolean) => {
+    async (isAutoSave: boolean): Promise<AutoSaveResult | null> => {
       const controller = controllerRef.current;
-      if (!controller) return;
+      if (!controller) return null;
 
       const result = await controller.performSave(isAutoSave);
 
@@ -90,22 +97,23 @@ export function useAutoSave(options: UseAutoSaveOptions): UseAutoSaveReturn {
         } else if (!result.errorMessage && !isAutoSave) {
           toast.info("All changes are already saved!");
         }
-        return;
+        return result;
       }
 
       if (result.outcome === "stale") {
-        return;
+        return result;
       }
 
       if (result.outcome === "created" && result.postId) {
         postIdRef.current = result.postId;
         const currentLocale = localeRef.current;
+        onPostCreatedRef.current?.(result.postId, currentLocale);
         const params = new URLSearchParams();
         params.set("id", result.postId);
         if (currentLocale && currentLocale !== "en") {
           params.set("locale", currentLocale);
         }
-        router.push(`${pathname}?${params.toString()}`);
+        router.replace(`${pathname}?${params.toString()}`, { scroll: false });
         if (!isAutoSave) {
           toast.success("Post created successfully!");
         }
@@ -124,6 +132,8 @@ export function useAutoSave(options: UseAutoSaveOptions): UseAutoSaveReturn {
       statusFadeTimer.current = setTimeout(() => {
         setStatus((prev) => (prev === "saved" ? "idle" : prev));
       }, STATUS_FADE_DELAY);
+
+      return result;
     },
     [router, pathname],
   );
@@ -157,13 +167,13 @@ export function useAutoSave(options: UseAutoSaveOptions): UseAutoSaveReturn {
 
   const save = useCallback(async () => {
     if (timerRef.current) clearTimeout(timerRef.current);
-    await performSave(false);
+    return await performSave(false);
   }, [performSave]);
 
   // ─── Retry ────────────────────────────────────────────────────────────
 
   const retry = useCallback(async () => {
-    await performSave(false);
+    return await performSave(false);
   }, [performSave]);
 
   // ─── Cleanup timers ───────────────────────────────────────────────────

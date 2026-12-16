@@ -4,6 +4,7 @@
 // =============================================================================
 
 import { api } from "@/lib/api/axios";
+import type { ApiResponse } from "@/types/api";
 import type {
   ImageSearchResult,
   ImageSearchResponse,
@@ -19,6 +20,55 @@ import type {
   BatchSearchSuggestionItem,
   BatchSearchResponse,
 } from "../types/aiVisual.types";
+
+/**
+ * `api.post` / `api.get` normalize errors into `{ success: false, message }`
+ * instead of rejecting. This helper checks `res.success` explicitly and only
+ * retries the legacy un-prefixed fallback route when the primary fails.
+ */
+async function postWithFallback<T>(
+  primaryUrl: string,
+  fallbackUrl: string,
+  payload: unknown,
+  options?: { signal?: AbortSignal; cancelMessage?: string }
+): Promise<ApiResponse<T>> {
+  const signal = options?.signal;
+  const cancelMsg = options?.cancelMessage || "Request was cancelled";
+
+  const primary = await api.post<T>(primaryUrl, payload, signal ? { signal } : undefined);
+  if (signal?.aborted) {
+    throw new Error(cancelMsg);
+  }
+  if (primary.success) {
+    return primary;
+  }
+
+  // Only try legacy fallback on 404 or server/network errors; do not double-submit on 400/401/403/429
+  if (primary.status && primary.status >= 400 && primary.status < 500 && primary.status !== 404) {
+    return primary;
+  }
+
+  const fallback = await api.post<T>(fallbackUrl, payload, signal ? { signal } : undefined);
+  if (signal?.aborted) {
+    throw new Error(cancelMsg);
+  }
+  return fallback.success ? fallback : primary;
+}
+
+async function getWithFallback<T>(
+  primaryUrl: string,
+  fallbackUrl: string
+): Promise<ApiResponse<T>> {
+  const primary = await api.get<T>(primaryUrl);
+  if (primary.success) {
+    return primary;
+  }
+  if (primary.status && primary.status >= 400 && primary.status < 500 && primary.status !== 404) {
+    return primary;
+  }
+  const fallback = await api.get<T>(fallbackUrl);
+  return fallback.success ? fallback : primary;
+}
 
 export const aiVisualApi = {
   /**
@@ -52,19 +102,15 @@ export const aiVisualApi = {
 
     if (!payload.query && !payload.visualSuggestionId && !payload.context) return [];
 
-    try {
-      const res = await api.post<ImageSearchResponse>("/ai/v1/images/search", payload);
-      return res.data?.data || [];
-    } catch (err) {
-      console.error("[aiVisualApi] searchImages failed:", err);
-      try {
-        const fallbackRes = await api.post<ImageSearchResponse>("/ai/images/search", payload);
-        return fallbackRes.data?.data || [];
-      } catch (fallbackErr) {
-        console.error("[aiVisualApi] searchImages fallback failed:", fallbackErr);
-        return [];
-      }
+    const res = await postWithFallback<ImageSearchResponse>(
+      "/ai/v1/images/search",
+      "/ai/images/search",
+      payload
+    );
+    if (!res.success) {
+      throw new Error(res.message || "Failed to search images");
     }
+    return res.data?.data || [];
   },
 
   /**
@@ -85,32 +131,16 @@ export const aiVisualApi = {
       orientation: options.orientation || "landscape",
     };
 
-    try {
-      const res = await api.post<BatchSearchResponse>(
-        "/ai/v1/images/batch-search",
-        payload,
-        { signal: options.signal }
-      );
-      if (res.data) return res.data;
-      throw new Error("Invalid response from batch search");
-    } catch (err: any) {
-      if (options.signal?.aborted || err?.name === "CanceledError" || err?.code === "ERR_CANCELED") {
-        throw new Error("Batch search was cancelled");
-      }
-      try {
-        const fallbackRes = await api.post<BatchSearchResponse>(
-          "/ai/images/batch-search",
-          payload,
-          { signal: options.signal }
-        );
-        if (fallbackRes.data) return fallbackRes.data;
-      } catch (fbErr: any) {
-        if (options.signal?.aborted || fbErr?.name === "CanceledError" || fbErr?.code === "ERR_CANCELED") {
-          throw new Error("Batch search was cancelled");
-        }
-      }
-      throw err;
+    const res = await postWithFallback<BatchSearchResponse>(
+      "/ai/v1/images/batch-search",
+      "/ai/images/batch-search",
+      payload,
+      { signal: options.signal, cancelMessage: "Batch search was cancelled" }
+    );
+    if (res.success && res.data) {
+      return res.data;
     }
+    throw new Error(res.message || "Invalid response from batch search");
   },
 
   /**
@@ -135,17 +165,15 @@ export const aiVisualApi = {
       searchQuery:    asset.title,
     };
 
-    try {
-      const res = await api.post<ImportStockImageResponse>("/ai/v1/images/import", payload);
-      if (res.data?.data) return res.data.data;
-      throw new Error("Invalid response from image import");
-    } catch (err) {
-      try {
-        const fallback = await api.post<ImportStockImageResponse>("/ai/images/import", payload);
-        if (fallback.data?.data) return fallback.data.data;
-      } catch {}
-      throw err;
+    const res = await postWithFallback<ImportStockImageResponse>(
+      "/ai/v1/images/import",
+      "/ai/images/import",
+      payload
+    );
+    if (res.success && res.data?.data) {
+      return res.data.data;
     }
+    throw new Error(res.message || "Invalid response from image import");
   },
 
   /**
@@ -156,36 +184,16 @@ export const aiVisualApi = {
     payload: GenerateIllustrationPayload,
     signal?: AbortSignal
   ): Promise<GeneratedIllustrationAsset> {
-    try {
-      const res = await api.post<GenerateIllustrationResponse>(
-        "/ai/images/generate",
-        payload,
-        { signal }
-      );
-      if (res.data?.data) {
-        return res.data.data;
-      }
-      throw new Error("Invalid response from illustration generator");
-    } catch (err: any) {
-      if (signal?.aborted || err?.name === "CanceledError" || err?.code === "ERR_CANCELED") {
-        throw new Error("Generation was cancelled");
-      }
-      try {
-        const fallbackRes = await api.post<GenerateIllustrationResponse>(
-          "/ai/v1/images/generate",
-          payload,
-          { signal }
-        );
-        if (fallbackRes.data?.data) {
-          return fallbackRes.data.data;
-        }
-      } catch (fbErr: any) {
-        if (signal?.aborted || fbErr?.name === "CanceledError" || fbErr?.code === "ERR_CANCELED") {
-          throw new Error("Generation was cancelled");
-        }
-      }
-      throw err;
+    const res = await postWithFallback<GenerateIllustrationResponse>(
+      "/ai/v1/images/generate",
+      "/ai/images/generate",
+      payload,
+      { signal, cancelMessage: "Generation was cancelled" }
+    );
+    if (res.success && res.data?.data) {
+      return res.data.data;
     }
+    throw new Error(res.message || "Invalid response from illustration generator");
   },
 
   /**
@@ -195,78 +203,81 @@ export const aiVisualApi = {
     heading: string,
     content = ""
   ): Promise<VisualRecommendation> {
-    try {
-      const res = await api.post<{ status: string; data: VisualRecommendation }>(
-        "/ai/v1/visuals/classify",
-        { heading, content }
-      );
-      if (res.data?.data) return res.data.data;
-      throw new Error("Invalid response from classifySection");
-    } catch (err) {
-      // Try un-prefixed fallback
-      try {
-        const fallback = await api.post<{ status: string; data: VisualRecommendation }>(
-          "/ai/visuals/classify",
-          { heading, content }
-        );
-        if (fallback.data?.data) return fallback.data.data;
-      } catch {}
+    const res = await postWithFallback<{ status: string; data: VisualRecommendation }>(
+      "/ai/v1/visuals/classify",
+      "/ai/visuals/classify",
+      { heading, content }
+    );
+    if (res.success && res.data?.data) {
+      const serverRec = res.data.data;
+      if (typeof serverRec.confidence === "number" && serverRec.confidence < 0.7) {
+        return {
+          ...serverRec,
+          visualType: "none",
+          recommendedAction: "none",
+        };
+      }
+      return serverRec;
+    }
 
-      // Safe local fallback heuristic
-      const lower = heading.toLowerCase();
-      const isProduct = /review|hardware|laptop|phone|unboxing/i.test(lower);
-      const isBenchmark = /benchmark|throughput|latency|metrics/i.test(lower);
-      const isTutorial = /tutorial|how to|setup|install/i.test(lower);
-      const isComparison = /vs|versus|comparison/i.test(lower);
-
+    // Safe local fallback heuristic (enforces anti-clutter filter & 0.70 threshold)
+    const lower = heading.toLowerCase().trim();
+    const isClutter =
+      /^(introduction|intro|summary|conclusion|wrap[- ]?up|tổng kết|kết luận|giới thiệu|mở đầu)\b/i.test(lower);
+    if (isClutter) {
       return {
         heading,
-        visualType: isProduct
-          ? "product"
-          : isBenchmark
-          ? "chart"
-          : isTutorial
-          ? "screenshot"
-          : isComparison
-          ? "comparison"
-          : "diagram",
-        confidence: 0.92,
-        reason: isProduct
-          ? "Product reviews require authentic photography."
-          : isBenchmark
-          ? "Benchmark and performance metrics are best communicated with data charts."
-          : isTutorial
-          ? "Tutorial instructions are clearest with step-by-step UI screenshots."
-          : isComparison
-          ? "Side-by-side feature comparisons are best presented in a split comparison layout."
-          : "This section explains system architecture and component interactions.",
-        recommendedAction: isProduct ? "search" : isBenchmark ? "chart" : "generate",
+        visualType: "none",
+        confidence: 0.95,
+        reason: "Introductory, summary, and conclusion sections omit visuals to reduce clutter.",
+        recommendedAction: "none",
       };
     }
+
+    const isProduct = /review|hardware|laptop|phone|unboxing/i.test(lower);
+    const isBenchmark = /benchmark|throughput|latency|metrics/i.test(lower);
+    const isTutorial = /tutorial|how to|setup|install/i.test(lower);
+    const isComparison = /vs|versus|comparison/i.test(lower);
+
+    return {
+      heading,
+      visualType: isProduct
+        ? "product"
+        : isBenchmark
+        ? "chart"
+        : isTutorial
+        ? "screenshot"
+        : isComparison
+        ? "comparison"
+        : "diagram",
+      confidence: 0.85,
+      reason: isProduct
+        ? "Product reviews require authentic photography."
+        : isBenchmark
+        ? "Benchmark and performance metrics are best communicated with data charts."
+        : isTutorial
+        ? "Tutorial instructions are clearest with step-by-step UI screenshots."
+        : isComparison
+        ? "Side-by-side feature comparisons are best presented in a split comparison layout."
+        : "This section explains system architecture and component interactions.",
+      recommendedAction: isProduct ? "search" : isBenchmark ? "chart" : "generate",
+    };
   },
 
   /**
    * Classify all sections in a full markdown article.
    */
   async classifyArticle(markdown: string): Promise<SectionAnalysis[]> {
-    try {
-      const res = await api.post<{ status: string; data: SectionAnalysis[] }>(
-        "/ai/v1/visuals/classify",
-        { markdown }
-      );
-      return res.data?.data || [];
-    } catch (err) {
-      try {
-        const fallback = await api.post<{ status: string; data: SectionAnalysis[] }>(
-          "/ai/visuals/classify",
-          { markdown }
-        );
-        return fallback.data?.data || [];
-      } catch (fallbackErr) {
-        console.error("[aiVisualApi] classifyArticle failed:", fallbackErr);
-        return [];
-      }
+    const res = await postWithFallback<{ status: string; data: SectionAnalysis[] }>(
+      "/ai/v1/visuals/classify",
+      "/ai/visuals/classify",
+      { markdown }
+    );
+    if (!res.success) {
+      console.error("[aiVisualApi] classifyArticle failed:", res.message);
+      return [];
     }
+    return res.data?.data || [];
   },
 
   /**
@@ -277,23 +288,15 @@ export const aiVisualApi = {
     preferredStyle?: string;
     postId?: string;
   }): Promise<BatchVisualResult> {
-    try {
-      const res = await api.post<{ status: string; data: BatchVisualResult }>(
-        "/ai/v1/visuals/batch-generate",
-        payload
-      );
-      if (res.data?.data) return res.data.data;
-      throw new Error("Invalid batch generation response");
-    } catch (err) {
-      try {
-        const fallback = await api.post<{ status: string; data: BatchVisualResult }>(
-          "/ai/visuals/batch-generate",
-          payload
-        );
-        if (fallback.data?.data) return fallback.data.data;
-      } catch {}
-      throw err;
+    const res = await postWithFallback<{ status: string; data: BatchVisualResult }>(
+      "/ai/v1/visuals/batch-generate",
+      "/ai/visuals/batch-generate",
+      payload
+    );
+    if (res.success && res.data?.data) {
+      return res.data.data;
     }
+    throw new Error(res.message || "Invalid batch generation response");
   },
 
   /**
@@ -301,16 +304,15 @@ export const aiVisualApi = {
    */
   async trackAnalytics(event: VisualAnalyticsEvent): Promise<any> {
     try {
-      const res = await api.post("/ai/v1/visuals/analytics", event);
-      return res.data?.data;
-    } catch (err) {
-      try {
-        const fallback = await api.post("/ai/visuals/analytics", event);
-        return fallback.data?.data;
-      } catch {
-        // Analytics failure should never block UI
-        return null;
-      }
+      const res = await postWithFallback<{ data?: any }>(
+        "/ai/v1/visuals/analytics",
+        "/ai/visuals/analytics",
+        event
+      );
+      return res.success ? res.data?.data : null;
+    } catch {
+      // Analytics failure should never block UI
+      return null;
     }
   },
 
@@ -319,15 +321,13 @@ export const aiVisualApi = {
    */
   async getAnalyticsStats(): Promise<any> {
     try {
-      const res = await api.get("/ai/v1/visuals/analytics/stats");
-      return res.data?.data;
-    } catch (err) {
-      try {
-        const fallback = await api.get("/ai/visuals/analytics/stats");
-        return fallback.data?.data;
-      } catch {
-        return null;
-      }
+      const res = await getWithFallback<{ data?: any }>(
+        "/ai/v1/visuals/analytics/stats",
+        "/ai/visuals/analytics/stats"
+      );
+      return res.success ? res.data?.data : null;
+    } catch {
+      return null;
     }
   },
 };

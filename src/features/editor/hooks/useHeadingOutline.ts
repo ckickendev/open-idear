@@ -47,14 +47,17 @@ export function parseHeadingsFromHtml(html: string): HeadingItem[] {
     const doc = parser.parseFromString(html, "text/html");
     const elements = doc.querySelectorAll("h1, h2, h3, h4");
     const result: HeadingItem[] = [];
+    const seenIds = new Map<string, number>();
 
     elements.forEach((el, idx) => {
       const text = el.textContent?.trim() || "";
       if (!text) return;
 
       const tagLevel = parseInt(el.tagName.replace("H", ""), 10) || 2;
-      const existingId = el.getAttribute("id");
-      const id = existingId || slugifyHeading(text, idx);
+      const baseId = el.getAttribute("id") || slugifyHeading(text, idx);
+      const count = (seenIds.get(baseId) ?? 0) + 1;
+      seenIds.set(baseId, count);
+      const id = count === 1 ? baseId : `${baseId}-${count}`;
 
       result.push({
         id,
@@ -169,29 +172,8 @@ export function useHeadingOutline(options: UseHeadingOutlineOptions = {}) {
 
     boundElements.forEach((el) => observer.observe(el));
 
-    // Scroll listener fallback for precise active section calculation
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY + 120;
-      let currentActiveId = headings[0].id;
-
-      for (const h of headings) {
-        const el = document.getElementById(h.id);
-        if (el) {
-          const top = el.getBoundingClientRect().top + window.scrollY;
-          if (scrollPosition >= top) {
-            currentActiveId = h.id;
-          }
-        }
-      }
-
-      setActiveId(currentActiveId);
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-
     return () => {
       observer.disconnect();
-      window.removeEventListener("scroll", handleScroll);
     };
   }, [headings, containerSelector, findAndBindHeadingElement]);
 

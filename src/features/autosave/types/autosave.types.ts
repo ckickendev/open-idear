@@ -1,3 +1,5 @@
+import type { AutoSaveResult } from "@/features/editor/utils/studioHandoff";
+
 // ─── Save Status ────────────────────────────────────────────────────────────
 
 export type SaveStatus =
@@ -32,15 +34,17 @@ export interface UseAutoSaveOptions {
   debounceMs?: number;
   /** Whether auto-save is enabled. Default: true */
   enabled?: boolean;
+  /** Called immediately when a brand-new draft is created on the backend. */
+  onPostCreated?: (postId: string, locale: "en" | "vi") => void;
 }
 
 export interface UseAutoSaveReturn {
   status: SaveStatus;
   lastSavedAt: Date | null;
   /** Manually trigger save (bypasses debounce). */
-  save: () => Promise<void>;
+  save: () => Promise<AutoSaveResult | null>;
   /** Retry the last failed save. */
-  retry: () => Promise<void>;
+  retry: () => Promise<AutoSaveResult | null>;
   /** Reset saved hash baseline (useful when switching locales). */
   resetHash: (newHash?: string) => void;
   /** Whether there are unsaved changes. */

@@ -106,6 +106,7 @@ export interface UsePostEditorOptions {
   initialContent?: string;
   placeholder?: string;
   onContentChange?: () => void;
+  onImageFile?: (file: File, pos: number, editor: Editor) => void;
 }
 
 export interface UsePostEditorReturn {

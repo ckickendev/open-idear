@@ -149,9 +149,18 @@ export function BatchVisualsModal({
         const level = match[1].length;
         const heading = match[2].trim();
         const lower = heading.toLowerCase();
+        // Anti-clutter filter: intro, summary, and conclusion default to NO_VISUAL
+        const isClutterSection =
+          /^(introduction|intro|summary|conclusion|wrap[- ]?up|tổng kết|kết luận|giới thiệu|mở đầu)\b/i.test(lower);
         const isProduct = lower.includes("spec") || lower.includes("device") || lower.includes("hardware") || lower.includes("phone");
         const isArchitecture = lower.includes("arch") || lower.includes("system") || lower.includes("overview") || lower.includes("design");
-        const visualType = isProduct ? "product" : isArchitecture ? "diagram" : "illustration";
+        const visualType = isClutterSection
+          ? "none"
+          : isProduct
+          ? "product"
+          : isArchitecture
+          ? "diagram"
+          : "illustration";
 
         rawSections.push({
           heading,
@@ -162,9 +171,11 @@ export function BatchVisualsModal({
           recommendation: {
             heading,
             visualType,
-            confidence: 0.85,
-            recommendedAction: isProduct ? "search" : "generate",
-            reason: `Visual suggestion for "${heading}".`,
+            confidence: isClutterSection ? 0.95 : 0.85,
+            recommendedAction: isClutterSection ? "none" : isProduct ? "search" : "generate",
+            reason: isClutterSection
+              ? "Introductory, summary, and conclusion sections omit visuals to reduce clutter."
+              : `Visual suggestion for "${heading}".`,
             searchQuery: heading,
             suggestedSearchQuery: heading,
           },
@@ -580,7 +591,7 @@ export function BatchVisualsModal({
     aiVisualApi.trackAnalytics({
       heading: sec?.heading,
       visualType: sec?.visualType,
-      actionTaken: "suggestion_dismissed",
+      actionTaken: "visual_suggestion_dismissed",
       postId,
     });
   };
@@ -644,7 +655,7 @@ export function BatchVisualsModal({
     try {
       const generated = await aiVisualApi.generateIllustration({
         prompt: `${sec.heading} technical illustration, clean vector graphic`,
-        style: "technical_diagram",
+        style: "blueprint",
         aspectRatio: "16:9",
       });
 
@@ -742,11 +753,15 @@ export function BatchVisualsModal({
         attribution
       );
 
-      if (anchorResult.success) {
+      if (tiptapSuccess) {
+        // Direct TipTap ProseMirror insertion succeeded — keep local markdown mirror
+        // updated without calling onApplyResult (which would overwrite rich HTML).
+        if (anchorResult.success) {
+          setCurrentMarkdown(anchorResult.updatedMarkdown);
+        }
+      } else if (anchorResult.success) {
         setCurrentMarkdown(anchorResult.updatedMarkdown);
         onApplyResult(anchorResult.updatedMarkdown);
-      } else if (tiptapSuccess) {
-        // Direct TipTap insertion succeeded even if markdown anchor string wasn't matched
       } else {
         toast.warning(
           anchorResult.reason || `Section heading "${sec.heading}" was not found in the editor.`
@@ -791,6 +806,7 @@ export function BatchVisualsModal({
     setIsApplyingAll(true);
     let workingMarkdown = currentMarkdown;
     let appliedCount = 0;
+    let needsMarkdownOverwrite = false;
 
     for (let i = 0; i < sections.length; i++) {
       const sec = sections[i];
@@ -842,10 +858,14 @@ export function BatchVisualsModal({
           alt,
           attribution
         );
-        if (res.success) {
-          workingMarkdown = res.updatedMarkdown;
+        if (tiptapSuccess) {
+          if (res.success) {
+            workingMarkdown = res.updatedMarkdown;
+          }
           appliedCount++;
-        } else if (tiptapSuccess) {
+        } else if (res.success) {
+          workingMarkdown = res.updatedMarkdown;
+          needsMarkdownOverwrite = true;
           appliedCount++;
         }
       } catch (e) {
@@ -859,7 +879,9 @@ export function BatchVisualsModal({
       if (workingMarkdown !== currentMarkdown) {
         const normalized = normalizeMarkdownHeadings(workingMarkdown.trim());
         setCurrentMarkdown(normalized);
-        onApplyResult(normalized);
+        if (needsMarkdownOverwrite) {
+          onApplyResult(normalized);
+        }
       }
       setSections((prev) =>
         prev.map((s) => (s.selectedCandidate && !s.isDismissed ? { ...s, isApplied: true } : s))

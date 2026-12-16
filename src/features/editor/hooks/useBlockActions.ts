@@ -52,6 +52,10 @@ export interface BlockActionsState {
   shortenBlock: () => Promise<void>;
   /** AI: Expand the hovered block content */
   expandBlock: () => Promise<void>;
+  /** Cancel pending menu hide timer (call on menu mouseenter) */
+  cancelHide: () => void;
+  /** Schedule menu hide (call on menu mouseleave) */
+  scheduleHide: () => void;
 }
 
 interface UseBlockActionsOptions {
@@ -75,27 +79,43 @@ function getTopLevelNodeAt(
 ): { pos: number; nodeSize: number; node: ReturnType<ResolvedPos["node"]> } | null {
   const { doc } = editor.state;
   let result: { pos: number; nodeSize: number; node: ReturnType<ResolvedPos["node"]> } | null = null;
+  let lastBlock: { pos: number; nodeSize: number; node: ReturnType<ResolvedPos["node"]> } | null = null;
 
   doc.forEach((node, offset) => {
+    lastBlock = { pos: offset, nodeSize: node.nodeSize, node };
     if (result) return; // already found
-    if (at >= offset && at <= offset + node.nodeSize) {
-      result = { pos: offset, nodeSize: node.nodeSize, node };
+    if (at >= offset && at < offset + node.nodeSize) {
+      result = lastBlock;
     }
   });
+
+  if (!result && lastBlock && at === doc.content.size) {
+    result = lastBlock;
+  }
 
   return result;
 }
 
 /**
  * Returns the DOM element corresponding to the top-level block at `pos`.
- * TipTap keeps a nodeDOM map accessible via `editor.view.domAtPos`.
+ * Uses `nodeDOM(pos)` first so atomic nodes (image, productEmbed) work cleanly.
  */
 function getBlockDomElement(
   editor: Editor,
   pos: number,
 ): Element | null {
   try {
-    const domResult = editor.view.domAtPos(pos + 1);
+    const directDom = editor.view.nodeDOM(pos);
+    if (directDom instanceof Element) {
+      let el: Node | null = directDom;
+      while (el && el.parentNode !== editor.view.dom) {
+        el = el.parentNode;
+      }
+      if (el instanceof Element) return el;
+    }
+
+    const safePos = Math.min(pos + 1, editor.state.doc.content.size);
+    const domResult = editor.view.domAtPos(safePos);
     let el: Node | null = domResult.node;
     while (el && el.parentNode !== editor.view.dom) {
       el = el.parentNode;
@@ -119,12 +139,30 @@ export function useBlockActions({
   // Cache the last hovered block's document position
   const hoveredBlockPosRef = useRef<number | null>(null);
   const rafRef = useRef<number | null>(null);
+  const hideTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const cancelHide = useCallback(() => {
+    if (hideTimerRef.current !== null) {
+      clearTimeout(hideTimerRef.current);
+      hideTimerRef.current = null;
+    }
+  }, []);
+
+  const scheduleHide = useCallback(() => {
+    cancelHide();
+    hideTimerRef.current = setTimeout(() => {
+      setHoveredBlockRect(null);
+      hoveredBlockPosRef.current = null;
+      hideTimerRef.current = null;
+    }, 200);
+  }, [cancelHide]);
 
   // ─── Mouse-tracking: detect hovered block ───────────────────────────────
 
   const handleMouseMove = useCallback(
     (e: MouseEvent) => {
       if (!editor || !enabled) return;
+      cancelHide();
 
       if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current);
@@ -145,8 +183,15 @@ export function useBlockActions({
 
         const block = getTopLevelNodeAt(editor, posResult.pos);
         if (!block) {
-          setHoveredBlockRect(null);
-          hoveredBlockPosRef.current = null;
+          if (hoveredBlockPosRef.current !== null) {
+            setHoveredBlockRect(null);
+            hoveredBlockPosRef.current = null;
+          }
+          return;
+        }
+
+        // Skip redundant 60fps React state updates while hovering within the same block
+        if (hoveredBlockPosRef.current === block.pos) {
           return;
         }
 
@@ -155,13 +200,14 @@ export function useBlockActions({
         const domEl = getBlockDomElement(editor, block.pos);
         if (!domEl) {
           setHoveredBlockRect(null);
+          hoveredBlockPosRef.current = null;
           return;
         }
 
         setHoveredBlockRect(domEl.getBoundingClientRect());
       });
     },
-    [editor, enabled],
+    [editor, enabled, cancelHide],
   );
 
   const handleMouseLeave = useCallback(() => {
@@ -169,12 +215,8 @@ export function useBlockActions({
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     }
-    // Small delay so the action menu itself doesn't vanish immediately
-    setTimeout(() => {
-      setHoveredBlockRect(null);
-      hoveredBlockPosRef.current = null;
-    }, 200);
-  }, []);
+    scheduleHide();
+  }, [scheduleHide]);
 
   useEffect(() => {
     if (!editor || !enabled) return;
@@ -188,8 +230,9 @@ export function useBlockActions({
       dom.removeEventListener("mousemove", handleMouseMove);
       dom.removeEventListener("mouseleave", handleMouseLeave);
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      cancelHide();
     };
-  }, [editor, enabled, handleMouseMove, handleMouseLeave]);
+  }, [editor, enabled, handleMouseMove, handleMouseLeave, cancelHide]);
 
   // ─── Block mutation helpers ──────────────────────────────────────────────
 
@@ -198,17 +241,18 @@ export function useBlockActions({
     | { from: number; to: number; text: string }
     | null => {
     if (!editor || hoveredBlockPosRef.current === null) return null;
-    const block = getTopLevelNodeAt(editor, hoveredBlockPosRef.current + 1);
-    if (!block) return null;
+    const block = getTopLevelNodeAt(editor, hoveredBlockPosRef.current);
+    if (!block || block.node.isAtom || block.nodeSize < 2) return null;
     const from = block.pos + 1;
     const to = block.pos + block.nodeSize - 1;
+    if (from > to) return null;
     const text = editor.state.doc.textBetween(from, to, "\n");
     return { from, to, text };
   }, [editor]);
 
   const duplicateHovered = useCallback(() => {
     if (!editor || hoveredBlockPosRef.current === null) return;
-    const block = getTopLevelNodeAt(editor, hoveredBlockPosRef.current + 1);
+    const block = getTopLevelNodeAt(editor, hoveredBlockPosRef.current);
     if (!block) return;
 
     const { doc, tr } = editor.state;
@@ -223,7 +267,7 @@ export function useBlockActions({
 
   const deleteHovered = useCallback(() => {
     if (!editor || hoveredBlockPosRef.current === null) return;
-    const block = getTopLevelNodeAt(editor, hoveredBlockPosRef.current + 1);
+    const block = getTopLevelNodeAt(editor, hoveredBlockPosRef.current);
     if (!block) return;
 
     const { tr } = editor.state;
@@ -237,7 +281,7 @@ export function useBlockActions({
   const moveHoveredUp = useCallback(() => {
     if (!editor || hoveredBlockPosRef.current === null) return;
     const { doc, tr } = editor.state;
-    const block = getTopLevelNodeAt(editor, hoveredBlockPosRef.current + 1);
+    const block = getTopLevelNodeAt(editor, hoveredBlockPosRef.current);
     if (!block || block.pos === 0) return;
 
     // Find the node before this one
@@ -265,7 +309,7 @@ export function useBlockActions({
   const moveHoveredDown = useCallback(() => {
     if (!editor || hoveredBlockPosRef.current === null) return;
     const { doc, tr } = editor.state;
-    const block = getTopLevelNodeAt(editor, hoveredBlockPosRef.current + 1);
+    const block = getTopLevelNodeAt(editor, hoveredBlockPosRef.current);
     if (!block) return;
 
     const nextPos = block.pos + block.nodeSize;
@@ -370,5 +414,7 @@ export function useBlockActions({
     rewriteBlock,
     shortenBlock,
     expandBlock,
+    cancelHide,
+    scheduleHide,
   };
 }

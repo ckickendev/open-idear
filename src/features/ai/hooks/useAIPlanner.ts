@@ -102,11 +102,18 @@ export function useAIPlanner() {
             break;
           }
 
-          const parsed = JSON.parse(dataStr);
-          if (parsed.error) {
+          let parsed: { error?: string; chunk?: string } | null = null;
+          try {
+            parsed = JSON.parse(dataStr);
+          } catch {
+            // Ignore malformed or heartbeat SSE lines
+            continue;
+          }
+
+          if (parsed?.error) {
             throw new Error(parsed.error);
           }
-          if (parsed.chunk) {
+          if (parsed?.chunk) {
             onChunk(parsed.chunk);
           }
         }

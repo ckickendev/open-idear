@@ -52,9 +52,10 @@ export async function POST(request: Request) {
       );
     }
 
-    // Fetch the image with redirect disabled to prevent SSRF redirect bypasses
+    // Fetch the image with redirect disabled and a 10s timeout
     const imageResponse = await fetch(urlValidation.url.toString(), {
       redirect: "error",
+      signal: AbortSignal.timeout(10_000),
     });
     if (!imageResponse.ok) {
       return NextResponse.json(
@@ -103,19 +104,33 @@ export async function POST(request: Request) {
 
     const text = result.response.text();
 
-    // Parse JSON — handle potential markdown code fence wrapping
-    const jsonStr = text
-      .replace(/```json\n?/g, "")
+    // Parse JSON — handle potential markdown code fence or prose wrapping
+    const stripped = text
+      .replace(/```json\n?/gi, "")
       .replace(/```\n?/g, "")
       .trim();
-    const metadata = JSON.parse(jsonStr);
+    const jsonMatch = stripped.match(/\{[\s\S]*\}/);
+    const jsonStr = jsonMatch ? jsonMatch[0] : stripped;
+
+    let metadata: { altText?: unknown; description?: unknown; tags?: unknown };
+    try {
+      metadata = JSON.parse(jsonStr);
+    } catch {
+      return NextResponse.json(
+        { error: "AI returned malformed metadata response" },
+        { status: 502 },
+      );
+    }
 
     return NextResponse.json({
       success: true,
       data: {
-        altText: metadata.altText || "",
-        description: metadata.description || "",
-        tags: Array.isArray(metadata.tags) ? metadata.tags : [],
+        altText: typeof metadata.altText === "string" ? metadata.altText : "",
+        description:
+          typeof metadata.description === "string" ? metadata.description : "",
+        tags: Array.isArray(metadata.tags)
+          ? metadata.tags.filter((t): t is string => typeof t === "string")
+          : [],
         model: "gemini-2.0-flash",
         generatedAt: new Date().toISOString(),
       },

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useEditor } from "@tiptap/react";
 import type { JSONContent, Editor } from "@tiptap/react";
 import { createEditorExtensions } from "../extensions";
@@ -24,21 +24,28 @@ export function usePostEditor(
     initialContent = "",
     placeholder = "Start writing your ideas...",
     onContentChange,
+    onImageFile,
   } = options;
 
-  // Stable ref for the content-change callback so editor's onUpdate
-  // never captures a stale closure.
-  const onContentChangeRef = useCallback(() => {
-    onContentChange?.();
+  // True ref for the content-change callback so TipTap's onUpdate
+  // (bound once at editor creation) never captures a stale closure.
+  const onContentChangeRef = useRef(onContentChange);
+  useEffect(() => {
+    onContentChangeRef.current = onContentChange;
   }, [onContentChange]);
+
+  const onImageFileRef = useRef(onImageFile);
+  useEffect(() => {
+    onImageFileRef.current = onImageFile;
+  }, [onImageFile]);
 
   const editor = useEditor({
     extensions: createEditorExtensions({
       placeholder,
       imageCallbacks: {
-        // Image drop/paste callback will be connected by useImageUpload
-        // For now, noop — the EditorShell wires this up
-        onImageFile: undefined,
+        onImageFile: (file, pos, currentEditor) => {
+          onImageFileRef.current?.(file, pos, currentEditor);
+        },
       },
     }),
     content: initialContent,
@@ -50,7 +57,7 @@ export function usePostEditor(
     immediatelyRender: false,
     onUpdate: () => {
       // Just notify that content changed — let useAutoSave handle the rest
-      onContentChangeRef();
+      onContentChangeRef.current?.();
     },
   });
 

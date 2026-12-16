@@ -56,7 +56,7 @@ export function useEditorShortcuts(options: UseEditorShortcutsOptions): void {
       const isMod = e.metaKey || e.ctrlKey;
 
       // ⌘+S → Save
-      if (isMod && e.key === "s") {
+      if (isMod && e.key.toLowerCase() === "s") {
         e.preventDefault();
         onSaveRef.current();
         return;
@@ -70,7 +70,7 @@ export function useEditorShortcuts(options: UseEditorShortcutsOptions): void {
       }
 
       // ⌘+Shift+P → Toggle preview
-      if (isMod && e.shiftKey && e.key === "p") {
+      if (isMod && e.shiftKey && e.key.toLowerCase() === "p") {
         e.preventDefault();
         onTogglePreviewRef.current();
         return;

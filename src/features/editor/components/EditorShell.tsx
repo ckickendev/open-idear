@@ -18,7 +18,6 @@ import { useEditorShortcuts } from "../hooks/useEditorShortcuts";
 import { useContentMetrics } from "@/features/seo/hooks/useContentMetrics";
 import { useAIPlanner } from "@/features/ai/hooks/useAIPlanner";
 import { useImageEnhancementReview } from "@/features/ai/hooks/useImageEnhancementReview";
-import { aiApi } from "@/features/ai/api/ai.api";
 import type { PipelineData } from "@/features/ai/types/pipeline.types";
 import { toEditorHtml } from "@/features/ai/utils/contentTransformer";
 import { mergeAiDraftWithExistingEditorImages } from "../utils/editorImagePreservation";
@@ -26,6 +25,15 @@ import {
   resolvePostEditorContent,
   isSafeImageUrl,
 } from "../utils/studioHandoff";
+import {
+  formatHtml,
+  isMongoObjectId,
+  convertBlocksToHtml,
+  getStudioDraftRaw,
+  clearStudioDraft,
+  htmlToPreviewMarkdown,
+} from "../utils/editorHtmlHelpers";
+import { useEditorTranslation } from "../hooks/useEditorTranslation";
 import { useTranslation } from "@/app/hook/useTranslation";
 import { useLanguageStore } from "@/store/useLanguage";
 
@@ -43,6 +51,14 @@ import EditorTitle from "@/app/(editor)/create/EditorTitle";
 import EditorCanvas from "./EditorCanvas";
 import StickyOutlineNav from "./StickyOutlineNav";
 import BlockActionMenu from "./BlockActionMenu";
+import { EditorBubbleCopilot } from "./EditorBubbleCopilot";
+import {
+  EditorSidePanels,
+  type RightPanel,
+  type AssetPickerContextState,
+} from "./EditorSidePanels";
+import { TranslateConfirmModal } from "./TranslateConfirmModal";
+import { InsertLinkModal } from "./InsertLinkModal";
 import { buildSprint4ReviewViewModel } from "../utils/sprint4ReviewModel";
 import { extractEditorContextForAiImage, trackAiImageTelemetry } from "../utils/aiAssistContext";
 import { showImageInsertedToast } from "./ImageInsertedToast";
@@ -50,7 +66,7 @@ import { aiVisualApi, type ImageSearchResult, type GeneratedIllustrationAsset } 
 import type { ImportedAssetRecord } from "@/features/ai-visual/types/aiVisual.types";
 import { useBlockActions } from "../hooks/useBlockActions";
 
-// ─── Lazy-Loaded Modals, Side Drawers & Secondary Modes ─────────────────────
+// ─── Lazy-Loaded Modals & Secondary Modes ───────────────────────────────────
 const HtmlEditor = dynamic(() => import("@/app/(editor)/create/HtmlEditor"), { ssr: false });
 const LivePreviewSystem = dynamic(
   () => import("@/features/preview").then((m) => m.LivePreviewSystem),
@@ -62,41 +78,12 @@ const MediaLibraryModal = dynamic(
   () => import("@/features/media-library/components/MediaLibraryModal").then((m) => m.MediaLibraryModal),
   { ssr: false }
 );
-const AIPlannerView = dynamic(
-  () => import("@/features/ai/components/AIPlannerView").then((m) => m.AIPlannerView),
-  { ssr: false }
-);
-const AIImageGeneratorView = dynamic(
-  () => import("@/features/ai/components/AIImageGeneratorView").then((m) => m.AIImageGeneratorView),
-  { ssr: false }
-);
-const AIImageEditorView = dynamic(
-  () => import("@/features/ai/components/AIImageEditorView").then((m) => m.AIImageEditorView),
-  { ssr: false }
-);
-const AIDiagramView = dynamic(
-  () => import("@/features/ai/components/AIDiagramView").then((m) => m.AIDiagramView),
-  { ssr: false }
-);
 const ImageEnhancementReviewModal = dynamic(
   () => import("@/features/ai/components/ImageEnhancementReviewModal").then((m) => m.ImageEnhancementReviewModal),
   { ssr: false }
 );
 const AIGenerationModal = dynamic(
   () => import("@/features/ai/components/AIGenerationModal").then((m) => m.AIGenerationModal),
-  { ssr: false }
-);
-const OneClickPublisherModal = dynamic(
-  () => import("@/features/ai/components/OneClickPublisherModal").then((m) => m.OneClickPublisherModal),
-  { ssr: false }
-);
-const SEOScoreSidebar = dynamic(() => import("./SEOScoreSidebar"), { ssr: false });
-const Sprint4ReviewSidebar = dynamic(
-  () => import("./Sprint4ReviewSidebar").then((m) => m.Sprint4ReviewSidebar),
-  { ssr: false }
-);
-const AssetPickerDrawer = dynamic(
-  () => import("./AssetPickerDrawer").then((m) => m.AssetPickerDrawer),
   { ssr: false }
 );
 const BatchVisualsModal = dynamic(
@@ -120,13 +107,11 @@ const TranslationLoadingEffect = dynamic(
 import { categoryApi } from "@/features/categories/api/category.api";
 import { seriesApi } from "@/features/series/api/series.api";
 import { postApi } from "@/features/ideas/api/post.api";
-import { api } from "@/lib/api/axios";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 import type {
   Category,
   Series,
-  MediaAsset,
   EditorMode,
 } from "../types/editor.types";
 
@@ -134,18 +119,11 @@ import type {
 import {
   Clock,
   Sparkles,
-  Wand2,
-  BookOpen,
-  FileText,
-  AlertCircle,
-  X,
   Loader2,
-  Image as ImageIcon,
   Languages,
   ShieldAlert,
   ShieldCheck,
 } from "lucide-react";
-import { BubbleMenu } from "@tiptap/react/menus";
 
 function WriterMetricsBar({
   wordCount,
@@ -176,35 +154,6 @@ function WriterMetricsBar({
       </div>
     </div>
   );
-}
-
-// ─── Utility ────────────────────────────────────────────────────────────────
-function formatHtml(html: string): string {
-  if (!html) return "";
-  let formatted = html.replace(/>\s*</g, ">\n<");
-  const indent = 2;
-  const lines = formatted.split("\n");
-  let indentLevel = 0;
-
-  formatted = lines
-    .map((line: string) => {
-      if (line.match(/^<\//)) {
-        indentLevel = Math.max(0, indentLevel - 1);
-      }
-      const indentation = " ".repeat(indentLevel * indent);
-      const indentedLine = indentation + line;
-      if (line.match(/<[^/][^>]*[^/]>$/)) {
-        indentLevel++;
-      }
-      return indentedLine;
-    })
-    .join("\n");
-
-  return formatted;
-}
-
-function isMongoObjectId(id?: string | null): boolean {
-  return typeof id === "string" && /^[0-9a-fA-F]{24}$/.test(id);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -238,7 +187,6 @@ export default function EditorShell() {
     vi?: { exists: boolean; published: boolean };
   }>({});
   const [isNewTranslationDraft, setIsNewTranslationDraft] = useState(false);
-  const [isTranslating, setIsTranslating] = useState(false);
   const loadSeqRef = useRef(0);
   const switchingLocaleRef = useRef(false);
   const loadedLocaleRef = useRef<{ id: string; locale: string } | null>(null);
@@ -290,30 +238,26 @@ export default function EditorShell() {
   const [backgroundPublic, setBackgroundPublic] = useState<string>("");
 
   // ─── Unified right-panel state ────────────────────────────────────────
-  // Replaces separate booleans with a discriminated union.
   // Only one panel can be open at a time (exclusive drawer pattern).
-  type RightPanel = "planner" | "image-gen" | "image-edit" | "diagram" | "seo" | "asset-picker" | "ai-review" | null;
   const [activeSidePanel, setActiveSidePanel] = useState<RightPanel>(null);
 
-  // Derived boolean helpers for backwards-compatible prop passing
+  // Derived boolean helpers for EditorHeader props
   const aiPlannerOpen = activeSidePanel === "planner";
   const aiImageGenOpen = activeSidePanel === "image-gen";
   const aiImageEditOpen = activeSidePanel === "image-edit";
   const aiDiagramOpen = activeSidePanel === "diagram";
   const seoOpen = activeSidePanel === "seo";
-  const assetPickerOpen = activeSidePanel === "asset-picker";
   const aiReviewOpen = activeSidePanel === "ai-review";
 
   // Shop Product Embed Modal state (Sprint S5)
   const [showProductModal, setShowProductModal] = useState(false);
 
-  const [assetPickerContext, setAssetPickerContext] = useState<{
-    heading?: string;
-    searchQuery?: string;
-    imagePrompt?: string;
-    alt?: string;
-    placeholderPos?: number;
-  } | null>(null);
+  // Inline Link Insert Modal state
+  const [showLinkModal, setShowLinkModal] = useState(false);
+  const [linkInsertPos, setLinkInsertPos] = useState<number | null>(null);
+
+  const [assetPickerContext, setAssetPickerContext] =
+    useState<AssetPickerContextState | null>(null);
 
   function togglePanel(panel: RightPanel) {
     setActiveSidePanel((prev) => (prev === panel ? null : panel));
@@ -441,16 +385,6 @@ export default function EditorShell() {
 
   const aiPlanner = useAIPlanner();
 
-  // Bubble Menu AI Assist States
-  const [bubbleView, setBubbleView] = useState<"icon" | "menu" | "input-improve" | "preview-improve" | "input-example" | "review-report" | "loading">("icon");
-  const [improvePrompt, setImprovePrompt] = useState("");
-  const [examplePrompt, setExamplePrompt] = useState("");
-  const [loadingText, setLoadingText] = useState("");
-  const [improvedResult, setImprovedResult] = useState<any>(null);
-  const [reviewResult, setReviewResult] = useState<any>(null);
-  const [lastSelectedText, setLastSelectedText] = useState("");
-  const [savedSelectionRange, setSavedSelectionRange] = useState<{ from: number; to: number } | null>(null);
-
   // AI Image Modal States (Sprint 1, 2 & 3)
   const [isAiImageModalOpen, setIsAiImageModalOpen] = useState(false);
   const [aiImageContext, setAiImageContext] = useState<{
@@ -467,6 +401,10 @@ export default function EditorShell() {
     recommendedRatio?: string;
     contextType?: any;
   }>({ prompt: "" });
+
+  // ─── Image Upload Hook ───────────────────────────────────────────────
+
+  const imageUpload = useImageUpload();
 
   // ─── Editor Hook ──────────────────────────────────────────────────────
 
@@ -487,7 +425,54 @@ export default function EditorShell() {
         autoSave.markDirty();
       }
     },
+    onImageFile: async (file, pos, currentEditor) => {
+      const toastId = toast.loading(`Uploading ${file.name}...`);
+      const asset = await imageUpload.upload(file, file.name);
+      if (!asset?.url) {
+        toast.error(imageUpload.error || "Failed to upload image.", { id: toastId });
+        return;
+      }
+      const safePos = Math.max(0, Math.min(pos, currentEditor.state.doc.content.size));
+      currentEditor
+        .chain()
+        .focus()
+        .insertContentAt(safePos, {
+          type: "image",
+          attrs: {
+            src: asset.url,
+            alt: asset.description || file.name,
+            ...(asset._id ? { "data-media-id": asset._id } : {}),
+          },
+        })
+        .run();
+      if (postId && isMongoObjectId(asset._id)) {
+        mediaLibraryApi.addUsage(asset._id, "post", postId, "content").catch(() => {});
+      }
+      if (postId) {
+        autoSave.markDirty();
+      }
+      toast.success("Image uploaded and inserted!", { id: toastId });
+    },
   });
+
+  // Debounced HTML snapshot for StickyOutlineNav (avoids synchronous getHTML() on every render)
+  const [outlineHtml, setOutlineHtml] = useState("");
+  useEffect(() => {
+    if (!editor) return;
+    setOutlineHtml(editor.getHTML());
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const handleOutlineUpdate = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        setOutlineHtml(editor.getHTML());
+      }, 300);
+    };
+    editor.on("update", handleOutlineUpdate);
+    return () => {
+      editor.off("update", handleOutlineUpdate);
+      if (timer) clearTimeout(timer);
+    };
+  }, [editor]);
 
   const handleInsertProduct = useCallback(
     (data: {
@@ -524,7 +509,10 @@ export default function EditorShell() {
       const { pos } = (e as CustomEvent<{ pos?: number }>).detail;
       try {
         if (typeof pos === "number" && pos >= 0) {
-          editor.chain().focus().setNodeSelection(pos).deleteSelection().run();
+          const node = editor.state.doc.nodeAt(pos);
+          if (node?.type.name === "image") {
+            editor.chain().focus().setNodeSelection(pos).deleteSelection().run();
+          }
         }
       } catch (err) {
         console.warn("[EditorShell] remove-image-node failed:", err);
@@ -547,34 +535,8 @@ export default function EditorShell() {
   // Kept only for explicit AI preview panels (never sent over autosave to overwrite rich HTML)
   const getCurrentArticleMarkdown = useCallback(() => {
     if (editor && !editor.isEmpty) {
-      const html = editor.getHTML();
-      if (html && html.trim() && html !== "<p></p>") {
-        let md = html
-          .replace(/\r\n/g, "\n")
-          .replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, "\n\n# $1\n\n")
-          .replace(/<h2[^>]*>([\s\S]*?)<\/h2>/gi, "\n\n## $1\n\n")
-          .replace(/<h3[^>]*>([\s\S]*?)<\/h3>/gi, "\n\n### $1\n\n")
-          .replace(/<h4[^>]*>([\s\S]*?)<\/h4>/gi, "\n\n#### $1\n\n")
-          .replace(/<h5[^>]*>([\s\S]*?)<\/h5>/gi, "\n\n##### $1\n\n")
-          .replace(/<h6[^>]*>([\s\S]*?)<\/h6>/gi, "\n\n###### $1\n\n")
-          .replace(/<img[^>]*src="([^"]*)"[^>]*alt="([^"]*)"[^>]*>/gi, "\n\n![$2]($1)\n\n")
-          .replace(/<img[^>]*alt="([^"]*)"[^>]*src="([^"]*)"[^>]*>/gi, "\n\n![$1]($2)\n\n")
-          .replace(/<img[^>]*src="([^"]*)"[^>]*>/gi, "\n\n![]($1)\n\n")
-          .replace(/<li[^>]*>([\s\S]*?)<\/li>/gi, "* $1\n")
-          .replace(/<p[^>]*>([\s\S]*?)<\/p>/gi, "$1\n\n")
-          .replace(/<br\s*\/?>/gi, "\n")
-          .replace(/<[^>]+>/g, "")
-          .replace(/&quot;/g, '"')
-          .replace(/&#39;/g, "'")
-          .replace(/&amp;/g, "&")
-          .replace(/&lt;/g, "<")
-          .replace(/&gt;/g, ">")
-          .replace(/&nbsp;/g, " ")
-          .replace(/([^\n])\s*(#{1,6}\s+[^\n]+)/g, "$1\n\n$2")
-          .replace(/\n{3,}/g, "\n\n");
-
-        return md.trim();
-      }
+      const md = htmlToPreviewMarkdown(editor.getHTML());
+      if (md) return md;
     }
     if (generatedMarkdown && generatedMarkdown.trim()) {
       return generatedMarkdown;
@@ -605,6 +567,11 @@ export default function EditorShell() {
         : {}),
     }),
     enabled: !!postId,
+    onPostCreated: (newPostId, savedLocale) => {
+      loadedLocaleRef.current = { id: newPostId, locale: savedLocale };
+      contentAppliedKeyRef.current = `${newPostId}::${savedLocale}`;
+      setPostId(newPostId);
+    },
   });
 
   // ─── Publish Hook ────────────────────────────────────────────────────
@@ -614,10 +581,6 @@ export default function EditorShell() {
     locale: editorLocale,
     isPublished: false, // Will be updated on load
   });
-
-  // ─── Image Upload Hook ───────────────────────────────────────────────
-
-  const imageUpload = useImageUpload();
 
   // ─── AI Image Enhancement Review Hook ─────────────────────────────
 
@@ -646,9 +609,8 @@ export default function EditorShell() {
     enabled: mode === "visual",
   });
 
-  // ─── Missing AI state (moved from unified panel refactor) ─────────────
+  // ─── AI Image Editor source selection state ───────────────────────────
 
-  const [isGenerating, setIsGenerating] = useState(false);
   const [sourceAssetToEdit, setSourceAssetToEdit] = useState<import("@/features/media-library/types/mediaLibrary.types").MediaAsset | null>(null);
   const [selectingSourceForEdit, setSelectingSourceForEdit] = useState(false);
 
@@ -662,83 +624,6 @@ export default function EditorShell() {
       setMode((prev) => (prev === "preview" ? "visual" : "preview")),
     onTogglePostList: handleTogglePostList,
   });
-
-  // ─── Track fetched post for editor sync ──────────────────────────────
-// ─── Helpers for Restoring Post & Structured Content ────────────────
-function convertBlocksToHtml(blocks: any[]): string {
-  if (!Array.isArray(blocks) || blocks.length === 0) return "";
-  return blocks
-    .map((block) => {
-      switch (block.type) {
-        case "heading": {
-          const level = block.level === 3 ? 3 : 2;
-          return `<h${level}>${block.content || ""}</h${level}>`;
-        }
-        case "paragraph": {
-          return `<p>${block.content || ""}</p>`;
-        }
-        case "code": {
-          const lang = block.language ? ` class="language-${block.language}"` : "";
-          return `<pre><code${lang}>${block.code || ""}</code></pre>`;
-        }
-        case "list": {
-          const tag = block.style === "ordered" ? "ol" : "ul";
-          const items = (block.items || []).map((it: string) => `<li>${it}</li>`).join("");
-          return `<${tag}>${items}</${tag}>`;
-        }
-        case "image": {
-          return `<img src="${block.src || ""}" alt="${block.alt || ""}" />`;
-        }
-        case "quote": {
-          return `<blockquote><p>${block.content || ""}</p></blockquote>`;
-        }
-        case "callout": {
-          return `<blockquote><p><strong>${block.title || block.variant || "Note"}</strong>: ${block.content || ""}</p></blockquote>`;
-        }
-        case "faq": {
-          const title = block.title || "Frequently Asked Questions";
-          const items = (block.items || [])
-            .map((it: any) => `<h3>${it.question || ""}</h3><p>${it.answer || ""}</p>`)
-            .join("");
-          return `<h2>${title}</h2>${items}`;
-        }
-        default:
-          return block.content ? `<p>${block.content}</p>` : "";
-      }
-    })
-    .join("\n");
-}
-
-function getStudioDraftRaw(draftToken?: string | null): string | null {
-  if (typeof window === "undefined") return null;
-  try {
-    if (draftToken) {
-      return (
-        sessionStorage.getItem(`content_studio_draft_${draftToken}`) ||
-        localStorage.getItem(`content_studio_draft_${draftToken}`)
-      );
-    }
-    return sessionStorage.getItem("content_studio_draft") || localStorage.getItem("content_studio_draft");
-  } catch {
-    return null;
-  }
-}
-
-function clearStudioDraft(draftToken?: string | null): void {
-  if (typeof window === "undefined") return;
-  try {
-    if (draftToken) {
-      sessionStorage.removeItem(`content_studio_draft_${draftToken}`);
-      localStorage.removeItem(`content_studio_draft_${draftToken}`);
-    }
-  } catch {}
-  try {
-    sessionStorage.removeItem("content_studio_draft");
-  } catch {}
-  try {
-    localStorage.removeItem("content_studio_draft");
-  } catch {}
-}
 
   // ─── Track fetched post for editor sync ──────────────────────────────
   const [loadedPost, setLoadedPost] = useState<any>(null);
@@ -973,12 +858,18 @@ function clearStudioDraft(draftToken?: string | null): void {
         return;
       }
 
-      if (currentPostId) {
+      const localeParam = searchParams.get("locale") as "en" | "vi" | null;
+      const needsPostLoad =
+        Boolean(currentPostId) &&
+        (loadedLocaleRef.current?.id !== currentPostId ||
+          (localeParam && loadedLocaleRef.current?.locale !== localeParam) ||
+          (!localeParam && !loadedLocaleRef.current));
+
+      if (needsPostLoad) {
         setPageLoading(true);
       }
 
       try {
-        const localeParam = searchParams.get("locale") as "en" | "vi" | null;
         if (localeParam && (localeParam === "en" || localeParam === "vi")) {
           if (localeParam !== editorLocale) {
             setEditorLocale(localeParam);
@@ -1139,167 +1030,16 @@ function clearStudioDraft(draftToken?: string | null): void {
     editor
       .chain()
       .focus()
-      .insertContentAt(position, `<pre><code class="language-mermaid">${mermaidCode}</code></pre>`)
+      .insertContentAt(position, {
+        type: "codeBlock",
+        attrs: { language: "mermaid" },
+        content: mermaidCode ? [{ type: "text", text: mermaidCode }] : [],
+      })
       .run();
     setActiveSidePanel(null);
   };
 
-  // ─── AI Assist Bubble Menu Handlers ─────────────────────────────────────
-
-  useEffect(() => {
-    if (!editor) return;
-    const handleSelectionChange = () => {
-      setBubbleView("icon");
-    };
-    editor.on("selectionUpdate", handleSelectionChange);
-    return () => {
-      editor.off("selectionUpdate", handleSelectionChange);
-    };
-  }, [editor]);
-
-  const handleContinueWriting = async () => {
-    if (!editor) return;
-    setBubbleView("loading");
-    setLoadingText("Continuing writing...");
-    try {
-      const textBefore = editor.getText().slice(-2000);
-      const res = await api.post("/api/editor/action", {
-        action: "continue",
-        locale: editorLocale,
-        context: {
-          surroundingContext: textBefore,
-          articleTitle: title,
-          audience: categoryPublic || "Developers",
-          tone: "informative",
-          locale: editorLocale,
-          targetLanguage: editorLocale,
-        },
-      });
-
-      if (res.data && res.data.status === "success" && res.data.data?.text) {
-        editor.chain().focus().insertContent(res.data.data.text).run();
-        toast.success("Text generated successfully!");
-      } else {
-        toast.error("Failed to generate continuation.");
-      }
-    } catch (err: any) {
-      toast.error(err.message || "Failed to continue writing.");
-    } finally {
-      setBubbleView("icon");
-    }
-  };
-
-  const handleImproveText = async () => {
-    if (!editor) return;
-    const currentSelected =
-      editor.state.selection.from !== editor.state.selection.to
-        ? editor.state.doc.textBetween(editor.state.selection.from, editor.state.selection.to)
-        : "";
-    const selected = currentSelected || lastSelectedText;
-    if (!selected) {
-      toast.error("Please select some text first.");
-      return;
-    }
-    setLastSelectedText(selected);
-    if (currentSelected && editor.state.selection.from !== editor.state.selection.to) {
-      setSavedSelectionRange({
-        from: editor.state.selection.from,
-        to: editor.state.selection.to,
-      });
-    }
-    setBubbleView("loading");
-    setLoadingText("Analyzing & rewriting...");
-    try {
-      const res = await api.post("/api/editor/action", {
-        action: "improve",
-        locale: editorLocale,
-        context: {
-          selectedText: selected,
-          instruction: improvePrompt?.trim() || "Improve clarity, grammar, and tone while preserving technical accuracy.",
-          audience: categoryPublic || "Developers",
-          tone: "professional",
-          locale: editorLocale,
-          targetLanguage: editorLocale,
-        },
-      });
-
-      if (res.data && res.data.status === "success" && res.data.data) {
-        setImprovedResult(res.data.data);
-        setBubbleView("preview-improve");
-      } else {
-        toast.error("Failed to improve text.");
-        setBubbleView("menu");
-      }
-    } catch (err: any) {
-      toast.error(err.message || "Failed to improve text.");
-      setBubbleView("menu");
-    }
-  };
-
-  const handleGenerateExample = async () => {
-    if (!editor) return;
-    const selected = editor.state.doc.textBetween(
-      editor.state.selection.from,
-      editor.state.selection.to
-    );
-    setBubbleView("loading");
-    setLoadingText("Generating example...");
-    try {
-      const res = await api.post("/api/editor/action", {
-        action: "example",
-        locale: editorLocale,
-        context: {
-          selectedText: selected || "",
-          additionalInstructions: examplePrompt?.trim() || "Provide a clean, practical, real-world example.",
-          language: "typescript",
-          locale: editorLocale,
-          targetLanguage: editorLocale,
-        },
-      });
-
-      if (res.data && res.data.status === "success" && res.data.data?.markdown) {
-        editor.chain().focus().insertContent(res.data.data.markdown).run();
-        toast.success("Example inserted!");
-      } else {
-        toast.error("Failed to generate example.");
-      }
-    } catch (err: any) {
-      toast.error(err.message || "Failed to generate example.");
-    } finally {
-      setBubbleView("icon");
-    }
-  };
-
-  const handleReviewArticle = async () => {
-    if (!editor) return;
-    setBubbleView("loading");
-    setLoadingText("Reviewing article draft...");
-    try {
-      const res = await api.post("/api/editor/action", {
-        action: "review",
-        locale: editorLocale,
-        context: {
-          currentArticle: editor.getText(),
-          articleTitle: title || "Untitled",
-          audience: categoryPublic || "Developers",
-          tone: "professional",
-          locale: editorLocale,
-          targetLanguage: editorLocale,
-        },
-      });
-
-      if (res.data && res.data.status === "success" && res.data.data) {
-        setReviewResult(res.data.data);
-        setBubbleView("review-report");
-      } else {
-        toast.error("Failed to review article.");
-        setBubbleView("menu");
-      }
-    } catch (err: any) {
-      toast.error(err.message || "Failed to review article.");
-      setBubbleView("menu");
-    }
-  };
+  // ─── AI Image Modal Integration ─────────────────────────────────────────
 
   const handleOpenAiImageModal = useCallback((suggestion?: any) => {
     const ctx = extractEditorContextForAiImage(editor, suggestion, {
@@ -1320,7 +1060,6 @@ function clearStudioDraft(draftToken?: string | null): void {
       recommendedRatio: ctx.recommendedRatio,
       contextType: ctx.contextType,
     });
-    setBubbleView("icon");
     setIsAiImageModalOpen(true);
   }, [editor, title, categoryPublic]);
 
@@ -1388,26 +1127,6 @@ function clearStudioDraft(draftToken?: string | null): void {
     [editor, postId, autoSave, aiImageContext]
   );
 
-  // ─── AI Generate ──────────────────────────────────────────────────────
-
-  const handleAutoGenerate = async () => {
-    if (!title.trim()) {
-      toast.error("Please enter a title to generate content.");
-      return;
-    }
-
-    setIsGenerating(true);
-    const response = await api.post("/api/generate", { title });
-
-    if (response.success && response.data?.content) {
-      setContent(response.data.content);
-      toast.success("Content generated successfully!");
-    } else {
-      toast.error(response.message || "Failed to generate content");
-    }
-    setIsGenerating(false);
-  };
-
   // ─── HTML Mode ────────────────────────────────────────────────────────
 
   const applyHtml = () => {
@@ -1468,18 +1187,8 @@ function clearStudioDraft(draftToken?: string | null): void {
         setShowImageUpload(true);
         break;
       case "link": {
-        const url = prompt("Enter URL:", "https://example.com");
-        const text = prompt("Enter link text:", "Link text");
-        if (url && text) {
-          editor
-            .chain()
-            .focus()
-            .insertContentAt(position, text)
-            .setTextSelection({ from: position, to: position + text.length })
-            .setLink({ href: url })
-            .setTextSelection(position + text.length)
-            .run();
-        }
+        setLinkInsertPos(position);
+        setShowLinkModal(true);
         break;
       }
       case "blockquote":
@@ -1605,8 +1314,25 @@ function clearStudioDraft(draftToken?: string | null): void {
   // ─── Publish ─────────────────────────────────────────────────────────
 
   const onPublishHandle = async () => {
+    // Always flush any pending edits (or create draft if not yet saved) before publishing
+    let targetPostId = postId;
+    if (!targetPostId || autoSave.hasUnsavedChanges) {
+      const saveResult = await autoSave.save();
+      if (!saveResult || saveResult.outcome === "error") {
+        return;
+      }
+      if (saveResult.postId) {
+        targetPostId = saveResult.postId;
+      }
+    }
+
+    if (!targetPostId) {
+      toast.error("Post must be saved before publishing.");
+      return;
+    }
+
     const success = await publishHook.publish({
-      postId: postId!,
+      postId: targetPostId,
       locale: editorLocale,
       title: title,
       content: getHTML(),
@@ -1657,7 +1383,10 @@ function clearStudioDraft(draftToken?: string | null): void {
     }
     if (!postId) {
       toast.info("Saving draft before publishing...");
-      await autoSave.save();
+      const saveResult = await autoSave.save();
+      if (!saveResult || saveResult.outcome === "error" || !saveResult.postId) {
+        return;
+      }
     }
     setPublishDrawerOpen(true);
   };
@@ -1728,6 +1457,21 @@ function clearStudioDraft(draftToken?: string | null): void {
     }
 
     let accumulatedMarkdown = "";
+    let lastFlushTs = 0;
+    let flushTimer: ReturnType<typeof setTimeout> | null = null;
+    const STREAM_FLUSH_INTERVAL_MS = 120;
+
+    const flushStreamToEditor = () => {
+      if (flushTimer) {
+        clearTimeout(flushTimer);
+        flushTimer = null;
+      }
+      if (editor) {
+        const html = toEditorHtml(accumulatedMarkdown);
+        editor.commands.setContent(html, { emitUpdate: false });
+      }
+      lastFlushTs = Date.now();
+    };
 
     // 3. Trigger writing stream call
     await aiPlanner.writeStream(
@@ -1738,12 +1482,15 @@ function clearStudioDraft(draftToken?: string | null): void {
       },
       (chunk) => {
         accumulatedMarkdown += chunk;
-        if (editor) {
-          const html = toEditorHtml(accumulatedMarkdown);
-          editor.commands.setContent(html);
+        const elapsed = Date.now() - lastFlushTs;
+        if (elapsed >= STREAM_FLUSH_INTERVAL_MS) {
+          flushStreamToEditor();
+        } else if (!flushTimer) {
+          flushTimer = setTimeout(flushStreamToEditor, STREAM_FLUSH_INTERVAL_MS - elapsed);
         }
       },
       async () => {
+        flushStreamToEditor();
         toast.success("Article compiled successfully!");
         setGeneratedMarkdown(accumulatedMarkdown);
         const wCount = accumulatedMarkdown.split(/\s+/).filter(Boolean).length;
@@ -1762,143 +1509,25 @@ function clearStudioDraft(draftToken?: string | null): void {
   };
 
   // ─── AI-Assisted Translation Integration (Sprint 4) ──────────────────
-  const [showTranslateConfirmModal, setShowTranslateConfirmModal] = useState(false);
-
-  const executeTranslation = async () => {
-    if (!postId) {
-      toast.error(t("editor.banner.save_original_first"));
-      return;
-    }
-    const sourceLocale = editorLocale === "vi" ? "en" : "vi";
-    const sourceLabel = sourceLocale === "en" ? (language === "vi" ? "Tiếng Anh" : "English") : (language === "vi" ? "Tiếng Việt" : "Vietnamese");
-    const targetLabel = editorLocale === "vi" ? (language === "vi" ? "Tiếng Việt" : "Vietnamese") : (language === "vi" ? "Tiếng Anh" : "English");
-
-    setIsTranslating(true);
-    try {
-      // 1. Fetch source translation
-      const resPost = await postApi.getPostToEdit(postId, sourceLocale);
-      if (!resPost.success || !resPost.data?.post) {
-        toast.error(t("editor.banner.could_not_retrieve", { source: sourceLabel }));
-        setIsTranslating(false);
-        return;
-      }
-
-      const src = resPost.data.post;
-      const resolved = resolvePostEditorContent(src, toEditorHtml, convertBlocksToHtml);
-      const sourceContent = resolved.markdown || src.markdown || src.content || "";
-      if (!sourceContent.trim() && !src.title?.trim()) {
-        toast.error(t("editor.banner.no_content", { source: sourceLabel }));
-        setIsTranslating(false);
-        return;
-      }
-
-      // 2. Call AI translation endpoint
-      let transData: any = null;
-      try {
-        const res = await aiApi.translateArticle({
-          title: src.title || "",
-          content: sourceContent,
-          description: src.description || "",
-          sourceTitle: src.title || "",
-          sourceContent,
-          sourceDescription: src.description || "",
-          sourceLocale,
-          targetLocale: editorLocale,
-        });
-
-        if (res.success) {
-          transData = (res.data as any)?.data || res.data;
-        }
-      } catch (err: any) {
-        console.warn("AI translation error, checking fallback:", err);
-      }
-
-      if (!transData && editorLocale === "vi") {
-        try {
-          const fallbackRes = await fetch("/translated_vi.json");
-          if (fallbackRes.ok) {
-            transData = await fallbackRes.json();
-          }
-        } catch (_) {}
-      }
-
-      if (!transData) {
-        toast.error("Failed to translate article.");
-        setIsTranslating(false);
-        return;
-      }
-
-      const { title: transTitle, description: transDesc, content: transContent } = transData;
-      if (transTitle) {
-        handleTitleChange(transTitle);
-      }
-      if (transDesc) {
-        setDescriptionPublic(transDesc);
-      }
-      if (transContent) {
-        setGeneratedMarkdown(transContent);
-        if (editor) {
-          const html = toEditorHtml(transContent);
-          editor.commands.setContent(html);
-        }
-      }
-      autoSave.markDirty();
-      setTimeout(() => {
-        autoSave.save();
-      }, 400);
-      toast.success(t("editor.banner.translated_success", { target: targetLabel }));
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to translate article.";
-      toast.error(msg);
-    } finally {
-      setIsTranslating(false);
-    }
-  };
-
-  const handleTranslateFromSource = (force: boolean = false) => {
-    if (!postId) {
-      toast.error(t("editor.banner.save_original_first"));
-      return;
-    }
-    const currentText = (editor ? editor.getText() : "").trim();
-    if (!force && (currentText.length > 0 || title.trim().length > 0)) {
-      setShowTranslateConfirmModal(true);
-      return;
-    }
-    executeTranslation();
-  };
-
-  useEffect(() => {
-    (window as any).__triggerTranslateFromSource = (force: boolean = true) => {
-      if (force) {
-        executeTranslation();
-      } else {
-        handleTranslateFromSource(false);
-      }
-    };
-    (window as any).__applyTranslation = (data: any) => {
-      if (!data) return;
-      if (data.title) handleTitleChange(data.title);
-      if (data.description) setDescriptionPublic(data.description);
-      if (data.content) {
-        setGeneratedMarkdown(data.content);
-        if (editor) {
-          const html = toEditorHtml(data.content);
-          editor.commands.setContent(html);
-        }
-      }
-      autoSave.markDirty();
-      setTimeout(() => {
-        autoSave.save();
-      }, 400);
-      const currentTargetLabel = editorLocale === "vi" ? (language === "vi" ? "Tiếng Việt" : "Vietnamese") : (language === "vi" ? "Tiếng Anh" : "English");
-      toast.success(t("editor.banner.translated_success", { target: currentTargetLabel }));
-    };
-    return () => {
-      delete (window as any).__triggerTranslateFromSource;
-      delete (window as any).__applyTranslation;
-    };
-  }, [postId, editorLocale, editor, title, language, autoSave]);
+  const {
+    isTranslating,
+    showTranslateConfirmModal,
+    setShowTranslateConfirmModal,
+    executeTranslation,
+    handleTranslateFromSource,
+  } = useEditorTranslation({
+    postId,
+    editorLocale,
+    editor,
+    title,
+    language,
+    t,
+    onApplyTitle: handleTitleChange,
+    onApplyDescription: setDescriptionPublic,
+    onApplyMarkdown: setGeneratedMarkdown,
+    onMarkDirty: autoSave.markDirty,
+    onSave: autoSave.save,
+  });
 
   // ─── Sprint 4 Advisory Research, Fact-Check & AEO View Model ─────────
   const sprint4ReviewModel = useMemo(
@@ -1906,26 +1535,21 @@ function clearStudioDraft(draftToken?: string | null): void {
     [generatedAiContext]
   );
 
-  // ─── Loading State ───────────────────────────────────────────────────
-
-  if (pageLoading) {
-    return (
-      <div className="min-h-screen bg-[var(--color-editor-bg)] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4 animate-[fade-in_0.3s_ease-out]">
-          <div className="w-8 h-8 border-2 border-[var(--color-editor-accent)] border-t-transparent rounded-full animate-spin" />
-          <p className="text-sm text-[var(--color-editor-muted)]">
-            Loading editor...
-          </p>
-        </div>
-      </div>
-    );
-  }
-
   // ─── Render ──────────────────────────────────────────────────────────
 
   return (
     <EditorProvider editor={editor}>
-      <div className="min-h-screen bg-editor-bg flex flex-col h-screen w-full max-w-full overflow-x-hidden">
+      <div className="min-h-screen bg-editor-bg flex flex-col h-screen w-full max-w-full overflow-x-hidden relative">
+        {pageLoading && (
+          <div className="absolute inset-0 z-50 bg-[var(--color-editor-bg)]/85 backdrop-blur-xs flex items-center justify-center">
+            <div className="flex flex-col items-center gap-4 animate-[fade-in_0.2s_ease-out]">
+              <div className="w-8 h-8 border-2 border-[var(--color-editor-accent)] border-t-transparent rounded-full animate-spin" />
+              <p className="text-sm text-[var(--color-editor-muted)]">
+                Loading editor...
+              </p>
+            </div>
+          </div>
+        )}
         <Instruction />
 
         {/* Sticky header */}
@@ -1987,7 +1611,7 @@ function clearStudioDraft(draftToken?: string | null): void {
           {mode === "visual" && (
             <StickyOutlineNav
               asAside
-              html={getHTML()}
+              html={outlineHtml}
               outlinePlan={aiPlanner.outline?.outline}
               className={postListOpen ? "hidden 2xl:block" : "hidden xl:block"}
             />
@@ -2206,309 +1830,14 @@ function clearStudioDraft(draftToken?: string | null): void {
 
                   {/* Contextual AI Assist Bubble Menu */}
                   {editor && (
-                    <BubbleMenu
+                    <EditorBubbleCopilot
                       editor={editor}
-                      options={{
-                        placement: "top-start",
-                      }}
-                      shouldShow={({ editor }) => {
-                        // Keep visible if user is interacting with an AI Copilot action/preview
-                        if (bubbleView !== "icon") return true;
-                        return editor.isFocused && mode === "visual";
-                      }}
-                    >
-                      <div className="bg-[var(--color-editor-surface)] border border-[var(--color-editor-border)] rounded-xl shadow-xl p-2.5 flex flex-col gap-2 max-w-xs text-xs z-50">
-                        {/* 1. Closed Entry View */}
-                        {bubbleView === "icon" && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (editor && editor.state.selection.from !== editor.state.selection.to) {
-                                const txt = editor.state.doc.textBetween(editor.state.selection.from, editor.state.selection.to);
-                                if (txt) {
-                                  setLastSelectedText(txt);
-                                  setSavedSelectionRange({ from: editor.state.selection.from, to: editor.state.selection.to });
-                                }
-                              }
-                              setBubbleView("menu");
-                            }}
-                            className="flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-violet-500 to-indigo-600 hover:from-violet-600 hover:to-indigo-700 text-white rounded-lg font-semibold shadow-md active:scale-95 transition-all cursor-pointer"
-                          >
-                            <Sparkles size={12} className="text-amber-300 animate-pulse" />
-                            <span>AI Assist</span>
-                          </button>
-                        )}
-
-                        {/* 2. Selection Menu list */}
-                        {bubbleView === "menu" && (
-                          <div className="flex flex-col gap-1 w-48 text-[var(--color-editor-text)] animate-[fade-in_0.1s_ease-out]">
-                            <div className="flex items-center justify-between border-b border-[var(--color-editor-border)] pb-1.5 mb-1 text-[10px] uppercase font-bold text-[var(--color-editor-secondary)]">
-                              <span>✨ AI Copilot</span>
-                              <button
-                                type="button"
-                                onClick={() => setBubbleView("icon")}
-                                className="hover:text-[var(--color-editor-text)] cursor-pointer text-[var(--color-editor-secondary)]"
-                              >
-                                <X size={10} />
-                              </button>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={handleContinueWriting}
-                              className="flex items-center gap-2 w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--color-editor-elevated)] transition-colors cursor-pointer"
-                            >
-                              <Sparkles size={12} className="text-violet-500" />
-                              <span>Continue Writing</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (editor && editor.state.selection.from !== editor.state.selection.to) {
-                                  const txt = editor.state.doc.textBetween(editor.state.selection.from, editor.state.selection.to);
-                                  if (txt) {
-                                    setLastSelectedText(txt);
-                                    setSavedSelectionRange({ from: editor.state.selection.from, to: editor.state.selection.to });
-                                  }
-                                }
-                                setImprovePrompt("");
-                                setBubbleView("input-improve");
-                              }}
-                              className="flex items-center gap-2 w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--color-editor-elevated)] transition-colors cursor-pointer"
-                            >
-                              <Wand2 size={12} className="text-indigo-500" />
-                              <span>Improve Text</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (editor && editor.state.selection.from !== editor.state.selection.to) {
-                                  const txt = editor.state.doc.textBetween(editor.state.selection.from, editor.state.selection.to);
-                                  if (txt) {
-                                    setLastSelectedText(txt);
-                                    setSavedSelectionRange({ from: editor.state.selection.from, to: editor.state.selection.to });
-                                  }
-                                }
-                                setExamplePrompt("");
-                                setBubbleView("input-example");
-                              }}
-                              className="flex items-center gap-2 w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--color-editor-elevated)] transition-colors cursor-pointer"
-                            >
-                              <BookOpen size={12} className="text-emerald-500" />
-                              <span>Generate Example</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={handleReviewArticle}
-                              className="flex items-center gap-2 w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--color-editor-elevated)] transition-colors cursor-pointer"
-                            >
-                              <FileText size={12} className="text-amber-500" />
-                              <span>Review Article</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={handleOpenAiImageModal}
-                              className="flex items-center gap-2 w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--color-editor-elevated)] transition-colors cursor-pointer group"
-                              title="AI Visual Assistant: Generate AI visuals or find images on internet"
-                            >
-                              <Sparkles size={12} className="text-violet-500 group-hover:scale-110 transition-transform" />
-                              <span className="font-medium text-violet-600 dark:text-violet-400">AI Visual Assistant</span>
-                            </button>
-                          </div>
-                        )}
-
-                        {/* 3. Loading animation indicator */}
-                        {bubbleView === "loading" && (
-                          <div className="flex items-center gap-2.5 px-3 py-2 w-48 text-[var(--color-editor-secondary)]">
-                            <Loader2 size={14} className="animate-spin text-[var(--color-editor-accent)] shrink-0" />
-                            <span className="text-[11px] truncate font-medium animate-pulse">{loadingText}</span>
-                          </div>
-                        )}
-
-                        {/* 4. Text Improvement Input parameters */}
-                        {bubbleView === "input-improve" && (
-                          <div className="flex flex-col gap-2 w-56 text-[var(--color-editor-text)] animate-[fade-in_0.1s_ease-out]">
-                            <div className="flex items-center justify-between">
-                              <span className="text-[10px] uppercase font-bold text-[var(--color-editor-secondary)]">🪄 Improve Selection</span>
-                              <button
-                                type="button"
-                                onClick={() => setBubbleView("menu")}
-                                className="text-[var(--color-editor-secondary)] hover:text-[var(--color-editor-text)] cursor-pointer"
-                              >
-                                <X size={10} />
-                              </button>
-                            </div>
-                            <input
-                              type="text"
-                              value={improvePrompt}
-                              onChange={(e) => setImprovePrompt(e.target.value)}
-                              placeholder="e.g. make it simple, professional..."
-                              className="px-2.5 py-1.5 text-xs rounded border border-[var(--color-editor-border)] bg-[var(--color-editor-elevated)] outline-none focus:border-[var(--color-editor-accent)] w-full text-[var(--color-editor-text)]"
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter") {
-                                  e.preventDefault();
-                                  handleImproveText();
-                                }
-                              }}
-                            />
-                            <button
-                              type="button"
-                              onClick={handleImproveText}
-                              className="py-1 px-3 bg-[var(--color-editor-accent)] hover:opacity-90 text-white rounded font-bold text-[10px] tracking-wide self-end cursor-pointer"
-                            >
-                              Rewrite
-                            </button>
-                          </div>
-                        )}
-
-                        {/* 5. Rewrite previews */}
-                        {bubbleView === "preview-improve" && improvedResult && (
-                          <div className="flex flex-col gap-2 w-64 text-[var(--color-editor-text)] animate-[fade-in_0.15s_ease-out]">
-                            <div className="flex items-center justify-between border-b border-[var(--color-editor-border)] pb-1">
-                              <span className="text-[10px] uppercase font-bold text-[var(--color-editor-secondary)] flex items-center gap-1">
-                                🪄 Preview (readability: {improvedResult.readabilityDelta > 0 ? `+${improvedResult.readabilityDelta}` : improvedResult.readabilityDelta})
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => setBubbleView("menu")}
-                                className="text-[var(--color-editor-secondary)] hover:text-[var(--color-editor-text)] cursor-pointer"
-                              >
-                                <X size={10} />
-                              </button>
-                            </div>
-                            <p className="text-[10px] font-mono leading-relaxed bg-[var(--color-editor-elevated)] p-2 rounded max-h-28 overflow-y-auto whitespace-pre-wrap border border-[var(--color-editor-border)] text-[var(--color-editor-text)]">
-                              {improvedResult.improvedText}
-                            </p>
-                            <div className="flex gap-2 justify-end">
-                              <button
-                                type="button"
-                                onClick={() => setBubbleView("menu")}
-                                className="px-2.5 py-1 border border-[var(--color-editor-border)] hover:bg-[var(--color-editor-elevated)] rounded text-[9px] font-bold cursor-pointer text-[var(--color-editor-text)]"
-                              >
-                                Discard
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  if (editor && improvedResult?.improvedText) {
-                                    if (savedSelectionRange && savedSelectionRange.from !== savedSelectionRange.to) {
-                                      editor
-                                        .chain()
-                                        .focus()
-                                        .setTextSelection(savedSelectionRange)
-                                        .insertContent(improvedResult.improvedText)
-                                        .run();
-                                    } else {
-                                      editor.chain().focus().insertContent(improvedResult.improvedText).run();
-                                    }
-                                    toast.success("Selection replaced!");
-                                  }
-                                  setBubbleView("icon");
-                                }}
-                                className="px-2.5 py-1 bg-[var(--color-editor-accent)] hover:opacity-90 text-white rounded text-[9px] font-bold cursor-pointer"
-                              >
-                                Replace
-                              </button>
-                            </div>
-                          </div>
-                        )}
-
-                        {/* 6. Example generator prompts */}
-                        {bubbleView === "input-example" && (
-                          <div className="flex flex-col gap-2 w-56 text-[var(--color-editor-text)] animate-[fade-in_0.1s_ease-out]">
-                            <div className="flex items-center justify-between">
-                              <span className="text-[10px] uppercase font-bold text-[var(--color-editor-secondary)]">📝 Generate Example</span>
-                              <button
-                                type="button"
-                                onClick={() => setBubbleView("menu")}
-                                className="text-[var(--color-editor-secondary)] hover:text-[var(--color-editor-text)] cursor-pointer"
-                              >
-                                <X size={10} />
-                              </button>
-                            </div>
-                            <input
-                              type="text"
-                              value={examplePrompt}
-                              onChange={(e) => setExamplePrompt(e.target.value)}
-                              placeholder="e.g. Dockerfile, typescript type..."
-                              className="px-2.5 py-1.5 text-xs rounded border border-[var(--color-editor-border)] bg-[var(--color-editor-elevated)] outline-none focus:border-[var(--color-editor-accent)] w-full text-[var(--color-editor-text)]"
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter") {
-                                  e.preventDefault();
-                                  handleGenerateExample();
-                                }
-                              }}
-                            />
-                            <button
-                              type="button"
-                              onClick={handleGenerateExample}
-                              className="py-1 px-3 bg-[var(--color-editor-accent)] hover:opacity-90 text-white rounded font-bold text-[10px] tracking-wide self-end cursor-pointer"
-                            >
-                              Create
-                            </button>
-                          </div>
-                        )}
-
-                        {/* 7. Peer review card */}
-                        {bubbleView === "review-report" && reviewResult && (
-                          <div className="flex flex-col gap-2 w-64 text-[var(--color-editor-text)] animate-[fade-in_0.15s_ease-out]">
-                            <div className="flex items-center justify-between border-b border-[var(--color-editor-border)] pb-1.5">
-                              <span className="text-[10px] uppercase font-bold text-[var(--color-editor-secondary)] flex items-center gap-1">
-                                🔍 Peer Review Report
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => setBubbleView("icon")}
-                                className="text-[var(--color-editor-secondary)] hover:text-[var(--color-editor-text)] cursor-pointer"
-                              >
-                                <X size={10} />
-                              </button>
-                            </div>
-                            <div className="space-y-1.5 max-h-44 overflow-y-auto text-[10px] text-[var(--color-editor-text)]">
-                              <div className="grid grid-cols-2 gap-1.5 border-b border-[var(--color-editor-border)] pb-1.5 mb-1.5">
-                                <div>
-                                  <span className="text-[9px] text-[var(--color-editor-secondary)] block">Grammar</span>
-                                  <span className="font-bold text-violet-500">{reviewResult.grammarScore}/100</span>
-                                </div>
-                                <div>
-                                  <span className="text-[9px] text-[var(--color-editor-secondary)] block">Readability</span>
-                                  <span className="font-bold text-indigo-500">{reviewResult.readabilityScore}/100</span>
-                                </div>
-                              </div>
-                              <div className="space-y-1 border-b border-[var(--color-editor-border)] pb-1.5 mb-1.5 text-[9px] text-[var(--color-editor-secondary)]">
-                                <div className="flex justify-between">
-                                  <span>Missing Examples:</span>
-                                  <span className="font-bold">{reviewResult.missingExamples ? "⚠️ Yes" : "✅ No"}</span>
-                                </div>
-                                <div className="flex justify-between">
-                                  <span>Missing Images:</span>
-                                  <span className="font-bold">{reviewResult.missingImages ? "⚠️ Yes" : "✅ No"}</span>
-                                </div>
-                                <div className="flex justify-between">
-                                  <span>Missing Conclusion:</span>
-                                  <span className="font-bold">{reviewResult.missingConclusion ? "⚠️ Yes" : "✅ No"}</span>
-                                </div>
-                              </div>
-                              <div className="space-y-1">
-                                <span className="block font-bold text-[9px] uppercase tracking-wider text-[var(--color-editor-secondary)]">Refinements Suggestions</span>
-                                {reviewResult.suggestions && reviewResult.suggestions.length > 0 ? (
-                                  reviewResult.suggestions.slice(0, 3).map((s: any, idx: number) => (
-                                    <div key={idx} className="bg-[var(--color-editor-elevated)] p-1.5 rounded border border-[var(--color-editor-border)] flex items-start gap-1">
-                                      <AlertCircle size={10} className="text-amber-500 shrink-0 mt-0.5" />
-                                      <div>
-                                        <span className="font-bold block text-[9px] text-[var(--color-editor-secondary)]">[{s.severity.toUpperCase()}] {s.section}</span>
-                                        <p className="leading-relaxed mt-0.5">{s.message}</p>
-                                      </div>
-                                    </div>
-                                  ))
-                                ) : (
-                                  <p className="text-emerald-500 italic">Excellent draft! No revisions suggested.</p>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </BubbleMenu>
+                      mode={mode}
+                      editorLocale={editorLocale}
+                      title={title}
+                      category={categoryPublic}
+                      onOpenAiImageModal={handleOpenAiImageModal}
+                    />
                   )}
 
                    {/* Floating Block insert button */}
@@ -2533,6 +1862,8 @@ function clearStudioDraft(draftToken?: string | null): void {
                       onRewrite={blockActions.rewriteBlock}
                       onShorten={blockActions.shortenBlock}
                       onExpand={blockActions.expandBlock}
+                      onMouseEnter={blockActions.cancelHide}
+                      onMouseLeave={blockActions.scheduleHide}
                     />
                   )}
                 </div>
@@ -2550,101 +1881,39 @@ function clearStudioDraft(draftToken?: string | null): void {
             </div>
           </main>
 
-          {/* AI Article Planner side drawer (right) */}
-          {aiPlannerOpen && (
-            <aside className="w-80 border-l border-[var(--color-editor-border)] bg-[var(--color-editor-bg)] h-full overflow-y-auto p-5 shrink-0 animate-[slide-left_0.2s_ease-out] z-30">
-              <AIPlannerView
-                plan={aiPlanner.plan}
-                writeStream={aiPlanner.writeStream}
-                cancelWriting={aiPlanner.cancelWriting}
-                isRunning={aiPlanner.isRunning}
-                isWriting={aiPlanner.isWriting}
-                outline={aiPlanner.outline}
-                error={aiPlanner.error}
-                clear={aiPlanner.clear}
-                onApplyTitle={(t) => handleTitleChange(t)}
-                onStartWriting={handleStartWriting}
-                initialTopic={title}
-                language={editorLocale}
-                onClose={() => setActiveSidePanel(null)}
-              />
-            </aside>
-          )}
-
-          {/* AI Image Generator side drawer (right) */}
-          {aiImageGenOpen && (
-            <aside className="w-80 border-l border-[var(--color-editor-border)] bg-[var(--color-editor-bg)] h-full overflow-y-auto p-5 shrink-0 animate-[slide-left_0.2s_ease-out] z-30">
-              <AIImageGeneratorView
-                onInsertImage={handleImageGenerated}
-                onClose={() => setActiveSidePanel(null)}
-              />
-            </aside>
-          )}
-
-          {/* AI Image Editor side drawer (right) */}
-          {aiImageEditOpen && (
-            <aside className="w-80 border-l border-[var(--color-editor-border)] bg-[var(--color-editor-bg)] h-full overflow-y-auto p-5 shrink-0 animate-[slide-left_0.2s_ease-out] z-30">
-              <AIImageEditorView
-                sourceAsset={sourceAssetToEdit}
-                onSelectSourceTrigger={() => {
-                  setSelectingSourceForEdit(true);
-                  setShowImageUpload(true);
-                }}
-                onInsertEditedImage={handleImageEdited}
-                onCancel={() => {
-                  setSourceAssetToEdit(null);
-                  setSelectingSourceForEdit(false);
-                  setActiveSidePanel(null);
-                }}
-              />
-            </aside>
-          )}
-
-          {/* AI Diagram Generator side drawer (right) */}
-          {aiDiagramOpen && (
-            <aside className="w-80 border-l border-[var(--color-editor-border)] bg-[var(--color-editor-bg)] h-full overflow-y-auto p-5 shrink-0 animate-[slide-left_0.2s_ease-out] z-30">
-              <AIDiagramView
-                editorContent={editor ? editor.getText() : ""}
-                onInsertDiagram={handleInsertDiagram}
-                onClose={() => setActiveSidePanel(null)}
-              />
-            </aside>
-          )}
-
-          {/* SEO Score side panel (right) */}
-          {seoOpen && (
-            <aside className="w-80 border-l border-[var(--color-editor-border)] bg-[var(--color-editor-bg)] h-full shrink-0 animate-[slide-left_0.2s_ease-out] z-30">
-              <SEOScoreSidebar
-                metrics={metrics}
-                title={title}
-                description={descriptionPublic}
-                onClose={() => setActiveSidePanel(null)}
-              />
-            </aside>
-          )}
-
-          {/* AI Visual Assistant Asset Picker side drawer (right) */}
-          {assetPickerOpen && (
-            <aside className="w-88 border-l border-[var(--color-editor-border)] bg-[var(--color-editor-bg)] h-full overflow-hidden shrink-0 animate-[slide-left_0.2s_ease-out] z-30">
-              <AssetPickerDrawer
-                context={assetPickerContext}
-                onClose={() => {
-                  setActiveSidePanel(null);
-                  setAssetPickerContext(null);
-                }}
-                onSelectAsset={handleSelectAssetForPlaceholder}
-              />
-            </aside>
-          )}
-          {/* Sprint 4 Advisory Grounding, Fact-Check & AEO Review side drawer (right) */}
-          {aiReviewOpen && sprint4ReviewModel.hasAnySprint4Data && (
-            <aside className="w-88 border-l border-[var(--color-editor-border)] bg-[var(--color-editor-bg)] h-full overflow-hidden shrink-0 animate-[slide-left_0.2s_ease-out] z-30">
-              <Sprint4ReviewSidebar
-                model={sprint4ReviewModel}
-                onClose={() => setActiveSidePanel(null)}
-              />
-            </aside>
-          )}
+          {/* Exclusive right-side panels */}
+          <EditorSidePanels
+            activeSidePanel={activeSidePanel}
+            onClosePanel={() => setActiveSidePanel(null)}
+            editor={editor}
+            editorLocale={editorLocale}
+            title={title}
+            description={descriptionPublic}
+            metrics={metrics}
+            aiPlanner={aiPlanner}
+            onApplyTitle={(t) => handleTitleChange(t)}
+            onStartWriting={handleStartWriting}
+            onImageGenerated={handleImageGenerated}
+            sourceAssetToEdit={sourceAssetToEdit}
+            onSelectSourceForEdit={() => {
+              setSelectingSourceForEdit(true);
+              setShowImageUpload(true);
+            }}
+            onImageEdited={handleImageEdited}
+            onCancelImageEdit={() => {
+              setSourceAssetToEdit(null);
+              setSelectingSourceForEdit(false);
+              setActiveSidePanel(null);
+            }}
+            onInsertDiagram={handleInsertDiagram}
+            assetPickerContext={assetPickerContext}
+            onCloseAssetPicker={() => {
+              setActiveSidePanel(null);
+              setAssetPickerContext(null);
+            }}
+            onSelectAssetForPlaceholder={handleSelectAssetForPlaceholder}
+            sprint4ReviewModel={sprint4ReviewModel}
+          />
         </div>
 
         {/* Publish drawer */}
@@ -2722,38 +1991,29 @@ function clearStudioDraft(draftToken?: string | null): void {
 
         {/* 1-Click AI Publisher Modal */}
         {is1ClickAIModalOpen && (
-          <>
-            <AIGenerationModal
-              isOpen={is1ClickAIModalOpen}
-              onClose={() => setIs1ClickAIModalOpen(false)}
-              initialTopic={title}
-              initialCategory={categoryPublic || "general"}
-              onApplyGeneratedContent={handleApply1ClickAIPipeline}
-              onAutosaveDraft={async (data) => {
-                if (data.planner?.title) {
-                  setTitle(data.planner.title);
-                }
-                if (data.aiContext) {
-                  setGeneratedAiContext((prev) => ({
-                    ...prev,
-                    ...(data.aiContext || {}),
-                  }));
-                }
-                if (data.enhancedMarkdown || data.writerMarkdown) {
-                  setGeneratedMarkdown(data.enhancedMarkdown || data.writerMarkdown || "");
-                }
-                autoSave.markDirty();
-                await autoSave.save();
-              }}
-            />
-
-            {/* One Click Autonomous Publisher Modal */}
-            <OneClickPublisherModal
-              isOpen={is1ClickAIModalOpen}
-              onClose={() => setIs1ClickAIModalOpen(false)}
-              initialTopic={title}
-            />
-          </>
+          <AIGenerationModal
+            isOpen={is1ClickAIModalOpen}
+            onClose={() => setIs1ClickAIModalOpen(false)}
+            initialTopic={title}
+            initialCategory={categoryPublic || "general"}
+            onApplyGeneratedContent={handleApply1ClickAIPipeline}
+            onAutosaveDraft={async (data) => {
+              if (data.planner?.title) {
+                setTitle(data.planner.title);
+              }
+              if (data.aiContext) {
+                setGeneratedAiContext((prev) => ({
+                  ...prev,
+                  ...(data.aiContext || {}),
+                }));
+              }
+              if (data.enhancedMarkdown || data.writerMarkdown) {
+                setGeneratedMarkdown(data.enhancedMarkdown || data.writerMarkdown || "");
+              }
+              autoSave.markDirty();
+              await autoSave.save();
+            }}
+          />
         )}
 
         {/* Batch Visuals Pipeline Modal (Sprint 3) */}
@@ -2770,7 +2030,7 @@ function clearStudioDraft(draftToken?: string | null): void {
                 heading: fallbackCtx.heading,
                 sourceContext: fallbackCtx.heading,
                 visualIntent: (fallbackCtx.visualType as any) || "diagram",
-                recommendedPreset: "technical_diagram",
+                recommendedPreset: "blueprint",
                 recommendedRatio: "16:9",
                 confidence: 0.85,
                 recommendationReason: `Fallback AI generation for section "${fallbackCtx.heading}"`,
@@ -2811,54 +2071,16 @@ function clearStudioDraft(draftToken?: string | null): void {
         )}
 
         {/* Translation Overwrite Confirmation Modal */}
-        {showTranslateConfirmModal && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-            <div className="relative w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-2xl space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500 shrink-0">
-                  <Sparkles size={20} />
-                </div>
-                <div>
-                  <h3 className="text-base font-semibold text-slate-900 dark:text-white">
-                    {language === "vi" ? "Dịch toàn bộ bài viết bằng AI" : "Translate Entire Draft with AI"}
-                  </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {editorLocale === "vi" ? "English (EN) → Tiếng Việt (VI)" : "Tiếng Việt (VI) → English (EN)"}
-                  </p>
-                </div>
-              </div>
-
-              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                {language === "vi"
-                  ? "Toàn bộ tiêu đề, mô tả và tất cả các đoạn văn, tiêu đề phụ trong bài viết sẽ được AI dịch sang Tiếng Việt. Nội dung bản nháp hiện tại sẽ được thay thế."
-                  : "All headings, paragraphs, and descriptions will be translated into Vietnamese by AI. The current draft content will be overwritten."}
-              </p>
-
-              <div className="flex items-center justify-end gap-3 pt-2">
-                <button
-                  type="button"
-                  id="cancel-translate-btn"
-                  onClick={() => setShowTranslateConfirmModal(false)}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
-                >
-                  {language === "vi" ? "Hủy" : "Cancel"}
-                </button>
-                <button
-                  type="button"
-                  id="confirm-translate-btn"
-                  onClick={() => {
-                    setShowTranslateConfirmModal(false);
-                    executeTranslation();
-                  }}
-                  className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 rounded-xl shadow-md shadow-amber-500/20 transition-all cursor-pointer"
-                >
-                  <Sparkles size={16} />
-                  <span>{language === "vi" ? "Dịch ngay" : "Translate Now"}</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        <TranslateConfirmModal
+          isOpen={showTranslateConfirmModal}
+          language={language}
+          editorLocale={editorLocale}
+          onCancel={() => setShowTranslateConfirmModal(false)}
+          onConfirm={() => {
+            setShowTranslateConfirmModal(false);
+            executeTranslation();
+          }}
+        />
 
         {/* Shop Product Embed Modal (Sprint S5 Content Commerce) */}
         {showProductModal && (
@@ -2868,6 +2090,30 @@ function clearStudioDraft(draftToken?: string | null): void {
             onInsert={handleInsertProduct}
           />
         )}
+
+        {/* Inline Link Insert Modal */}
+        <InsertLinkModal
+          isOpen={showLinkModal}
+          onClose={() => {
+            setShowLinkModal(false);
+            setLinkInsertPos(null);
+          }}
+          onInsert={(cleanUrl, cleanText) => {
+            if (!editor) return;
+            const pos =
+              typeof linkInsertPos === "number"
+                ? Math.max(0, Math.min(linkInsertPos, editor.state.doc.content.size))
+                : editor.state.doc.content.size;
+            editor
+              .chain()
+              .focus()
+              .insertContentAt(pos, cleanText)
+              .setTextSelection({ from: pos, to: pos + cleanText.length })
+              .setLink({ href: cleanUrl })
+              .setTextSelection(pos + cleanText.length)
+              .run();
+          }}
+        />
       </div>
     </EditorProvider>
   );

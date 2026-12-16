@@ -188,7 +188,6 @@ export const api = {
     try {
       // Check if it's an internal Next.js API route (/app/api/*)
       const NEXT_INTERNAL_API_PREFIXES = [
-        "/api/generate",
         "/api/image_upload",
         "/api/ai/content-studio",
         "/api/ai/media-metadata",

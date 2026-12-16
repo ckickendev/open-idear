@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
-import { X, Images } from "lucide-react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { X, Images, Upload } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -20,6 +20,7 @@ import { MediaUploadZone } from "./MediaUploadZone";
 import { MediaToolbar } from "./MediaToolbar";
 import { useMediaLibrary } from "../hooks/useMediaLibrary";
 import { useAssetAiStatus } from "../hooks/useAssetAiStatus";
+import { useMediaLibraryStore } from "../store/mediaLibraryStore";
 import { mediaLibraryApi } from "../api/mediaLibrary.api";
 import type {
   MediaAsset,
@@ -49,6 +50,27 @@ export function MediaLibraryModal({
   multiSelect = false,
   editorContent,
 }: MediaLibraryModalProps) {
+  const openStore = useMediaLibraryStore((state) => state.open);
+  const closeStore = useMediaLibraryStore((state) => state.close);
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
+
+  // Sync controlled `isOpen` prop into Zustand store so `useMediaLibrary`
+  // auto-fetch and `useAssetAiStatus` polling activate reliably.
+  useEffect(() => {
+    if (isOpen) {
+      openStore((media) => onSelectRef.current(media));
+    } else {
+      closeStore();
+    }
+  }, [isOpen, openStore, closeStore]);
+
+  useEffect(() => {
+    return () => {
+      closeStore();
+    };
+  }, [closeStore]);
+
   // Start polling background AI metadata generations when modal is active
   useAssetAiStatus();
 
@@ -205,13 +227,27 @@ export function MediaLibraryModal({
             <Images size={18} className="text-primary" />
             Media Library
           </DialogTitle>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-accent/50 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-          >
-            <X size={16} />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowUploadZone((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                showUploadZone
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-accent/60 hover:bg-accent text-foreground"
+              }`}
+            >
+              <Upload size={14} />
+              <span>Upload</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1.5 rounded-lg hover:bg-accent/50 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+            >
+              <X size={16} />
+            </button>
+          </div>
         </div>
 
         {/* Body */}

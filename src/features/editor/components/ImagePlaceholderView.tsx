@@ -158,12 +158,25 @@ export function ImagePlaceholderView({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [showStyleSwitcher, setShowStyleSwitcher] = useState(false);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const trackedCreatedRef = useRef(false);
 
   const rawBasePrompt = imagePrompt || searchQuery || heading || "Technical Architecture";
 
-  // Fetch / refine recommendation on mount if not pre-populated
+  // Fetch / refine recommendation on mount if not pre-populated, and emit canonical visual_suggestion_created
   useEffect(() => {
     let isMounted = true;
+    const emitCreated = (rec: VisualRecommendation) => {
+      if (trackedCreatedRef.current) return;
+      trackedCreatedRef.current = true;
+      aiVisualApi.trackAnalytics({
+        heading: rec.heading || heading || "Section Visual",
+        visualType: rec.visualType,
+        recommendedAction: rec.recommendedAction,
+        actionTaken: "visual_suggestion_created",
+        confidence: rec.confidence,
+      });
+    };
+
     if (!node.attrs.reason || !node.attrs.visualType) {
       aiVisualApi.classifySection(heading || "", rawBasePrompt).then((rec) => {
         if (isMounted && rec) {
@@ -171,8 +184,11 @@ export function ImagePlaceholderView({
           if (rec.suggestedPreset) {
             setSelectedPreset(rec.suggestedPreset);
           }
+          emitCreated(rec);
         }
       });
+    } else {
+      emitCreated(recommendation);
     }
     return () => {
       isMounted = false;

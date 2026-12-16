@@ -59,7 +59,7 @@ export function injectImagePlaceholders(
     const headingPattern = new RegExp(`(<h[1-3][^>]*>[\\s\\S]*?${cleanHeadingText}[\\s\\S]*?<\\/h[1-3]>)`, "i");
 
     if (headingPattern.test(result)) {
-      result = result.replace(headingPattern, `$1\n${placeholderHtml}`);
+      result = result.replace(headingPattern, (_match, g1: string) => `${g1}\n${placeholderHtml}`);
     }
   }
 

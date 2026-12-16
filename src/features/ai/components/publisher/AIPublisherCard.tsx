@@ -132,6 +132,31 @@ export const AIPublisherCard: React.FC<AIPublisherCardProps> = ({
       updateStepStatus("validator", "completed");
       updateStepStatus("saving", "running");
 
+      // Standalone card usage outside the editor — call oneClickPublish directly
+      // without double-running `/ai/v1/publisher` first.
+      if (!onAutoFill) {
+        const res = await publisherApi.oneClickPublish({
+          topic: topic.trim(),
+          audience,
+          tone: brandVoice?.tone || tone,
+          length,
+          ...(brandVoice ? { brandVoice } : {}),
+        } as any);
+
+        updateStepStatus("saving", "completed", `Draft: #${String(res.draftId).slice(-6)}`);
+        setProgressiveMsg("Complete!");
+        toast.success("Draft post created successfully! Redirecting to editor...");
+
+        setTimeout(() => {
+          if (typeof window !== "undefined") {
+            window.location.href = `/create?id=${res.draftId}`;
+          } else {
+            router.push(`/create?id=${res.draftId}`);
+          }
+        }, 600);
+        return;
+      }
+
       // Execute backend AI Publisher API
       const response = await api.post("/ai/v1/publisher", {
         topic: topic.trim(),
@@ -198,34 +223,11 @@ export const AIPublisherCard: React.FC<AIPublisherCardProps> = ({
         visualSuggestions: resData.visualSuggestions,
       };
 
-      if (onAutoFill) {
-        // Apply directly to active editor and retain all user-placed images
-        onAutoFill(result);
-        updateStepStatus("saving", "completed", "Draft applied!");
-        setProgressiveMsg("Complete!");
-        toast.success("1-Click AI Draft applied to editor and auto-saved with images preserved!");
-      } else {
-        // Fallback for standalone card usage outside the editor
-        const res = await publisherApi.oneClickPublish({
-          topic: topic.trim(),
-          audience,
-          tone: brandVoice?.tone || tone,
-          length,
-          ...(brandVoice ? { brandVoice } : {}),
-        } as any);
-
-        updateStepStatus("saving", "completed", `Draft: #${String(res.draftId).slice(-6)}`);
-        setProgressiveMsg("Complete!");
-        toast.success("Draft post created successfully! Redirecting to editor...");
-
-        setTimeout(() => {
-          if (typeof window !== "undefined") {
-            window.location.href = `/create?id=${res.draftId}`;
-          } else {
-            router.push(`/create?id=${res.draftId}`);
-          }
-        }, 600);
-      }
+      // Apply directly to active editor and retain all user-placed images
+      onAutoFill(result);
+      updateStepStatus("saving", "completed", "Draft applied!");
+      setProgressiveMsg("Complete!");
+      toast.success("1-Click AI Draft applied to editor and auto-saved with images preserved!");
     } catch (err: any) {
       const msg = err?.message || "One-click publishing failed.";
       setErrorMessage(msg);
@@ -433,7 +435,7 @@ export const AIPublisherCard: React.FC<AIPublisherCardProps> = ({
           />
 
           {/* 4. Action Buttons or Live Progress */}
-          {!isGenerating && !steps.some((s) => s.status === "running") ? (
+          {!isGenerating && !errorMessage && !steps.some((s) => s.status === "running") ? (
             <GenerateActions
               topic={topic}
               isGenerating={isGenerating}

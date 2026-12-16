@@ -91,6 +91,30 @@ export function createEditorExtensions(
               return { "data-media-id": attributes["data-media-id"] };
             },
           },
+          "data-attribution-url": {
+            default: null,
+            parseHTML: (element) => element.getAttribute("data-attribution-url"),
+            renderHTML: (attributes) => {
+              if (!attributes["data-attribution-url"]) return {};
+              return { "data-attribution-url": attributes["data-attribution-url"] };
+            },
+          },
+          "data-provider": {
+            default: null,
+            parseHTML: (element) => element.getAttribute("data-provider"),
+            renderHTML: (attributes) => {
+              if (!attributes["data-provider"]) return {};
+              return { "data-provider": attributes["data-provider"] };
+            },
+          },
+          caption: {
+            default: null,
+            parseHTML: (element) => element.getAttribute("data-caption") || element.getAttribute("caption"),
+            renderHTML: (attributes) => {
+              if (!attributes.caption) return {};
+              return { "data-caption": attributes.caption };
+            },
+          },
         };
       },
     }).configure({

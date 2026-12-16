@@ -310,10 +310,10 @@ export function AIImageModal({
       const freshSeed = Math.floor(Math.random() * 1_000_000);
       generationStartTimeRef.current = Date.now();
 
-      // Telemetry: visual_generation_started
+      // Canonical telemetry: visual_generation_started / visual_generation_regenerated
       const analyticsAction = forceRegenerate
-        ? "ai_image_regenerated"
-        : "ai_image_generated";
+        ? "visual_generation_regenerated"
+        : "visual_generation_started";
 
       trackAiImageTelemetry(analyticsAction, {
         heading: heading || visualSuggestion?.heading || "AI Assist Image",
@@ -331,7 +331,7 @@ export function AIImageModal({
             style: selectedStyle,
             aspectRatio: selectedRatio,
             seed: freshSeed,
-            force: true,
+            force: forceRegenerate,
           },
           controller.signal
         );
@@ -343,22 +343,12 @@ export function AIImageModal({
         }
         setModalState("preview");
 
-        // Telemetry: success
-        trackAiImageTelemetry("visual_generation_started", {
-          heading: heading || "AI Assist Image",
-          intent: activeIntent,
-          preset: selectedStyle,
-          postId,
-          latencyMs,
-          success: true,
-          model: asset.model,
-        });
-
         if (asset.isReused) {
           toast.info("Reused matching illustration from library");
         } else {
           toast.success("Technical visual generated successfully!");
         }
+        void latencyMs;
       } catch (err: any) {
         if (controller.signal.aborted || err.message?.includes("cancelled")) {
           setModalState(generatedAsset ? "preview" : "idle");
@@ -366,7 +356,6 @@ export function AIImageModal({
           return;
         }
 
-        const latencyMs = Date.now() - generationStartTimeRef.current;
         console.error("[AIImageModal] Generation failed:", err);
         const friendlyMessage =
           err.response?.data?.error ||
@@ -375,15 +364,6 @@ export function AIImageModal({
         setErrorMessage(friendlyMessage);
         setModalState("error");
         toast.error(friendlyMessage);
-
-        trackAiImageTelemetry("visual_generation_started", {
-          heading: heading || "AI Assist Image",
-          intent: activeIntent,
-          preset: selectedStyle,
-          postId,
-          latencyMs,
-          success: false,
-        });
       }
     },
     [
@@ -410,8 +390,8 @@ export function AIImageModal({
   const handleAccept = useCallback(() => {
     if (!generatedAsset) return;
 
-    // Telemetry: ai_image_accepted
-    trackAiImageTelemetry("ai_image_accepted", {
+    // Canonical telemetry: visual_generation_accepted
+    trackAiImageTelemetry("visual_generation_accepted", {
       heading: heading || visualSuggestion?.heading || "AI Assist Image",
       intent: activeIntent,
       preset: selectedStyle,
@@ -442,24 +422,52 @@ export function AIImageModal({
     onClose,
   ]);
 
-  const handleAcceptInternetImage = useCallback(() => {
+  const handleAcceptInternetImage = useCallback(async () => {
     if (internetSubMode === "search") {
       if (!selectedInternetAsset) {
         toast.error("Please select an image from the results first.");
         return;
       }
 
-      // Background cache/import into Asset Library for persistence
+      const resolvedAlt =
+        internetAltText.trim() || selectedInternetAsset.alt || selectedInternetAsset.title;
+
+      // Persist stock images into Cloudinary / Asset Library before inserting
+      let finalUrl = selectedInternetAsset.url;
+      let finalId = selectedInternetAsset.id;
+      let finalThumb = selectedInternetAsset.thumbnailUrl || selectedInternetAsset.url;
+
       if (selectedInternetAsset.source === "stock") {
-        aiVisualApi.importStockImage(selectedInternetAsset, internetAltText).catch(() => {});
+        const importToast = toast.loading("Importing image to Media Library...");
+        try {
+          const imported = await aiVisualApi.importStockImage(
+            selectedInternetAsset,
+            resolvedAlt
+          );
+          if (imported?.url) {
+            finalUrl = imported.url;
+            finalId = imported._id;
+            finalThumb = imported.thumbnailUrl || imported.url;
+          }
+          toast.dismiss(importToast);
+        } catch {
+          toast.dismiss(importToast);
+        }
       }
 
+      trackAiImageTelemetry("visual_search_selected", {
+        heading: heading || visualSuggestion?.heading || "Internet Search",
+        intent: activeIntent,
+        postId,
+        contextType,
+      });
+
       const assetToInsert: GeneratedIllustrationAsset = {
-        _id: selectedInternetAsset.id,
-        url: selectedInternetAsset.url,
-        thumbnailUrl: selectedInternetAsset.thumbnailUrl || selectedInternetAsset.url,
+        _id: finalId,
+        url: finalUrl,
+        thumbnailUrl: finalThumb,
         prompt: selectedInternetAsset.title,
-        alt: internetAltText.trim() || selectedInternetAsset.alt || selectedInternetAsset.title,
+        alt: resolvedAlt,
         style: "stock",
         type: "ai",
         model: selectedInternetAsset.sourceProvider || "internet-stock",
@@ -469,7 +477,7 @@ export function AIImageModal({
 
       onInsert(
         assetToInsert,
-        internetAltText.trim() || selectedInternetAsset.alt || selectedInternetAsset.title,
+        resolvedAlt,
         internetCaption.trim() || undefined
       );
       toast.success("Image from internet inserted into editor!");
@@ -507,13 +515,18 @@ export function AIImageModal({
     internetAltText,
     internetCaption,
     directUrl,
+    heading,
+    visualSuggestion,
+    activeIntent,
+    postId,
+    contextType,
     onInsert,
     onClose,
   ]);
 
   const handleRejectOrClose = useCallback(() => {
     if (modalState === "preview") {
-      trackAiImageTelemetry("ai_image_rejected", {
+      trackAiImageTelemetry("visual_generation_rejected", {
         heading,
         intent: activeIntent,
         postId,

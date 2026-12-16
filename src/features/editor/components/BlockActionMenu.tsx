@@ -47,6 +47,8 @@ interface BlockActionMenuProps {
   onRewrite: () => void;
   onShorten: () => void;
   onExpand: () => void;
+  onMouseEnter?: () => void;
+  onMouseLeave?: () => void;
 }
 
 const MENU_WIDTH = 36; // px — single icon column
@@ -63,12 +65,14 @@ export const BlockActionMenu: React.FC<BlockActionMenuProps> = ({
   onRewrite,
   onShorten,
   onExpand,
+  onMouseEnter,
+  onMouseLeave,
 }) => {
   const [showAIMenu, setShowAIMenu] = useState(false);
 
-  // Position: left of the block, vertically centered
-  const top = blockRect.top + window.scrollY + blockRect.height / 2;
-  const left = blockRect.left + window.scrollX - MENU_WIDTH - OFFSET_X;
+  // Position: left of the block, vertically centered (position: fixed uses viewport coords)
+  const top = blockRect.top + blockRect.height / 2;
+  const left = blockRect.left - MENU_WIDTH - OFFSET_X;
 
   // Ensure we don't overflow the left edge
   const safeLeft = Math.max(4, left);
@@ -105,8 +109,9 @@ export const BlockActionMenu: React.FC<BlockActionMenuProps> = ({
         transform: "translateY(-50%)",
         zIndex: 50,
       }}
-      // Prevent the menu from disappearing when moving cursor to it
-      onMouseEnter={() => { /* intentionally keep menu open */ }}
+      // Keep menu open while hovering it; schedule hide when leaving
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
     >
       <div className="flex flex-col gap-0.5 p-1 rounded-xl bg-[var(--color-editor-surface)] border border-[var(--color-editor-border)] shadow-lg shadow-black/10 animate-[fade-in_0.1s_ease-out]">
         {/* Move */}

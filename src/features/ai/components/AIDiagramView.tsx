@@ -81,9 +81,19 @@ function MermaidRenderer({ code }: { code: string }) {
     if ((window as any).mermaid) {
       initializeAndRender();
     } else {
-      // Lazy load CDN script
+      // Deduplicate and pin Mermaid CDN script version
+      const existingScript = document.getElementById(
+        "openidear-mermaid-cdn",
+      ) as HTMLScriptElement | null;
+      if (existingScript) {
+        existingScript.addEventListener("load", initializeAndRender, { once: true });
+        return () => {
+          existingScript.removeEventListener("load", initializeAndRender);
+        };
+      }
       const script = document.createElement("script");
-      script.src = "https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js";
+      script.id = "openidear-mermaid-cdn";
+      script.src = "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js";
       script.async = true;
       script.onload = initializeAndRender;
       script.onerror = () => setRenderError("Failed to load Mermaid.js engine from CDN.");
