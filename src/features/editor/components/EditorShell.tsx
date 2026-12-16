@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useCallback, useEffect, useRef, useMemo } from "react";
+import dynamic from "next/dynamic";
 import { useSearchParams, usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -15,14 +16,16 @@ import { useImageUpload } from "@/features/media/hooks/useImageUpload";
 import { mediaLibraryApi } from "@/features/media-library/api/mediaLibrary.api";
 import { useEditorShortcuts } from "../hooks/useEditorShortcuts";
 import { useContentMetrics } from "@/features/seo/hooks/useContentMetrics";
-import { useAIPlanner, AIPlannerView, AIImageGeneratorView, AIImageEditorView, AIDiagramView, ImageEnhancementReviewModal, useImageEnhancementReview, AIGenerationModal, OneClickPublisherModal, type PipelineData, type PublisherResponse, aiApi } from "@/features/ai";
+import { useAIPlanner } from "@/features/ai/hooks/useAIPlanner";
+import { useImageEnhancementReview } from "@/features/ai/hooks/useImageEnhancementReview";
+import { aiApi } from "@/features/ai/api/ai.api";
+import type { PipelineData } from "@/features/ai/types/pipeline.types";
 import { toEditorHtml } from "@/features/ai/utils/contentTransformer";
 import { mergeAiDraftWithExistingEditorImages } from "../utils/editorImagePreservation";
 import {
   resolvePostEditorContent,
   isSafeImageUrl,
 } from "../utils/studioHandoff";
-import { LivePreviewSystem } from "@/features/preview";
 import { useTranslation } from "@/app/hook/useTranslation";
 import { useLanguageStore } from "@/store/useLanguage";
 
@@ -30,34 +33,88 @@ import { useLanguageStore } from "@/store/useLanguage";
 import { EditorProvider } from "../context/EditorContext";
 import { EditorErrorBoundary } from "./EditorErrorBoundary";
 
-// ─── Child Components (existing, from create/) ─────────────────────────────
+// ─── Child Components (critical path) ───────────────────────────────────────
 import Toolbar from "@/app/(editor)/create/ToolBar";
-import HtmlEditor from "@/app/(editor)/create/HtmlEditor";
 import BlockInsertButton from "@/app/(editor)/create/FloatingToolbar";
 import PostListPanel from "@/app/(editor)/create/PostLists";
 import { RecentPostsSection } from "@/app/(editor)/create/RecentPostsSection";
 import EditorHeader from "@/app/(editor)/create/EditorHeader";
 import EditorTitle from "@/app/(editor)/create/EditorTitle";
-import PublishDrawer from "@/app/(editor)/create/PublishDrawer";
-import Instruction from "@/app/(editor)/create/Instruction";
-import ImageUpload from "@/app/(editor)/create/ImageUpload";
-import { MediaLibraryModal } from "@/features/media-library";
 import EditorCanvas from "./EditorCanvas";
 import StickyOutlineNav from "./StickyOutlineNav";
 import BlockActionMenu from "./BlockActionMenu";
-import SEOScoreSidebar from "./SEOScoreSidebar";
-import { Sprint4ReviewSidebar } from "./Sprint4ReviewSidebar";
 import { buildSprint4ReviewViewModel } from "../utils/sprint4ReviewModel";
-import { AssetPickerDrawer } from "./AssetPickerDrawer";
-import { BatchVisualsModal } from "./BatchVisualsModal";
-import { AIImageModal } from "./AIImageModal";
-import { InsertProductModal } from "./InsertProductModal";
-import { TranslationLoadingEffect } from "./TranslationLoadingEffect";
 import { extractEditorContextForAiImage, trackAiImageTelemetry } from "../utils/aiAssistContext";
 import { showImageInsertedToast } from "./ImageInsertedToast";
 import { aiVisualApi, type ImageSearchResult, type GeneratedIllustrationAsset } from "@/features/ai-visual";
 import type { ImportedAssetRecord } from "@/features/ai-visual/types/aiVisual.types";
 import { useBlockActions } from "../hooks/useBlockActions";
+
+// ─── Lazy-Loaded Modals, Side Drawers & Secondary Modes ─────────────────────
+const HtmlEditor = dynamic(() => import("@/app/(editor)/create/HtmlEditor"), { ssr: false });
+const LivePreviewSystem = dynamic(
+  () => import("@/features/preview").then((m) => m.LivePreviewSystem),
+  { ssr: false }
+);
+const Instruction = dynamic(() => import("@/app/(editor)/create/Instruction"), { ssr: false });
+const PublishDrawer = dynamic(() => import("@/app/(editor)/create/PublishDrawer"), { ssr: false });
+const MediaLibraryModal = dynamic(
+  () => import("@/features/media-library/components/MediaLibraryModal").then((m) => m.MediaLibraryModal),
+  { ssr: false }
+);
+const AIPlannerView = dynamic(
+  () => import("@/features/ai/components/AIPlannerView").then((m) => m.AIPlannerView),
+  { ssr: false }
+);
+const AIImageGeneratorView = dynamic(
+  () => import("@/features/ai/components/AIImageGeneratorView").then((m) => m.AIImageGeneratorView),
+  { ssr: false }
+);
+const AIImageEditorView = dynamic(
+  () => import("@/features/ai/components/AIImageEditorView").then((m) => m.AIImageEditorView),
+  { ssr: false }
+);
+const AIDiagramView = dynamic(
+  () => import("@/features/ai/components/AIDiagramView").then((m) => m.AIDiagramView),
+  { ssr: false }
+);
+const ImageEnhancementReviewModal = dynamic(
+  () => import("@/features/ai/components/ImageEnhancementReviewModal").then((m) => m.ImageEnhancementReviewModal),
+  { ssr: false }
+);
+const AIGenerationModal = dynamic(
+  () => import("@/features/ai/components/AIGenerationModal").then((m) => m.AIGenerationModal),
+  { ssr: false }
+);
+const OneClickPublisherModal = dynamic(
+  () => import("@/features/ai/components/OneClickPublisherModal").then((m) => m.OneClickPublisherModal),
+  { ssr: false }
+);
+const SEOScoreSidebar = dynamic(() => import("./SEOScoreSidebar"), { ssr: false });
+const Sprint4ReviewSidebar = dynamic(
+  () => import("./Sprint4ReviewSidebar").then((m) => m.Sprint4ReviewSidebar),
+  { ssr: false }
+);
+const AssetPickerDrawer = dynamic(
+  () => import("./AssetPickerDrawer").then((m) => m.AssetPickerDrawer),
+  { ssr: false }
+);
+const BatchVisualsModal = dynamic(
+  () => import("./BatchVisualsModal").then((m) => m.BatchVisualsModal),
+  { ssr: false }
+);
+const AIImageModal = dynamic(
+  () => import("./AIImageModal").then((m) => m.AIImageModal),
+  { ssr: false }
+);
+const InsertProductModal = dynamic(
+  () => import("./InsertProductModal").then((m) => m.InsertProductModal),
+  { ssr: false }
+);
+const TranslationLoadingEffect = dynamic(
+  () => import("./TranslationLoadingEffect").then((m) => m.TranslationLoadingEffect),
+  { ssr: false }
+);
 
 // ─── APIs ───────────────────────────────────────────────────────────────────
 import { categoryApi } from "@/features/categories/api/category.api";
@@ -165,7 +222,9 @@ export default function EditorShell() {
   const [title, setTitle] = useState("");
   const [mode, setMode] = useState<EditorMode>("visual");
   const [rawHtml, setRawHtml] = useState("");
-  const [pageLoading, setPageLoading] = useState(true);
+  const [pageLoading, setPageLoading] = useState(() =>
+    Boolean(searchParams.get("id")),
+  );
 
   // ─── Locale & Bilingual Editing State (Sprint 3) ──────────────────────
   const [editorLocale, setEditorLocale] = useState<"en" | "vi">(() => {
@@ -901,20 +960,24 @@ function clearStudioDraft(draftToken?: string | null): void {
 
   const categoriesLoadedRef = useRef(false);
   const seriesLoadedRef = useRef(false);
+  const metadataInFlightRef = useRef(false);
 
   // ─── Fetch Initial Data ──────────────────────────────────────────────
 
   useEffect(() => {
     const fetchPreData = async () => {
-      setPageLoading(true);
+      const currentPostId = searchParams.get("id");
       const token = localStorage.getItem("access_token");
       if (!token) {
         setPageLoading(false);
         return;
       }
 
+      if (currentPostId) {
+        setPageLoading(true);
+      }
+
       try {
-        const currentPostId = searchParams.get("id");
         const localeParam = searchParams.get("locale") as "en" | "vi" | null;
         if (localeParam && (localeParam === "en" || localeParam === "vi")) {
           if (localeParam !== editorLocale) {
@@ -922,22 +985,28 @@ function clearStudioDraft(draftToken?: string | null): void {
           }
         }
 
-        // Fetch categories + series with Promise.allSettled so network errors never abort page/draft loading
+        // Load categories + series in the background so blank/draft editor startup never blocks on metadata
         const needCategory = !categoriesLoadedRef.current;
         const needSeries = !seriesLoadedRef.current;
-
-        const results = await Promise.allSettled([
-          needCategory ? categoryApi.getCategories() : Promise.resolve(null),
-          needSeries ? seriesApi.getSeriesByUser() : Promise.resolve(null),
-        ]);
-
-        if (needCategory && results[0].status === "fulfilled" && results[0].value?.success) {
-          setCategories(results[0].value.data.categories);
-          categoriesLoadedRef.current = true;
-        }
-        if (needSeries && results[1].status === "fulfilled" && results[1].value?.success) {
-          setSeriesList(results[1].value.data.series);
-          seriesLoadedRef.current = true;
+        if ((needCategory || needSeries) && !metadataInFlightRef.current) {
+          metadataInFlightRef.current = true;
+          Promise.allSettled([
+            needCategory ? categoryApi.getCategories() : Promise.resolve(null),
+            needSeries ? seriesApi.getSeriesByUser() : Promise.resolve(null),
+          ])
+            .then((results) => {
+              if (needCategory && results[0].status === "fulfilled" && results[0].value?.success) {
+                setCategories(results[0].value.data.categories);
+                categoriesLoadedRef.current = true;
+              }
+              if (needSeries && results[1].status === "fulfilled" && results[1].value?.success) {
+                setSeriesList(results[1].value.data.series);
+                seriesLoadedRef.current = true;
+              }
+            })
+            .finally(() => {
+              metadataInFlightRef.current = false;
+            });
         }
 
         setPostId(currentPostId);
@@ -1961,6 +2030,7 @@ function clearStudioDraft(draftToken?: string | null): void {
                   </div>
                   <Link
                     href="/management/content-studio"
+                    prefetch={false}
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white shadow-md shadow-indigo-500/25 active:scale-95 transition-all cursor-pointer shrink-0"
                   >
                     <Sparkles size={14} className="text-amber-300" />
@@ -2578,153 +2648,167 @@ function clearStudioDraft(draftToken?: string | null): void {
         </div>
 
         {/* Publish drawer */}
-        <PublishDrawer
-          isOpen={publishDrawerOpen}
-          onClose={() => setPublishDrawerOpen(false)}
-          onPublish={onPublishHandle}
-          onUnpublish={handleUnpublish}
-          activeLocale={editorLocale}
-          isPublished={!!postId && publishHook.isPublished}
-          categories={categories}
-          selectedCategory={categoryPublic}
-          onCategoryChange={setCategoryPublic}
-          seriesList={seriesList}
-          selectedSeries={seriesPublic}
-          onSeriesChange={setSeriesPublic}
-          onCreateSeries={createNewSeriesHandler}
-          description={descriptionPublic}
-          onDescriptionChange={setDescriptionPublic}
-          currentImage={imagePublic}
-          onCoverImageUploaded={handleImageUploadedPublic}
-          onRemoveCoverImage={() => setImagePublic(null)}
-          background={backgroundPublic}
-          onBackgroundChange={setBackgroundPublic}
-          isPublishing={publishHook.isPublishing}
-          initialTopic={title}
-          onAutoFillAI={async (result) => {
-            if (result.title) handleTitleChange(result.title);
-            if (result.markdown && editor) {
-              const { html, markdown: mergedMarkdown, preservedCount } = mergeAiDraftWithExistingEditorImages(
-                result.markdown,
-                editor,
-                result.visualSuggestions || result.imageSuggestions
-              );
-              editor.commands.setContent(html);
-              setGeneratedMarkdown(mergedMarkdown);
-              if (preservedCount > 0) {
-                toast.info(`Preserved ${preservedCount} existing image${preservedCount > 1 ? "s" : ""} in article`);
+        {publishDrawerOpen && (
+          <PublishDrawer
+            isOpen={publishDrawerOpen}
+            onClose={() => setPublishDrawerOpen(false)}
+            onPublish={onPublishHandle}
+            onUnpublish={handleUnpublish}
+            activeLocale={editorLocale}
+            isPublished={!!postId && publishHook.isPublished}
+            categories={categories}
+            selectedCategory={categoryPublic}
+            onCategoryChange={setCategoryPublic}
+            seriesList={seriesList}
+            selectedSeries={seriesPublic}
+            onSeriesChange={setSeriesPublic}
+            onCreateSeries={createNewSeriesHandler}
+            description={descriptionPublic}
+            onDescriptionChange={setDescriptionPublic}
+            currentImage={imagePublic}
+            onCoverImageUploaded={handleImageUploadedPublic}
+            onRemoveCoverImage={() => setImagePublic(null)}
+            background={backgroundPublic}
+            onBackgroundChange={setBackgroundPublic}
+            isPublishing={publishHook.isPublishing}
+            initialTopic={title}
+            onAutoFillAI={async (result) => {
+              if (result.title) handleTitleChange(result.title);
+              if (result.markdown && editor) {
+                const { html, markdown: mergedMarkdown, preservedCount } = mergeAiDraftWithExistingEditorImages(
+                  result.markdown,
+                  editor,
+                  result.visualSuggestions || result.imageSuggestions
+                );
+                editor.commands.setContent(html);
+                setGeneratedMarkdown(mergedMarkdown);
+                if (preservedCount > 0) {
+                  toast.info(`Preserved ${preservedCount} existing image${preservedCount > 1 ? "s" : ""} in article`);
+                }
               }
-            }
-            if (result.description) setDescriptionPublic(result.description);
-            autoSave.markDirty();
-            await autoSave.save();
-            toast.success("AI Publisher generated content and auto-saved Draft!");
-          }}
-        />
+              if (result.description) setDescriptionPublic(result.description);
+              autoSave.markDirty();
+              await autoSave.save();
+              toast.success("AI Publisher generated content and auto-saved Draft!");
+            }}
+          />
+        )}
 
         {/* Media Library modal — replaces old ImageUpload */}
-        <MediaLibraryModal
-          isOpen={showImageUpload}
-          onClose={() => {
-            setShowImageUpload(false);
-            setImageInsertPosition(null);
-          }}
-          onSelect={handleMediaSelected}
-          allowDrag={true}
-          typeFilter="image"
-          editorContent={editor ? editor.getText() : ""}
-        />
+        {showImageUpload && (
+          <MediaLibraryModal
+            isOpen={showImageUpload}
+            onClose={() => {
+              setShowImageUpload(false);
+              setImageInsertPosition(null);
+            }}
+            onSelect={handleMediaSelected}
+            allowDrag={true}
+            typeFilter="image"
+            editorContent={editor ? editor.getText() : ""}
+          />
+        )}
 
         {/* AI Image Enhancement Review Modal */}
-        <ImageEnhancementReviewModal
-          isOpen={enhancementReview.reviewModalOpen}
-          onClose={() => enhancementReview.setReviewModalOpen(false)}
-          resolvedImages={enhancementReview.resolvedImages}
-          onConfirm={enhancementReview.applyApprovedImages}
-          isLoading={enhancementReview.isEnhancing}
-        />
+        {enhancementReview.reviewModalOpen && (
+          <ImageEnhancementReviewModal
+            isOpen={enhancementReview.reviewModalOpen}
+            onClose={() => enhancementReview.setReviewModalOpen(false)}
+            resolvedImages={enhancementReview.resolvedImages}
+            onConfirm={enhancementReview.applyApprovedImages}
+            isLoading={enhancementReview.isEnhancing}
+          />
+        )}
 
         {/* 1-Click AI Publisher Modal */}
-        <AIGenerationModal
-          isOpen={is1ClickAIModalOpen}
-          onClose={() => setIs1ClickAIModalOpen(false)}
-          initialTopic={title}
-          initialCategory={categoryPublic || "general"}
-          onApplyGeneratedContent={handleApply1ClickAIPipeline}
-          onAutosaveDraft={async (data) => {
-            if (data.planner?.title) {
-              setTitle(data.planner.title);
-            }
-            if (data.aiContext) {
-              setGeneratedAiContext((prev) => ({
-                ...prev,
-                ...(data.aiContext || {}),
-              }));
-            }
-            if (data.enhancedMarkdown || data.writerMarkdown) {
-              setGeneratedMarkdown(data.enhancedMarkdown || data.writerMarkdown || "");
-            }
-            autoSave.markDirty();
-            await autoSave.save();
-          }}
-        />
+        {is1ClickAIModalOpen && (
+          <>
+            <AIGenerationModal
+              isOpen={is1ClickAIModalOpen}
+              onClose={() => setIs1ClickAIModalOpen(false)}
+              initialTopic={title}
+              initialCategory={categoryPublic || "general"}
+              onApplyGeneratedContent={handleApply1ClickAIPipeline}
+              onAutosaveDraft={async (data) => {
+                if (data.planner?.title) {
+                  setTitle(data.planner.title);
+                }
+                if (data.aiContext) {
+                  setGeneratedAiContext((prev) => ({
+                    ...prev,
+                    ...(data.aiContext || {}),
+                  }));
+                }
+                if (data.enhancedMarkdown || data.writerMarkdown) {
+                  setGeneratedMarkdown(data.enhancedMarkdown || data.writerMarkdown || "");
+                }
+                autoSave.markDirty();
+                await autoSave.save();
+              }}
+            />
 
-        {/* One Click Autonomous Publisher Modal */}
-        <OneClickPublisherModal
-          isOpen={is1ClickAIModalOpen}
-          onClose={() => setIs1ClickAIModalOpen(false)}
-          initialTopic={title}
-        />
+            {/* One Click Autonomous Publisher Modal */}
+            <OneClickPublisherModal
+              isOpen={is1ClickAIModalOpen}
+              onClose={() => setIs1ClickAIModalOpen(false)}
+              initialTopic={title}
+            />
+          </>
+        )}
 
         {/* Batch Visuals Pipeline Modal (Sprint 3) */}
-        <BatchVisualsModal
-          isOpen={isBatchVisualsModalOpen}
-          onClose={() => setIsBatchVisualsModalOpen(false)}
-          markdown={getCurrentArticleMarkdown()}
-          postId={postId || undefined}
-          editor={editor}
-          onOpenAiFallback={(fallbackCtx) => {
-            setAiImageContext({
-              prompt: `${fallbackCtx.heading} technical illustration`,
-              heading: fallbackCtx.heading,
-              sourceContext: fallbackCtx.heading,
-              visualIntent: (fallbackCtx.visualType as any) || "diagram",
-              recommendedPreset: "technical_diagram",
-              recommendedRatio: "16:9",
-              confidence: 0.85,
-              recommendationReason: `Fallback AI generation for section "${fallbackCtx.heading}"`,
-              contextType: "selection",
-            });
-            setIsBatchVisualsModalOpen(false);
-            setIsAiImageModalOpen(true);
-          }}
-          onApplyResult={(updatedMarkdown) => {
-            if (!editor || !updatedMarkdown) return;
-            const html = toEditorHtml(updatedMarkdown);
-            editor.commands.setContent(html);
-            setGeneratedMarkdown(updatedMarkdown);
-            autoSave.markDirty();
-          }}
-        />
+        {isBatchVisualsModalOpen && (
+          <BatchVisualsModal
+            isOpen={isBatchVisualsModalOpen}
+            onClose={() => setIsBatchVisualsModalOpen(false)}
+            markdown={getCurrentArticleMarkdown()}
+            postId={postId || undefined}
+            editor={editor}
+            onOpenAiFallback={(fallbackCtx) => {
+              setAiImageContext({
+                prompt: `${fallbackCtx.heading} technical illustration`,
+                heading: fallbackCtx.heading,
+                sourceContext: fallbackCtx.heading,
+                visualIntent: (fallbackCtx.visualType as any) || "diagram",
+                recommendedPreset: "technical_diagram",
+                recommendedRatio: "16:9",
+                confidence: 0.85,
+                recommendationReason: `Fallback AI generation for section "${fallbackCtx.heading}"`,
+                contextType: "selection",
+              });
+              setIsBatchVisualsModalOpen(false);
+              setIsAiImageModalOpen(true);
+            }}
+            onApplyResult={(updatedMarkdown) => {
+              if (!editor || !updatedMarkdown) return;
+              const html = toEditorHtml(updatedMarkdown);
+              editor.commands.setContent(html);
+              setGeneratedMarkdown(updatedMarkdown);
+              autoSave.markDirty();
+            }}
+          />
+        )}
 
         {/* AI Assist Image Generation Modal (Sprint 1, 2 & 3) */}
-        <AIImageModal
-          isOpen={isAiImageModalOpen}
-          onClose={() => setIsAiImageModalOpen(false)}
-          initialPrompt={aiImageContext.prompt}
-          heading={aiImageContext.heading}
-          sourceContext={aiImageContext.sourceContext}
-          visualSuggestion={aiImageContext.visualSuggestion}
-          initialIntent={aiImageContext.visualIntent}
-          initialConfidence={aiImageContext.confidence}
-          recommendationReason={aiImageContext.recommendationReason}
-          initialStyle={aiImageContext.recommendedPreset}
-          initialAspectRatio={aiImageContext.recommendedRatio}
-          contextType={aiImageContext.contextType}
-          articleTitle={title}
-          postId={postId || undefined}
-          onInsert={handleInsertAIImage}
-        />
+        {isAiImageModalOpen && (
+          <AIImageModal
+            isOpen={isAiImageModalOpen}
+            onClose={() => setIsAiImageModalOpen(false)}
+            initialPrompt={aiImageContext.prompt}
+            heading={aiImageContext.heading}
+            sourceContext={aiImageContext.sourceContext}
+            visualSuggestion={aiImageContext.visualSuggestion}
+            initialIntent={aiImageContext.visualIntent}
+            initialConfidence={aiImageContext.confidence}
+            recommendationReason={aiImageContext.recommendationReason}
+            initialStyle={aiImageContext.recommendedPreset}
+            initialAspectRatio={aiImageContext.recommendedRatio}
+            contextType={aiImageContext.contextType}
+            articleTitle={title}
+            postId={postId || undefined}
+            onInsert={handleInsertAIImage}
+          />
+        )}
 
         {/* Translation Overwrite Confirmation Modal */}
         {showTranslateConfirmModal && (
@@ -2777,11 +2861,13 @@ function clearStudioDraft(draftToken?: string | null): void {
         )}
 
         {/* Shop Product Embed Modal (Sprint S5 Content Commerce) */}
-        <InsertProductModal
-          isOpen={showProductModal}
-          onClose={() => setShowProductModal(false)}
-          onInsert={handleInsertProduct}
-        />
+        {showProductModal && (
+          <InsertProductModal
+            isOpen={showProductModal}
+            onClose={() => setShowProductModal(false)}
+            onInsert={handleInsertProduct}
+          />
+        )}
       </div>
     </EditorProvider>
   );

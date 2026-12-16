@@ -163,7 +163,7 @@ export default function PostListPanel({
     inFlightRef.current = true;
     setIsLoading(true);
     try {
-      const res = await postApi.getPostsByAuthor(currentLocale);
+      const res = await postApi.getPostsByAuthor(currentLocale, { force });
       if (res.success && res.data?.posts) {
         setAllPosts(res.data.posts);
       }
@@ -327,7 +327,7 @@ export default function PostListPanel({
           </div>
           <div className="flex items-center gap-1 shrink-0">
             <button
-              onClick={() => fetchPosts()}
+              onClick={() => fetchPosts(true)}
               disabled={isLoading}
               className="p-1.5 rounded-lg text-[var(--color-editor-secondary)] hover:text-[var(--color-editor-text)] hover:bg-[var(--color-editor-elevated)] transition-all duration-150 cursor-pointer disabled:opacity-40"
               aria-label={t("editor.post_list.refresh_list")}
@@ -363,6 +363,7 @@ export default function PostListPanel({
           {/* Create with AI — Content Studio Navigation */}
           <Link
             href="/management/content-studio"
+            prefetch={false}
             className="group relative flex items-center justify-between w-full py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-violet-600/15 via-indigo-600/15 to-purple-600/15 hover:from-violet-600/25 hover:via-indigo-600/25 hover:to-purple-600/25 text-violet-700 dark:text-violet-300 border border-violet-500/30 hover:border-violet-500/50 text-xs font-semibold transition-all duration-200 shadow-xs active:scale-[0.97] cursor-pointer"
             title="Open AI Content Studio to generate full articles from ideas & outlines"
           >

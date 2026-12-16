@@ -171,6 +171,7 @@ const EditorHeader: React.FC<EditorHeaderProps> = ({
         {/* Back link */}
         <Link
           href="/"
+          prefetch={false}
           className="hidden md:flex items-center gap-1.5 text-[var(--color-editor-secondary)] hover:text-[var(--color-editor-text)] transition-colors duration-200 shrink-0"
           aria-label="Go home"
           title="OpenIdear Home"
@@ -294,6 +295,7 @@ const EditorHeader: React.FC<EditorHeaderProps> = ({
           {/* AI Content Studio Full App Navigation */}
           <Link
             href="/management/content-studio"
+            prefetch={false}
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-purple-600/20 via-violet-600/20 to-indigo-600/20 hover:from-purple-600/30 hover:via-violet-600/30 hover:to-indigo-600/30 text-purple-600 dark:text-purple-300 border border-purple-500/30 transition-all duration-200 cursor-pointer shadow-xs"
             aria-label={t("editor.header.ai_content_studio", "AI Studio")}
             title={t("editor.header.ai_content_studio_title", "Open AI Content Studio to generate complete articles from ideas")}
@@ -383,6 +385,7 @@ const EditorHeader: React.FC<EditorHeaderProps> = ({
           {/* AI Usage Dashboard Link */}
           <Link
             href="/app/dashboard/ai"
+            prefetch={false}
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--color-editor-secondary)] hover:text-blue-600 dark:hover:text-blue-400 hover:bg-[var(--color-editor-surface)] transition-all duration-200 cursor-pointer"
             aria-label={t("editor.header.ai_usage")}
             title={t("editor.header.ai_usage")}
@@ -453,6 +456,7 @@ const EditorHeader: React.FC<EditorHeaderProps> = ({
               <DropdownMenuItem asChild>
                 <Link
                   href="/management/content-studio"
+                  prefetch={false}
                   className="flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-semibold text-purple-600 dark:text-purple-300 bg-purple-500/10 hover:bg-purple-500/20 cursor-pointer transition-colors"
                 >
                   <span className="flex items-center gap-2">
@@ -568,6 +572,7 @@ const EditorHeader: React.FC<EditorHeaderProps> = ({
               <DropdownMenuItem asChild>
                 <Link
                   href="/app/dashboard/ai"
+                  prefetch={false}
                   className="flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-[var(--color-editor-text)] hover:bg-[var(--color-editor-elevated)] cursor-pointer"
                 >
                   <Gauge size={14} className="text-blue-500" />

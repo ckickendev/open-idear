@@ -22,7 +22,8 @@ import {
 import { toast } from "sonner";
 import ImageUpload from "./ImageUpload";
 import CoverImagePicker from "./CoverImagePicker";
-import { AIPublisherPanel, publisherApi, type AIPublisherResult, type CoverImageResult } from "@/features/ai";
+import { AIPublisherPanel, type AIPublisherResult } from "@/features/ai/components/AIPublisherPanel";
+import { publisherApi, type CoverImageResult } from "@/features/ai/api/publisher.api";
 import { useTranslation } from "@/app/hook/useTranslation";
 
 interface PublishDrawerProps {

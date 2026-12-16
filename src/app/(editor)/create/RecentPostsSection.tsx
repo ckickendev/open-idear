@@ -69,14 +69,14 @@ export function RecentPostsSection({
     }
   });
 
-  const fetchRecentPosts = useCallback(async () => {
+  const fetchRecentPosts = useCallback(async (force = false) => {
     if (typeof window === "undefined") return;
     const token = localStorage.getItem("access_token");
     if (!token) return;
 
     setIsLoading(true);
     try {
-      const res = await postApi.getPostsByAuthor(activeLocale);
+      const res = await postApi.getPostsByAuthor(activeLocale, { force });
       if (res?.data?.posts) {
         const list: PostItem[] = [...res.data.posts];
         list.sort((a, b) => {
@@ -184,7 +184,7 @@ export function RecentPostsSection({
         <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
-            onClick={fetchRecentPosts}
+            onClick={() => fetchRecentPosts(true)}
             disabled={isLoading}
             className="p-1 rounded-md text-[var(--color-editor-secondary)] hover:text-[var(--color-editor-text)] hover:bg-[var(--color-editor-surface)] transition-colors cursor-pointer"
             title={t("editor.recent_posts.refresh")}
