@@ -719,17 +719,20 @@ export function useContentStudio(): UseContentStudioReturn {
       let pipelineReviewRequired: boolean | undefined;
 
       if (useSprint4Pipeline) {
-        const pipelineRes = await contentStudioApi.generateArticlePipeline({
-          idea: currentIdea,
-          contentBrief: currentBrief,
-          outline: currentOutline,
-          additionalInstructions,
-          enableResearch: store.enableResearch,
-          researchQuery: (store.topic || currentIdea.title).trim(),
-          enableFactCheck: store.enableFactCheck,
-          enableAEO: store.enableAEO,
-          language: store.language,
-        });
+        const pipelineRes = await contentStudioApi.generateArticlePipeline(
+          {
+            idea: currentIdea,
+            contentBrief: currentBrief,
+            outline: currentOutline,
+            additionalInstructions,
+            enableResearch: store.enableResearch,
+            researchQuery: (store.topic || currentIdea.title).trim(),
+            enableFactCheck: store.enableFactCheck,
+            enableAEO: store.enableAEO,
+            language: store.language,
+          },
+          { signal: controller.signal }
+        );
 
         if (controller.signal.aborted) {
           console.info("[useContentStudio] Article generation aborted by user.");

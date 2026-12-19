@@ -32,8 +32,12 @@ export interface ContentStudioTransportResponse<T = unknown> {
 
 export type ContentStudioPostFn = <T = unknown>(
   url: string,
-  data?: unknown
+  data?: unknown,
+  config?: { timeout?: number; signal?: AbortSignal }
 ) => Promise<ContentStudioTransportResponse<T>>;
+
+export const CONTENT_STUDIO_STAGE_TIMEOUT_MS = 120_000;
+export const CONTENT_STUDIO_PIPELINE_TIMEOUT_MS = 300_000;
 
 export type ContentStudioErrorCode =
   | "UNAUTHORIZED"
@@ -67,6 +71,7 @@ export class ContentStudioApiError extends Error {
   }
 }
 
+const TIMEOUT_ERROR_REGEX = /etimedout|timeout|econnaborted/i;
 const NETWORK_ERROR_REGEX =
   /network error|failed to fetch|load failed|econnrefused|enotfound|etimedout|timeout|socket hang up|err_network/i;
 
@@ -164,11 +169,14 @@ export function toContentStudioApiError(
   }
 
   if (status === 0 || (status === 500 && NETWORK_ERROR_REGEX.test(rawMessage))) {
+    const isTimeout = TIMEOUT_ERROR_REGEX.test(rawMessage);
     return new ContentStudioApiError({
-      status: 0,
+      status: isTimeout ? 504 : 0,
       code: "NETWORK_ERROR",
       retryable: true,
-      message: "Connection to the AI service failed. Please check your network and try again.",
+      message: isTimeout
+        ? "The AI generation request timed out while drafting. Click Retry Stage to resume."
+        : "Connection to the AI service failed. Please check your network and try again.",
     });
   }
 
@@ -228,7 +236,8 @@ export function createContentStudioApi(postFn: ContentStudioPostFn) {
       try {
         res = await postFn<GenerateIdeasResponse>(
           "/ai/v1/content-studio/ideas",
-          payload
+          payload,
+          { timeout: CONTENT_STUDIO_STAGE_TIMEOUT_MS }
         );
       } catch (err) {
         throw normalizeThrownError(
@@ -290,7 +299,8 @@ export function createContentStudioApi(postFn: ContentStudioPostFn) {
       try {
         res = await postFn<GenerateBriefResponse>(
           "/ai/v1/content-studio/brief",
-          payload
+          payload,
+          { timeout: CONTENT_STUDIO_STAGE_TIMEOUT_MS }
         );
       } catch (err) {
         throw normalizeThrownError(
@@ -325,7 +335,8 @@ export function createContentStudioApi(postFn: ContentStudioPostFn) {
       try {
         res = await postFn<{ outline?: ContentOutline }>(
           "/ai/v1/content-studio/outline",
-          payload
+          payload,
+          { timeout: CONTENT_STUDIO_STAGE_TIMEOUT_MS }
         );
       } catch (err) {
         throw normalizeThrownError(
@@ -354,7 +365,8 @@ export function createContentStudioApi(postFn: ContentStudioPostFn) {
     },
 
     async generateArticlePipeline(
-      payload: GenerateStudioArticleRequest
+      payload: GenerateStudioArticleRequest,
+      options?: { signal?: AbortSignal; timeoutMs?: number }
     ): Promise<{
       jobId: string;
       isReplayed: boolean;
@@ -365,7 +377,11 @@ export function createContentStudioApi(postFn: ContentStudioPostFn) {
       try {
         res = await postFn<GenerateStudioArticleResponse>(
           "/ai/v1/content-studio/generate",
-          payload
+          payload,
+          {
+            timeout: options?.timeoutMs ?? CONTENT_STUDIO_PIPELINE_TIMEOUT_MS,
+            ...(options?.signal ? { signal: options.signal } : {}),
+          }
         );
       } catch (err) {
         throw normalizeThrownError(
