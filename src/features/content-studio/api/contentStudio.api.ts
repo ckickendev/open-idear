@@ -13,7 +13,8 @@ export {
   toContentStudioApiError,
   type ContentStudioErrorCode,
   type ContentStudioPostFn,
+  type ContentStudioGetFn,
   type ContentStudioTransportResponse,
 } from "./contentStudioClient";
 
-export const contentStudioApi = createContentStudioApi(api.post);
+export const contentStudioApi = createContentStudioApi(api.post, api.get);

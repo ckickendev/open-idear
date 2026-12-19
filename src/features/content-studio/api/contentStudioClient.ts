@@ -36,8 +36,52 @@ export type ContentStudioPostFn = <T = unknown>(
   config?: { timeout?: number; signal?: AbortSignal }
 ) => Promise<ContentStudioTransportResponse<T>>;
 
+export type ContentStudioGetFn = <T = unknown>(
+  url: string,
+  config?: { timeout?: number; signal?: AbortSignal }
+) => Promise<ContentStudioTransportResponse<T>>;
+
 export const CONTENT_STUDIO_STAGE_TIMEOUT_MS = 120_000;
 export const CONTENT_STUDIO_PIPELINE_TIMEOUT_MS = 300_000;
+export const CONTENT_STUDIO_ASYNC_ENQUEUE_TIMEOUT_MS = 30_000;
+export const CONTENT_STUDIO_POLL_INTERVAL_MS = 2_500;
+export const CONTENT_STUDIO_POLL_MAX_DURATION_MS = 360_000;
+
+interface WorkflowJobPollResponse {
+  status?: string;
+  job?: {
+    id?: string;
+    status?: string;
+    currentStage?: string;
+    error?: string | null;
+    lastError?: string | null;
+    [key: string]: unknown;
+  };
+  data?: GeneratedStudioArticleResult;
+  error?: string;
+}
+
+function sleepWithAbort(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      const err = new Error("Aborted");
+      err.name = "AbortError";
+      reject(err);
+      return;
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      const err = new Error("Aborted");
+      err.name = "AbortError";
+      reject(err);
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
 
 export type ContentStudioErrorCode =
   | "UNAUTHORIZED"
@@ -226,7 +270,10 @@ function normalizeThrownError(
   );
 }
 
-export function createContentStudioApi(postFn: ContentStudioPostFn) {
+export function createContentStudioApi(
+  postFn: ContentStudioPostFn,
+  getFn?: ContentStudioGetFn
+) {
   return {
     async generateIdeas(payload: GenerateIdeasRequest): Promise<{
       ideas: ContentIdea[];
@@ -373,13 +420,18 @@ export function createContentStudioApi(postFn: ContentStudioPostFn) {
       job?: Record<string, unknown>;
       data: GeneratedStudioArticleResult;
     }> {
+      const useAsyncPolling = typeof getFn === "function" && payload.async !== false;
+      const requestPayload = useAsyncPolling ? { ...payload, async: true } : payload;
+
       let res: ContentStudioTransportResponse<GenerateStudioArticleResponse>;
       try {
         res = await postFn<GenerateStudioArticleResponse>(
           "/ai/v1/content-studio/generate",
-          payload,
+          requestPayload,
           {
-            timeout: options?.timeoutMs ?? CONTENT_STUDIO_PIPELINE_TIMEOUT_MS,
+            timeout: useAsyncPolling
+              ? CONTENT_STUDIO_ASYNC_ENQUEUE_TIMEOUT_MS
+              : (options?.timeoutMs ?? CONTENT_STUDIO_PIPELINE_TIMEOUT_MS),
             ...(options?.signal ? { signal: options.signal } : {}),
           }
         );
@@ -398,6 +450,118 @@ export function createContentStudioApi(postFn: ContentStudioPostFn) {
       }
 
       const envelope = res.data;
+
+      // Async 202 Accepted mode: poll GET /ai/v1/jobs/:jobId until completed/failed
+      // so Cloudflare's 100s / Nginx's 60s single-request timeout is never hit.
+      if (
+        useAsyncPolling &&
+        getFn &&
+        envelope?.jobId &&
+        (!envelope.data || res.status === 202 || envelope.status === "accepted")
+      ) {
+        const jobId = envelope.jobId;
+        const maxDurationMs = options?.timeoutMs ?? CONTENT_STUDIO_POLL_MAX_DURATION_MS;
+        const startedAt = Date.now();
+        let consecutiveErrors = 0;
+
+        while (Date.now() - startedAt < maxDurationMs) {
+          await sleepWithAbort(CONTENT_STUDIO_POLL_INTERVAL_MS, options?.signal);
+
+          let pollRes: ContentStudioTransportResponse<WorkflowJobPollResponse>;
+          try {
+            pollRes = await getFn<WorkflowJobPollResponse>(
+              `/ai/v1/jobs/${encodeURIComponent(jobId)}`,
+              {
+                timeout: 15_000,
+                ...(options?.signal ? { signal: options.signal } : {}),
+              }
+            );
+          } catch (pollErr) {
+            if (options?.signal?.aborted) throw pollErr;
+            consecutiveErrors++;
+            if (consecutiveErrors >= 4) {
+              throw normalizeThrownError(
+                pollErr,
+                "Lost connection while checking article generation progress. Please retry."
+              );
+            }
+            continue;
+          }
+
+          if (!pollRes.success) {
+            if (pollRes.status === 401 || pollRes.status === 403 || pollRes.status === 404) {
+              throw toContentStudioApiError(
+                { status: pollRes.status, message: pollRes.message },
+                "Failed to check article generation status."
+              );
+            }
+            consecutiveErrors++;
+            if (consecutiveErrors >= 4) {
+              throw toContentStudioApiError(
+                { status: pollRes.status, message: pollRes.message },
+                "Lost connection while checking article generation progress. Please retry."
+              );
+            }
+            continue;
+          }
+
+          consecutiveErrors = 0;
+          const job = pollRes.data?.job;
+          const jobStatus = job?.status;
+
+          if (jobStatus === "completed") {
+            const completedData = pollRes.data?.data;
+            if (
+              !completedData ||
+              typeof completedData.markdown !== "string" ||
+              completedData.markdown.trim().length < 20
+            ) {
+              throw new ContentStudioApiError({
+                status: 502,
+                code: "API_ERROR",
+                retryable: true,
+                message:
+                  "The AI pipeline completed with an incomplete article draft. Please retry.",
+              });
+            }
+            return {
+              jobId,
+              isReplayed: false,
+              ...(job ? { job } : {}),
+              data: {
+                ...completedData,
+                published: false,
+                requiresHumanApproval: true,
+              },
+            };
+          }
+
+          if (jobStatus === "failed" || jobStatus === "cancelled") {
+            const errMsg =
+              (typeof job?.error === "string" && job.error) ||
+              (typeof job?.lastError === "string" && job.lastError) ||
+              "Article generation failed. Please click Retry Stage to resume.";
+            throw new ContentStudioApiError({
+              status: 500,
+              code: "API_ERROR",
+              retryable: true,
+              message: sanitizeContentStudioErrorMessage(
+                errMsg,
+                "Article generation failed. Please click Retry Stage to resume."
+              ),
+            });
+          }
+        }
+
+        throw new ContentStudioApiError({
+          status: 504,
+          code: "NETWORK_ERROR",
+          retryable: true,
+          message:
+            "Article generation is taking longer than expected. Click Retry Stage to resume from the last checkpoint.",
+        });
+      }
+
       const articleData = envelope?.data;
       if (
         !envelope?.jobId ||

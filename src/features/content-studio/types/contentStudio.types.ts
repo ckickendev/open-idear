@@ -338,6 +338,7 @@ export interface GenerateStudioArticleRequest {
   articleId?: string;
   brandVoiceId?: string;
   forceNew?: boolean;
+  async?: boolean;
 }
 
 export interface GeneratedStudioArticleResult {
@@ -362,7 +363,7 @@ export interface GenerateStudioArticleResponse {
   jobId: string;
   isReplayed?: boolean;
   job?: Record<string, unknown>;
-  data: GeneratedStudioArticleResult;
+  data?: GeneratedStudioArticleResult;
   error?: string;
 }
 
