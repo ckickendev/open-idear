@@ -12,6 +12,7 @@ import {
   AlertCircle,
   X,
   Loader2,
+  MessageSquareHeart,
 } from "lucide-react";
 import { api } from "@/lib/api/axios";
 import { toEditorHtml } from "@/features/ai/utils/contentTransformer";
@@ -116,7 +117,7 @@ export function EditorBubbleCopilot({
     }
   };
 
-  const handleImproveText = async () => {
+  const handleImproveText = async (overrideInstruction?: string) => {
     const currentSelected =
       editor.state.selection.from !== editor.state.selection.to
         ? editor.state.doc.textBetween(
@@ -140,7 +141,7 @@ export function EditorBubbleCopilot({
       });
     }
     setBubbleView("loading");
-    setLoadingText("Analyzing & rewriting...");
+    setLoadingText(overrideInstruction ? "Making text sound more natural..." : "Analyzing & rewriting...");
     try {
       const res = await api.post("/api/editor/action", {
         action: "improve",
@@ -148,10 +149,11 @@ export function EditorBubbleCopilot({
         context: {
           selectedText: selected,
           instruction:
+            overrideInstruction ||
             improvePrompt?.trim() ||
             "Improve clarity, grammar, and tone while preserving technical accuracy.",
           audience: category || "Developers",
-          tone: "professional",
+          tone: overrideInstruction ? "conversational and human" : "professional",
           locale: editorLocale,
           targetLanguage: editorLocale,
         },
@@ -168,6 +170,12 @@ export function EditorBubbleCopilot({
       toast.error(err.message || "Failed to improve text.");
       setBubbleView("menu");
     }
+  };
+
+  const handleHumanizeText = () => {
+    void handleImproveText(
+      "Rewrite this to sound naturally human, clear, and conversational — like an experienced writer explaining it to a colleague. Cut robotic AI clichés (like 'landscape', 'delve', 'transitioned from X to Y', 'fork in the road'), use shorter varied sentences and active voice, and keep all factual details accurate."
+    );
   };
 
   const handleGenerateExample = async () => {
@@ -260,18 +268,18 @@ export function EditorBubbleCopilot({
               captureSelection();
               setBubbleView("menu");
             }}
-            className="flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-violet-500 to-indigo-600 hover:from-violet-600 hover:to-indigo-700 text-white rounded-lg font-semibold shadow-md active:scale-95 transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-[var(--color-editor-surface)] hover:bg-[var(--color-editor-elevated)] text-[var(--color-editor-text)] rounded-lg font-medium transition-colors cursor-pointer"
           >
-            <Sparkles size={12} className="text-amber-300 animate-pulse" />
-            <span>AI Assist</span>
+            <Sparkles size={12} className="text-[var(--color-editor-accent)]" />
+            <span>Ask AI</span>
           </button>
         )}
 
         {/* 2. Selection Menu list */}
         {bubbleView === "menu" && (
           <div className="flex flex-col gap-1 w-48 text-[var(--color-editor-text)] animate-[fade-in_0.1s_ease-out]">
-            <div className="flex items-center justify-between border-b border-[var(--color-editor-border)] pb-1.5 mb-1 text-[10px] uppercase font-bold text-[var(--color-editor-secondary)]">
-              <span>✨ AI Copilot</span>
+            <div className="flex items-center justify-between border-b border-[var(--color-editor-border)] pb-1.5 mb-1 text-[10px] uppercase font-semibold tracking-wider text-[var(--color-editor-muted)]">
+              <span>Writing Assist</span>
               <button
                 type="button"
                 onClick={() => setBubbleView("icon")}
@@ -280,6 +288,14 @@ export function EditorBubbleCopilot({
                 <X size={10} />
               </button>
             </div>
+            <button
+              type="button"
+              onClick={handleHumanizeText}
+              className="flex items-center gap-2 w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--color-editor-elevated)] transition-colors cursor-pointer"
+            >
+              <MessageSquareHeart size={12} className="text-rose-500" />
+              <span className="font-medium">Make More Human</span>
+            </button>
             <button
               type="button"
               onClick={handleContinueWriting}
@@ -383,7 +399,7 @@ export function EditorBubbleCopilot({
             />
             <button
               type="button"
-              onClick={handleImproveText}
+              onClick={() => handleImproveText()}
               className="py-1 px-3 bg-[var(--color-editor-accent)] hover:opacity-90 text-white rounded font-bold text-[10px] tracking-wide self-end cursor-pointer"
             >
               Rewrite

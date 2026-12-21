@@ -20,6 +20,8 @@ import {
   Loader2,
   ChevronDown,
   CheckCircle2,
+  Maximize2,
+  Minimize2,
 } from "lucide-react";
 import SaveStatusIndicator, { SaveStatus } from "./SaveStatusIndicator";
 import Link from "next/link";
@@ -94,6 +96,10 @@ interface EditorHeaderProps {
   onTranslateFromSource?: () => void;
   /** Translation in progress */
   isTranslating?: boolean;
+  /** Distraction-free Focus Mode */
+  focusMode?: boolean;
+  /** Toggle Focus Mode */
+  onToggleFocusMode?: () => void;
 }
 
 const EditorHeader: React.FC<EditorHeaderProps> = ({
@@ -127,6 +133,8 @@ const EditorHeader: React.FC<EditorHeaderProps> = ({
   localesStatus,
   onTranslateFromSource,
   isTranslating = false,
+  focusMode = false,
+  onToggleFocusMode,
 }) => {
   const { t } = useTranslation();
   const canSave = hasTitle;
@@ -277,317 +285,202 @@ const EditorHeader: React.FC<EditorHeaderProps> = ({
 
       {/* Right section */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        {/* ── AI Tools: Full Expanded Row on 2xl screens (>=1536px) ── */}
-        <div className="hidden 2xl:flex items-center gap-1 px-1.5 py-1 rounded-xl bg-[var(--color-editor-elevated)]/50 border border-[var(--color-editor-border)]/40">
-          {/* 1-Click AI Publisher */}
-          {onOpen1ClickAI && (
+        {/* ── Unified, Calm AI Assist Menu (all screen sizes — no cluttered AI cockpit) ── */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
             <button
-              onClick={onOpen1ClickAI}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white shadow-md shadow-indigo-500/20 active:scale-95 transition-all cursor-pointer"
-              aria-label={t("editor.header.one_click_ai_title")}
-              title={t("editor.header.one_click_ai_title")}
+              type="button"
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-200 cursor-pointer border shrink-0 ${
+                activeAiToolsCount > 0
+                  ? "bg-[var(--color-editor-accent)]/12 border-[var(--color-editor-accent)]/35 text-[var(--color-editor-accent)]"
+                  : "text-[var(--color-editor-secondary)] hover:text-[var(--color-editor-text)] bg-[var(--color-editor-elevated)]/70 hover:bg-[var(--color-editor-elevated)] border-[var(--color-editor-border)]/70"
+              }`}
+              aria-label={t("editor.header.ai_tools", undefined, "AI Assist")}
+              title={t("editor.header.ai_tools", undefined, "AI Assist")}
             >
-              <Sparkles size={14} className="text-amber-300 animate-pulse" />
-              <span>{t("editor.header.one_click_ai")}</span>
-            </button>
-          )}
-
-          {/* AI Content Studio Full App Navigation */}
-          <Link
-            href="/management/content-studio"
-            prefetch={false}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-purple-600/20 via-violet-600/20 to-indigo-600/20 hover:from-purple-600/30 hover:via-violet-600/30 hover:to-indigo-600/30 text-purple-600 dark:text-purple-300 border border-purple-500/30 transition-all duration-200 cursor-pointer shadow-xs"
-            aria-label={t("editor.header.ai_content_studio", "AI Studio")}
-            title={t("editor.header.ai_content_studio_title", "Open AI Content Studio to generate complete articles from ideas")}
-          >
-            <Sparkles size={14} className="text-purple-500 animate-pulse" />
-            <span>{t("editor.header.ai_content_studio", "AI Studio")}</span>
-          </Link>
-
-          {/* Separator within AI cluster */}
-          <div className="w-px h-4 bg-[var(--color-editor-border)]/50 mx-0.5" />
-
-          {/* AI Planner */}
-          <button
-            onClick={onToggleAIPlanner}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer ${
-              aiPlannerOpen
-                ? "bg-[var(--color-editor-accent)]/15 text-[var(--color-editor-accent)] shadow-sm"
-                : "text-[var(--color-editor-secondary)] hover:text-[var(--color-editor-text)] hover:bg-[var(--color-editor-surface)]"
-            }`}
-            aria-label={t("editor.header.ai_planner")}
-            title={t("editor.header.ai_planner")}
-          >
-            <Sparkles size={14} className="text-[var(--color-editor-accent)]" />
-            <span>{t("editor.header.ai_planner")}</span>
-          </button>
-
-          {/* AI Image Generator */}
-          <button
-            onClick={onToggleAIImageGen}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer ${
-              aiImageGenOpen
-                ? "bg-violet-500/15 text-violet-400 shadow-sm"
-                : "text-[var(--color-editor-secondary)] hover:text-[var(--color-editor-text)] hover:bg-[var(--color-editor-surface)]"
-            }`}
-            aria-label={t("editor.header.ai_image")}
-            title={t("editor.header.ai_image")}
-          >
-            <Wand2 size={14} className="text-violet-400" />
-            <span>{t("editor.header.ai_image")}</span>
-          </button>
-
-          {/* AI Image Editor */}
-          <button
-            onClick={onToggleAIImageEdit}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer ${
-              aiImageEditOpen
-                ? "bg-indigo-500/15 text-indigo-400 shadow-sm"
-                : "text-[var(--color-editor-secondary)] hover:text-[var(--color-editor-text)] hover:bg-[var(--color-editor-surface)]"
-            }`}
-            aria-label={t("editor.header.ai_edit")}
-            title={t("editor.header.ai_edit")}
-          >
-            <Paintbrush size={14} className="text-indigo-400" />
-            <span>{t("editor.header.ai_edit")}</span>
-          </button>
-
-          {/* AI Diagram Generator */}
-          <button
-            onClick={onToggleAIDiagram}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer ${
-              aiDiagramOpen
-                ? "bg-fuchsia-500/15 text-fuchsia-400 shadow-sm"
-                : "text-[var(--color-editor-secondary)] hover:text-[var(--color-editor-text)] hover:bg-[var(--color-editor-surface)]"
-            }`}
-            aria-label={t("editor.header.diagram")}
-            title={t("editor.header.diagram")}
-          >
-            <Network size={14} className="text-fuchsia-400" />
-            <span>{t("editor.header.diagram")}</span>
-          </button>
-
-          {/* SEO Score */}
-          <button
-            onClick={onToggleSEO}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer ${
-              seoOpen
-                ? "bg-emerald-500/15 text-emerald-500 shadow-sm"
-                : "text-[var(--color-editor-secondary)] hover:text-[var(--color-editor-text)] hover:bg-[var(--color-editor-surface)]"
-            }`}
-            aria-label={t("editor.header.seo")}
-            title={t("editor.header.seo")}
-          >
-            <TrendingUp size={14} className={seoOpen ? "text-emerald-500" : "text-emerald-400"} />
-            <span>{t("editor.header.seo")}</span>
-          </button>
-
-          {/* AI Usage Dashboard Link */}
-          <Link
-            href="/app/dashboard/ai"
-            prefetch={false}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--color-editor-secondary)] hover:text-blue-600 dark:hover:text-blue-400 hover:bg-[var(--color-editor-surface)] transition-all duration-200 cursor-pointer"
-            aria-label={t("editor.header.ai_usage")}
-            title={t("editor.header.ai_usage")}
-          >
-            <Gauge size={14} className="text-blue-500" />
-            <span>{t("editor.header.ai_usage")}</span>
-          </Link>
-
-          {/* Batch Action: Generate All Visuals */}
-          {onOpenBatchVisuals && (
-            <button
-              onClick={onOpenBatchVisuals}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-violet-500/15 hover:bg-violet-500/25 text-violet-600 dark:text-violet-300 border border-violet-500/25 shadow-2xs transition-all duration-200 cursor-pointer"
-              aria-label={t("editor.header.generate_visuals")}
-              title={t("editor.header.generate_visuals")}
-            >
-              <Sparkles size={14} className="text-violet-500 animate-pulse" />
-              <span>{t("editor.header.generate_visuals")}</span>
-            </button>
-          )}
-        </div>
-
-        {/* ── AI Tools: Compact / Collapsed on screens < 2xl ── */}
-        <div className="flex 2xl:hidden items-center gap-1.5">
-          {/* 1-Click AI: Flagship action button */}
-          {onOpen1ClickAI && (
-            <button
-              onClick={onOpen1ClickAI}
-              className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white shadow-md shadow-indigo-500/20 active:scale-95 transition-all cursor-pointer shrink-0"
-              aria-label={t("editor.header.one_click_ai_title")}
-              title={t("editor.header.one_click_ai_title")}
-            >
-              <Sparkles size={14} className="text-amber-300 animate-pulse shrink-0" />
-              <span className="hidden sm:inline">{t("editor.header.one_click_ai")}</span>
-              <span className="inline sm:hidden">AI</span>
-            </button>
-          )}
-
-          {/* AI Tools Dropdown Menu */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer border shrink-0 ${
+              <Sparkles
+                size={14}
+                className={
                   activeAiToolsCount > 0
-                    ? "bg-violet-500/15 border-violet-500/40 text-violet-600 dark:text-violet-300 shadow-xs"
-                    : "text-[var(--color-editor-secondary)] hover:text-[var(--color-editor-text)] bg-[var(--color-editor-elevated)] hover:bg-[var(--color-editor-border)]/50 border-[var(--color-editor-border)]"
-                }`}
-                aria-label={t("editor.header.ai_tools", undefined, "AI Tools")}
-                title={t("editor.header.ai_tools", undefined, "AI Tools")}
-              >
-                <Wand2 size={14} className={activeAiToolsCount > 0 ? "text-violet-500" : "text-violet-400"} />
-                <span className="hidden md:inline">{t("editor.header.ai_tools", undefined, "AI Tools")}</span>
-                {activeAiToolsCount > 0 && (
-                  <span className="flex items-center justify-center w-4 h-4 text-[10px] font-bold rounded-full bg-violet-600 text-white">
-                    {activeAiToolsCount}
-                  </span>
-                )}
-                <ChevronDown size={13} className="opacity-70" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56 p-1.5 rounded-xl border border-[var(--color-editor-border)] bg-[var(--color-editor-bg)]/95 backdrop-blur-xl shadow-2xl z-50">
-              <DropdownMenuLabel className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[var(--color-editor-muted)]">
-                {t("editor.header.ai_tools", undefined, "AI Tools")}
-              </DropdownMenuLabel>
+                    ? "text-[var(--color-editor-accent)]"
+                    : "text-[var(--color-editor-secondary)]"
+                }
+              />
+              <span className="hidden sm:inline">
+                {t("editor.header.ai_tools", undefined, "AI Assist")}
+              </span>
+              {activeAiToolsCount > 0 && (
+                <span className="flex items-center justify-center min-w-[16px] h-4 px-1 text-[10px] font-semibold rounded-full bg-[var(--color-editor-accent)] text-white">
+                  {activeAiToolsCount}
+                </span>
+              )}
+              <ChevronDown size={13} className="opacity-60" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="end"
+            className="w-56 p-1.5 rounded-xl border border-[var(--color-editor-border)] bg-[var(--color-editor-bg)]/95 backdrop-blur-xl shadow-xl z-50"
+          >
+            <DropdownMenuLabel className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-editor-muted)]">
+              Write & Plan
+            </DropdownMenuLabel>
 
-              {/* AI Content Studio Navigation */}
-              <DropdownMenuItem asChild>
-                <Link
-                  href="/management/content-studio"
-                  prefetch={false}
-                  className="flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-semibold text-purple-600 dark:text-purple-300 bg-purple-500/10 hover:bg-purple-500/20 cursor-pointer transition-colors"
-                >
-                  <span className="flex items-center gap-2">
-                    <Sparkles size={14} className="text-purple-500 animate-pulse" />
-                    <span>{t("editor.header.ai_content_studio", "AI Content Studio")}</span>
-                  </span>
-                  <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-purple-600 text-white">
-                    NEW
-                  </span>
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator className="my-1 bg-[var(--color-editor-border)]" />
-
-              {/* AI Planner */}
+            {onOpen1ClickAI && (
               <DropdownMenuItem
-                onClick={onToggleAIPlanner}
-                className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
-                  aiPlannerOpen
-                    ? "bg-[var(--color-editor-accent)]/15 text-[var(--color-editor-accent)]"
-                    : "text-[var(--color-editor-text)] hover:bg-[var(--color-editor-elevated)]"
-                }`}
+                onClick={onOpen1ClickAI}
+                className="flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium text-[var(--color-editor-text)] hover:bg-[var(--color-editor-elevated)] cursor-pointer transition-colors"
               >
                 <span className="flex items-center gap-2">
                   <Sparkles size={14} className="text-[var(--color-editor-accent)]" />
-                  <span>{t("editor.header.ai_planner")}</span>
+                  <span>{t("editor.header.one_click_ai")}</span>
                 </span>
-                {aiPlannerOpen && <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-editor-accent)]" />}
               </DropdownMenuItem>
+            )}
 
-              {/* AI Image */}
-              <DropdownMenuItem
-                onClick={onToggleAIImageGen}
-                className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
-                  aiImageGenOpen
-                    ? "bg-violet-500/15 text-violet-400"
-                    : "text-[var(--color-editor-text)] hover:bg-[var(--color-editor-elevated)]"
-                }`}
+            <DropdownMenuItem asChild>
+              <Link
+                href="/management/content-studio"
+                prefetch={false}
+                className="flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium text-[var(--color-editor-text)] hover:bg-[var(--color-editor-elevated)] cursor-pointer transition-colors"
               >
                 <span className="flex items-center gap-2">
-                  <Wand2 size={14} className="text-violet-400" />
-                  <span>{t("editor.header.ai_image")}</span>
+                  <Wand2 size={14} className="text-violet-500" />
+                  <span>{t("editor.header.ai_content_studio", "Content Studio")}</span>
                 </span>
-                {aiImageGenOpen && <span className="w-1.5 h-1.5 rounded-full bg-violet-400" />}
-              </DropdownMenuItem>
+              </Link>
+            </DropdownMenuItem>
 
-              {/* AI Edit */}
+            <DropdownMenuItem
+              onClick={onToggleAIPlanner}
+              className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                aiPlannerOpen
+                  ? "bg-[var(--color-editor-accent)]/12 text-[var(--color-editor-accent)]"
+                  : "text-[var(--color-editor-text)] hover:bg-[var(--color-editor-elevated)]"
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <FileText size={14} className="text-[var(--color-editor-accent)]" />
+                <span>{t("editor.header.ai_planner")}</span>
+              </span>
+              {aiPlannerOpen && <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-editor-accent)]" />}
+            </DropdownMenuItem>
+
+            <DropdownMenuSeparator className="my-1 bg-[var(--color-editor-border)]/60" />
+            <DropdownMenuLabel className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-editor-muted)]">
+              Visuals & Media
+            </DropdownMenuLabel>
+
+            <DropdownMenuItem
+              onClick={onToggleAIImageGen}
+              className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                aiImageGenOpen
+                  ? "bg-violet-500/12 text-violet-500"
+                  : "text-[var(--color-editor-text)] hover:bg-[var(--color-editor-elevated)]"
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <Wand2 size={14} className="text-violet-400" />
+                <span>{t("editor.header.ai_image")}</span>
+              </span>
+              {aiImageGenOpen && <span className="w-1.5 h-1.5 rounded-full bg-violet-400" />}
+            </DropdownMenuItem>
+
+            <DropdownMenuItem
+              onClick={onToggleAIImageEdit}
+              className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                aiImageEditOpen
+                  ? "bg-indigo-500/12 text-indigo-500"
+                  : "text-[var(--color-editor-text)] hover:bg-[var(--color-editor-elevated)]"
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <Paintbrush size={14} className="text-indigo-400" />
+                <span>{t("editor.header.ai_edit")}</span>
+              </span>
+              {aiImageEditOpen && <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />}
+            </DropdownMenuItem>
+
+            <DropdownMenuItem
+              onClick={onToggleAIDiagram}
+              className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                aiDiagramOpen
+                  ? "bg-fuchsia-500/12 text-fuchsia-500"
+                  : "text-[var(--color-editor-text)] hover:bg-[var(--color-editor-elevated)]"
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <Network size={14} className="text-fuchsia-400" />
+                <span>{t("editor.header.diagram")}</span>
+              </span>
+              {aiDiagramOpen && <span className="w-1.5 h-1.5 rounded-full bg-fuchsia-400" />}
+            </DropdownMenuItem>
+
+            {onOpenBatchVisuals && (
               <DropdownMenuItem
-                onClick={onToggleAIImageEdit}
-                className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
-                  aiImageEditOpen
-                    ? "bg-indigo-500/15 text-indigo-400"
-                    : "text-[var(--color-editor-text)] hover:bg-[var(--color-editor-elevated)]"
-                }`}
+                onClick={onOpenBatchVisuals}
+                className="flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium text-[var(--color-editor-text)] hover:bg-[var(--color-editor-elevated)] cursor-pointer"
               >
                 <span className="flex items-center gap-2">
-                  <Paintbrush size={14} className="text-indigo-400" />
-                  <span>{t("editor.header.ai_edit")}</span>
+                  <Sparkles size={14} className="text-violet-500" />
+                  <span>{t("editor.header.generate_visuals")}</span>
                 </span>
-                {aiImageEditOpen && <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />}
               </DropdownMenuItem>
+            )}
 
-              {/* Diagram */}
-              <DropdownMenuItem
-                onClick={onToggleAIDiagram}
-                className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
-                  aiDiagramOpen
-                    ? "bg-fuchsia-500/15 text-fuchsia-400"
-                    : "text-[var(--color-editor-text)] hover:bg-[var(--color-editor-elevated)]"
-                }`}
+            <DropdownMenuSeparator className="my-1 bg-[var(--color-editor-border)]/60" />
+            <DropdownMenuLabel className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-editor-muted)]">
+              Optimize
+            </DropdownMenuLabel>
+
+            <DropdownMenuItem
+              onClick={onToggleSEO}
+              className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                seoOpen
+                  ? "bg-emerald-500/12 text-emerald-500"
+                  : "text-[var(--color-editor-text)] hover:bg-[var(--color-editor-elevated)]"
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <TrendingUp size={14} className={seoOpen ? "text-emerald-500" : "text-emerald-400"} />
+                <span>{t("editor.header.seo")}</span>
+              </span>
+              {seoOpen && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />}
+            </DropdownMenuItem>
+
+            <DropdownMenuItem asChild>
+              <Link
+                href="/app/dashboard/ai"
+                prefetch={false}
+                className="flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-[var(--color-editor-text)] hover:bg-[var(--color-editor-elevated)] cursor-pointer"
               >
-                <span className="flex items-center gap-2">
-                  <Network size={14} className="text-fuchsia-400" />
-                  <span>{t("editor.header.diagram")}</span>
-                </span>
-                {aiDiagramOpen && <span className="w-1.5 h-1.5 rounded-full bg-fuchsia-400" />}
-              </DropdownMenuItem>
-
-              {/* SEO Score */}
-              <DropdownMenuItem
-                onClick={onToggleSEO}
-                className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
-                  seoOpen
-                    ? "bg-emerald-500/15 text-emerald-500"
-                    : "text-[var(--color-editor-text)] hover:bg-[var(--color-editor-elevated)]"
-                }`}
-              >
-                <span className="flex items-center gap-2">
-                  <TrendingUp size={14} className={seoOpen ? "text-emerald-500" : "text-emerald-400"} />
-                  <span>{t("editor.header.seo")}</span>
-                </span>
-                {seoOpen && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />}
-              </DropdownMenuItem>
-
-              <DropdownMenuSeparator className="my-1 bg-[var(--color-editor-border)]/60" />
-
-              {/* Generate All Visuals */}
-              {onOpenBatchVisuals && (
-                <DropdownMenuItem
-                  onClick={onOpenBatchVisuals}
-                  className="flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium text-violet-600 dark:text-violet-300 hover:bg-violet-500/10 cursor-pointer"
-                >
-                  <span className="flex items-center gap-2">
-                    <Sparkles size={14} className="text-violet-500" />
-                    <span>{t("editor.header.generate_visuals")}</span>
-                  </span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-violet-500/20 text-violet-400 font-semibold">
-                    Auto
-                  </span>
-                </DropdownMenuItem>
-              )}
-
-              {/* AI Usage Dashboard */}
-              <DropdownMenuItem asChild>
-                <Link
-                  href="/app/dashboard/ai"
-                  prefetch={false}
-                  className="flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-[var(--color-editor-text)] hover:bg-[var(--color-editor-elevated)] cursor-pointer"
-                >
-                  <Gauge size={14} className="text-blue-500" />
-                  <span>{t("editor.header.ai_usage")}</span>
-                </Link>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+                <Gauge size={14} className="text-blue-500" />
+                <span>{t("editor.header.ai_usage")}</span>
+              </Link>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
 
         {/* Gradient separator */}
         <div className="w-px h-5 bg-gradient-to-b from-transparent via-[var(--color-editor-border)] to-transparent shrink-0 mx-0.5" />
 
-        {/* ── Fixed Action Controls (Never Clipped, Always Visible) ── */}
+        {/* ── Fixed Writing Controls (Clean, Calm, Never Clipped) ── */}
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          {/* Focus Mode toggle */}
+          {onToggleFocusMode && !previewMode && (
+            <button
+              type="button"
+              onClick={onToggleFocusMode}
+              className={`p-2 rounded-xl transition-all duration-200 cursor-pointer shrink-0 ${
+                focusMode
+                  ? "bg-[var(--color-editor-accent)]/15 text-[var(--color-editor-accent)]"
+                  : "text-[var(--color-editor-secondary)] hover:text-[var(--color-editor-text)] hover:bg-[var(--color-editor-elevated)]"
+              }`}
+              aria-label={focusMode ? "Exit Focus Mode" : "Focus Mode"}
+              title={focusMode ? "Exit Focus Mode (Esc)" : "Focus Mode — distraction-free writing"}
+            >
+              {focusMode ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+            </button>
+          )}
           {/* HTML mode toggle */}
           <button
             onClick={onToggleHtmlMode}

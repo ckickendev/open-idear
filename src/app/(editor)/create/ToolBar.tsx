@@ -68,7 +68,7 @@ const Toolbar: React.FC<ToolbarProps> = ({ editor, onInsertProduct }) => {
 
   return (
     <div
-      className="w-fit max-w-full mx-auto flex items-center justify-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 editor-glass rounded-2xl shadow-sm mb-6 overflow-x-auto scrollbar-none scrollbar-hide no-scrollbar overscroll-x-contain"
+      className="w-fit max-w-full mx-auto flex items-center justify-center gap-0.5 sm:gap-1 px-2.5 sm:px-3 py-1 bg-[var(--color-editor-surface)]/80 border border-[var(--color-editor-border)]/70 rounded-xl shadow-2xs overflow-x-auto scrollbar-none scrollbar-hide no-scrollbar overscroll-x-contain"
       style={{
         scrollbarWidth: "none",
         msOverflowStyle: "none",

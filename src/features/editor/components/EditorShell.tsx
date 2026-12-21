@@ -123,6 +123,7 @@ import {
   Languages,
   ShieldAlert,
   ShieldCheck,
+  Minimize2,
 } from "lucide-react";
 
 function WriterMetricsBar({
@@ -170,10 +171,22 @@ export default function EditorShell() {
   const [postId, setPostId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [mode, setMode] = useState<EditorMode>("visual");
+  const [focusMode, setFocusMode] = useState(false);
   const [rawHtml, setRawHtml] = useState("");
   const [pageLoading, setPageLoading] = useState(() =>
     Boolean(searchParams.get("id")),
   );
+
+  useEffect(() => {
+    if (!focusMode) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setFocusMode(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [focusMode]);
 
   // ─── Locale & Bilingual Editing State (Sprint 3) ──────────────────────
   const [editorLocale, setEditorLocale] = useState<"en" | "vi">(() => {
@@ -1552,41 +1565,55 @@ export default function EditorShell() {
         )}
         <Instruction />
 
-        {/* Sticky header */}
-        <EditorHeader
-          isEditMode={!!postId}
-          isPublished={!!postId && publishHook.isPublished}
-          previewMode={mode === "preview"}
-          onTogglePreview={() =>
-            setMode((prev) => (prev === "preview" ? "visual" : "preview"))
-          }
-          htmlMode={mode === "html"}
-          onToggleHtmlMode={toggleHtmlMode}
-          onSave={() => autoSave.save()}
-          onPublish={handleHeaderPublish}
-          onTogglePostList={handleTogglePostList}
-          postListOpen={postListOpen}
-          saveStatus={autoSave.status === "conflict" ? "error" : autoSave.status}
-          onRetrySave={() => autoSave.retry()}
-          hasTitle={!!title.trim()}
-          onToggleAIPlanner={() => togglePanel("planner")}
-          aiPlannerOpen={aiPlannerOpen}
-          onToggleAIImageGen={() => togglePanel("image-gen")}
-          aiImageGenOpen={aiImageGenOpen}
-          onToggleAIImageEdit={() => togglePanel("image-edit")}
-          aiImageEditOpen={aiImageEditOpen}
-          onToggleAIDiagram={() => togglePanel("diagram")}
-          aiDiagramOpen={aiDiagramOpen}
-          onToggleSEO={() => togglePanel("seo")}
-          seoOpen={seoOpen}
-          onOpen1ClickAI={() => setIs1ClickAIModalOpen(true)}
-          onOpenBatchVisuals={() => setIsBatchVisualsModalOpen(true)}
-          activeLocale={editorLocale}
-          onSelectLocale={handleSelectLocale}
-          localesStatus={localesStatus}
-          onTranslateFromSource={postId && localesStatus[editorLocale === "vi" ? "en" : "vi"]?.exists ? () => handleTranslateFromSource(false) : undefined}
-          isTranslating={isTranslating}
-        />
+        {/* Sticky header (hidden in Focus Mode for distraction-free writing) */}
+        {!focusMode ? (
+          <EditorHeader
+            isEditMode={!!postId}
+            isPublished={!!postId && publishHook.isPublished}
+            previewMode={mode === "preview"}
+            onTogglePreview={() =>
+              setMode((prev) => (prev === "preview" ? "visual" : "preview"))
+            }
+            htmlMode={mode === "html"}
+            onToggleHtmlMode={toggleHtmlMode}
+            onSave={() => autoSave.save()}
+            onPublish={handleHeaderPublish}
+            onTogglePostList={handleTogglePostList}
+            postListOpen={postListOpen}
+            saveStatus={autoSave.status === "conflict" ? "error" : autoSave.status}
+            onRetrySave={() => autoSave.retry()}
+            hasTitle={!!title.trim()}
+            onToggleAIPlanner={() => togglePanel("planner")}
+            aiPlannerOpen={aiPlannerOpen}
+            onToggleAIImageGen={() => togglePanel("image-gen")}
+            aiImageGenOpen={aiImageGenOpen}
+            onToggleAIImageEdit={() => togglePanel("image-edit")}
+            aiImageEditOpen={aiImageEditOpen}
+            onToggleAIDiagram={() => togglePanel("diagram")}
+            aiDiagramOpen={aiDiagramOpen}
+            onToggleSEO={() => togglePanel("seo")}
+            seoOpen={seoOpen}
+            onOpen1ClickAI={() => setIs1ClickAIModalOpen(true)}
+            onOpenBatchVisuals={() => setIsBatchVisualsModalOpen(true)}
+            activeLocale={editorLocale}
+            onSelectLocale={handleSelectLocale}
+            localesStatus={localesStatus}
+            onTranslateFromSource={postId && localesStatus[editorLocale === "vi" ? "en" : "vi"]?.exists ? () => handleTranslateFromSource(false) : undefined}
+            isTranslating={isTranslating}
+            focusMode={focusMode}
+            onToggleFocusMode={() => setFocusMode((v) => !v)}
+          />
+        ) : (
+          <button
+            type="button"
+            onClick={() => setFocusMode(false)}
+            className="fixed top-4 right-5 z-50 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[var(--color-editor-surface)]/85 hover:bg-[var(--color-editor-surface)] text-[var(--color-editor-secondary)] hover:text-[var(--color-editor-text)] border border-[var(--color-editor-border)]/70 shadow-sm backdrop-blur-md opacity-50 hover:opacity-100 transition-all cursor-pointer"
+            title="Exit Focus Mode (Esc)"
+          >
+            <Minimize2 size={13} />
+            <span>Exit Focus</span>
+          </button>
+        )}
 
         {/* Active AI Translation Loading Bar */}
         {isTranslating && (
@@ -1598,17 +1625,19 @@ export default function EditorShell() {
         {/* Main Editor Wrapper with side-by-side post menu, outline, editor & AI planning */}
         <div className="flex-1 flex relative w-full overflow-hidden">
           {/* Post list panel (left bar) */}
-          <PostListPanel
-            isOpen={postListOpen}
-            onClose={handleClosePostList}
-            activePostId={postId}
-            onSelectPost={handleSelectPost}
-            locale={editorLocale}
-            currentTitle={title}
-          />
+          {!focusMode && (
+            <PostListPanel
+              isOpen={postListOpen}
+              onClose={handleClosePostList}
+              activePostId={postId}
+              onSelectPost={handleSelectPost}
+              locale={editorLocale}
+              currentTitle={title}
+            />
+          )}
 
           {/* Sticky Left Outline Navigation ("Xem nhanh") — only renders aside when headings exist */}
-          {mode === "visual" && (
+          {!focusMode && mode === "visual" && (
             <StickyOutlineNav
               asAside
               html={outlineHtml}
@@ -1619,15 +1648,27 @@ export default function EditorShell() {
 
           {/* Main editor area */}
           <main className="flex-1 h-full min-w-0 overflow-y-auto custom-scrollbar flex flex-col items-center">
+            {/* Subtle sticky formatting bar above the page in visual mode (hidden in Focus Mode) */}
+            {!focusMode && mode === "visual" && editor && !isTranslating && (
+              <div className="sticky top-0 z-20 w-full flex justify-center py-2.5 px-4 bg-[var(--color-editor-bg)]/85 backdrop-blur-md border-b border-[var(--color-editor-border)]/40">
+                <Toolbar
+                  editor={editor}
+                  onInsertProduct={() => setShowProductModal(true)}
+                />
+              </div>
+            )}
+
             <div
               className={`w-full flex flex-col min-h-full flex-1 transition-all duration-200 ${
                 mode === "preview"
                   ? "max-w-7xl px-2 sm:px-4 md:px-6 py-4"
-                  : "max-w-4xl px-4 sm:px-8 py-6 sm:py-8"
+                  : focusMode
+                    ? "max-w-3xl px-6 sm:px-10 py-12 sm:py-16"
+                    : "max-w-3xl px-4 sm:px-8 py-8 sm:py-10"
               }`}
             >
-              {/* Quick access shelf to author's previous posts & drafts (only in non-preview mode) */}
-              {mode !== "preview" && (
+              {/* Quick access shelf to author's previous posts & drafts (only in non-preview, non-focus mode) */}
+              {!focusMode && mode !== "preview" && (
                 <RecentPostsSection
                   activePostId={postId}
                   onSelectPost={handleSelectPost}
@@ -1636,29 +1677,19 @@ export default function EditorShell() {
                 />
               )}
 
-              {/* AI Content Studio Quick Action Banner for Blank Posts */}
-              {mode !== "preview" && !postId && (!title || title.trim() === "") && (
-                <div className="mb-6 p-4 rounded-2xl border border-violet-500/25 bg-gradient-to-r from-violet-500/10 via-indigo-500/5 to-purple-500/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-[fade-in_0.3s_ease-out]">
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center shrink-0 shadow-md shadow-violet-500/25">
-                      <Sparkles size={20} className="text-amber-300 animate-pulse" />
-                    </div>
-                    <div>
-                      <h4 className="text-sm font-bold text-[var(--color-editor-text)]">
-                        {t("editor.ai_banner.headline", "Want AI to write this article for you?")}
-                      </h4>
-                      <p className="text-xs text-[var(--color-editor-muted)] mt-0.5">
-                        {t("editor.ai_banner.description", "Use AI Content Studio to brainstorm ideas, create an outline, and generate a complete structured post.")}
-                      </p>
-                    </div>
-                  </div>
+              {/* Subtle Content Studio Helper for Blank Posts */}
+              {!focusMode && mode !== "preview" && !postId && (!title || title.trim() === "") && (
+                <div className="mb-6 px-4 py-3 rounded-xl border border-[var(--color-editor-border)]/70 bg-[var(--color-editor-elevated)]/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-[fade-in_0.25s_ease-out]">
+                  <p className="text-xs text-[var(--color-editor-secondary)]">
+                    {t("editor.ai_banner.description", "Start writing freely below, or draft an outline first in Content Studio.")}
+                  </p>
                   <Link
                     href="/management/content-studio"
                     prefetch={false}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white shadow-md shadow-indigo-500/25 active:scale-95 transition-all cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--color-editor-text)] bg-[var(--color-editor-surface)] hover:bg-[var(--color-editor-elevated)] border border-[var(--color-editor-border)] transition-colors cursor-pointer shrink-0"
                   >
-                    <Sparkles size={14} className="text-amber-300" />
-                    <span>{t("editor.ai_banner.button", "Launch AI Content Studio")}</span>
+                    <Sparkles size={13} className="text-[var(--color-editor-accent)]" />
+                    <span>{t("editor.ai_banner.button", "Open Content Studio")}</span>
                   </Link>
                 </div>
               )}
@@ -1788,7 +1819,7 @@ export default function EditorShell() {
                         onChange={handleTitleChange}
                         placeholder="Untitled"
                       />
-                      <div className="h-8" />
+                      <div className="h-5" />
                     </>
                   )}
 
@@ -1817,14 +1848,6 @@ export default function EditorShell() {
               ) : (
                 /* Visual editor */
                 <div className="animate-[fade-in_0.15s_ease-out] relative">
-                  {/* Toolbar */}
-                  {editor && (
-                    <Toolbar
-                      editor={editor}
-                      onInsertProduct={() => setShowProductModal(true)}
-                    />
-                  )}
-
                   {/* Editor canvas */}
                   <EditorCanvas editor={editor} />
 
@@ -1882,8 +1905,9 @@ export default function EditorShell() {
           </main>
 
           {/* Exclusive right-side panels */}
-          <EditorSidePanels
-            activeSidePanel={activeSidePanel}
+          {!focusMode && (
+            <EditorSidePanels
+              activeSidePanel={activeSidePanel}
             onClosePanel={() => setActiveSidePanel(null)}
             editor={editor}
             editorLocale={editorLocale}
@@ -1913,7 +1937,8 @@ export default function EditorShell() {
             }}
             onSelectAssetForPlaceholder={handleSelectAssetForPlaceholder}
             sprint4ReviewModel={sprint4ReviewModel}
-          />
+            />
+          )}
         </div>
 
         {/* Publish drawer */}
