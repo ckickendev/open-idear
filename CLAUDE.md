@@ -2,6 +2,8 @@
 
 Welcome to **OpenIdear Frontend** (`open-trash-tech`). This document provides architectural context, commands, and invariants for AI agents (Claude, Gemini, Antigravity) working on this codebase.
 
+**Read [PROJECT_GUIDE.md](PROJECT_GUIDE.md) first** for the full frontend and backend map, safety warnings, key flows, and known problems.
+
 ---
 
 ## 1. Tech Stack Overview

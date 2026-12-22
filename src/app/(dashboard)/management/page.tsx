@@ -40,6 +40,7 @@ import OrderManagement from "@/features/shop/components/admin/OrderManagement";
 import CommerceAnalytics from "@/features/shop/components/admin/CommerceAnalytics";
 import { Package, Layers, ShoppingBag, BarChart3 } from "lucide-react";
 import { AdminHeaderActions } from "@/components/admin/AdminHeaderActions";
+import { AdminAISettings } from "@/components/admin/AdminAISettings";
 
 interface MenuItem {
   id: string;
@@ -110,6 +111,8 @@ const AdminDashboard = () => {
         return <SupportTicketAdmin />;
       case "contributions":
         return <ContributionAdmin />;
+      case "settings":
+        return <AdminAISettings />;
       default:
 
         return (

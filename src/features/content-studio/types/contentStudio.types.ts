@@ -339,6 +339,7 @@ export interface GenerateStudioArticleRequest {
   brandVoiceId?: string;
   forceNew?: boolean;
   async?: boolean;
+  model?: string;
 }
 
 export interface GeneratedStudioArticleResult {

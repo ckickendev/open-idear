@@ -60,6 +60,7 @@ import {
 import { TranslateConfirmModal } from "./TranslateConfirmModal";
 import { InsertLinkModal } from "./InsertLinkModal";
 import { HumanVoiceBadge } from "./HumanVoiceBadge";
+import { FixedAIModelDock } from "@/features/ai/components/FixedAIModelDock";
 import { buildSprint4ReviewViewModel } from "../utils/sprint4ReviewModel";
 import { extractEditorContextForAiImage, trackAiImageTelemetry } from "../utils/aiAssistContext";
 import { showImageInsertedToast } from "./ImageInsertedToast";
@@ -1892,7 +1893,7 @@ export default function EditorShell() {
                     />
                   )}
 
-                   {/* Floating Block insert button */}
+                  {/* Floating Block insert button */}
                   <div
                     className={`fixed bottom-8 ${
                       activeSidePanel ? "right-[21.5rem]" : "right-8"
@@ -1900,6 +1901,13 @@ export default function EditorShell() {
                   >
                     <BlockInsertButton onInsert={insertElementAtPosition} />
                   </div>
+
+                  {/* Fixed Bottom-Left AI Model Selector Dock (hidden in Focus Mode) */}
+                  {!focusMode && (
+                    <FixedAIModelDock
+                      className={postListOpen ? "lg:left-[18.5rem]" : ""}
+                    />
+                  )}
 
                   {/* Block Action Menu — hover overlay */}
                   {blockActions.hoveredBlockRect && (

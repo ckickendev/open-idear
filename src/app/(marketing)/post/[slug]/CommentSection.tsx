@@ -103,7 +103,13 @@ function CommentSection({ postId }: { postId: string }) {
           if (comment._id === commentId) {
             return {
               ...comment,
-              replies: [...comment.replies, ...replies],
+              replies: [
+                ...comment.replies,
+                ...replies.filter(
+                  (reply: Comment) =>
+                    !comment.replies.some((existing) => existing._id === reply._id),
+                ),
+              ],
               hasMoreReplies: hasMore,
             };
           }
@@ -127,8 +133,8 @@ function CommentSection({ postId }: { postId: string }) {
           content,
           postId,
           parentCommentId,
-          headers: getHeadersToken(),
         },
+        { headers: getHeadersToken() },
       );
 
       const newComment = response.data.data;
@@ -163,9 +169,8 @@ function CommentSection({ postId }: { postId: string }) {
       // Remove vote
       const response = await axios.post(
         `${ENV.ROOT_API}/comments/vote/${commentId}`,
-        {
-          headers: getHeadersToken(),
-        },
+        {},
+        { headers: getHeadersToken() },
       );
       console.log("response.data", response.data);
 
@@ -399,7 +404,11 @@ function CommentItem({
           {comment.hasMoreReplies && (
             <button
               onClick={() =>
-                onLoadMoreReplies(comment._id, comment.replies.length)
+                // Replies just posted here are not part of the server's page order
+                onLoadMoreReplies(
+                  comment._id,
+                  comment.replies.filter((reply) => !reply.isNew).length,
+                )
               }
               className="load-more-replies mt-2 text-blue-500 hover:text-blue-600 text-sm cursor-pointer"
             >

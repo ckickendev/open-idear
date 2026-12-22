@@ -24,7 +24,11 @@ import { toast } from "sonner";
 
 type PaymentGateway = "demo" | "payos" | "stripe" | "momo";
 
-const GATEWAYS: {
+// Local testing only. The backend also refuses demo payments in production.
+const DEMO_PAYMENT_ENABLED =
+  process.env.NEXT_PUBLIC_ALLOW_DEMO_PAYMENT === "true";
+
+const ALL_GATEWAYS: {
   id: PaymentGateway;
   label: string;
   desc: string;
@@ -50,6 +54,10 @@ const GATEWAYS: {
   },
   { id: "momo", label: "MoMo", desc: "MoMo E-Wallet", available: false },
 ];
+
+const GATEWAYS = ALL_GATEWAYS.filter(
+  (gateway) => gateway.id !== "demo" || DEMO_PAYMENT_ENABLED,
+);
 
 // ─── Cart Item Row ──────────────────────────────────────────────────────────
 
@@ -258,6 +266,17 @@ const CheckoutPageInner = () => {
   const [isVerifying, setIsVerifying] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null);
 
+  // Calculate totals
+  const subtotal = items.reduce((total, item) => total + item.price, 0);
+  const totalDiscount = items.reduce((total, item) => {
+    if (item.price > 0 && item.discountPrice && item.discountPrice > 0) {
+      return total + (item.price - item.discountPrice);
+    }
+    return total;
+  }, 0);
+  const finalTotal = subtotal - totalDiscount;
+  const isFreeOrder = items.length > 0 && finalTotal === 0;
+
   // Handle return URL from payOS
   useEffect(() => {
     const status = searchParams.get("status");
@@ -320,7 +339,7 @@ const CheckoutPageInner = () => {
     setIsProcessing(true);
 
     try {
-      if (selectedGateway === "payos") {
+      if (selectedGateway === "payos" && !isFreeOrder) {
         // payOS flow: create checkout → redirect to payOS
         const checkoutRes = await paymentApi.createCheckout("payos");
         if (!checkoutRes.success) {
@@ -341,7 +360,7 @@ const CheckoutPageInner = () => {
         return; // Don't setIsProcessing(false) — page is navigating away
       }
 
-      // Demo flow: create checkout → process instantly
+      // Free order (or demo payment in local testing): complete instantly
       const checkoutRes = await paymentApi.createCheckout("demo");
       if (!checkoutRes.success) {
         toast.error(checkoutRes.message || "Failed to create checkout session");
@@ -391,16 +410,6 @@ const CheckoutPageInner = () => {
   if (paymentCancelled) {
     return <PaymentCancelled />;
   }
-
-  // Calculate totals
-  const subtotal = items.reduce((total, item) => total + item.price, 0);
-  const totalDiscount = items.reduce((total, item) => {
-    if (item.discountPrice && item.discountPrice > 0) {
-      return total + (item.price - item.discountPrice);
-    }
-    return total;
-  }, 0);
-  const finalTotal = subtotal - totalDiscount;
 
   // Auth check
   if (!currentUser?._id) {
@@ -468,6 +477,7 @@ const CheckoutPageInner = () => {
               </div>
 
               {/* Payment Methods */}
+              {!isFreeOrder && (
               <div className="bg-background rounded-2xl border border-border shadow-sm p-6 mt-6">
                 <h2 className="font-bold text-lg text-foreground mb-4">
                   Payment Methods
@@ -526,6 +536,7 @@ const CheckoutPageInner = () => {
                   ))}
                 </div>
               </div>
+              )}
             </div>
 
             {/* Order Summary Sidebar */}
@@ -575,7 +586,8 @@ const CheckoutPageInner = () => {
                     </>
                   ) : (
                     <>
-                      <CreditCard size={20} /> Pay Now
+                      <CreditCard size={20} />{" "}
+                      {isFreeOrder ? "Enroll for Free" : "Pay Now"}
                     </>
                   )}
                 </button>

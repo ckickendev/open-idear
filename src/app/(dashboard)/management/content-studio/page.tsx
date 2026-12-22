@@ -46,6 +46,7 @@ import {
   ContentIntelligenceSection,
 } from "@/features/content-studio";
 import { AdminHeaderActions } from "@/components/admin/AdminHeaderActions";
+import { FixedAIModelDock } from "@/features/ai/components/FixedAIModelDock";
 
 export default function ContentStudioPage() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -434,6 +435,9 @@ export default function ContentStudioPage() {
           </div>
         </main>
       </div>
+
+      {/* Fixed Bottom-Left AI Model Selector Dock */}
+      <FixedAIModelDock className={sidebarOpen ? "lg:left-[17.5rem]" : ""} />
     </div>
   );
 }

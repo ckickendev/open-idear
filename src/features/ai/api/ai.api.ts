@@ -93,6 +93,7 @@ export const aiApi = {
       additionalInstructions?: string;
       language?: string;
       userPreference?: string;
+      model?: string;
     },
     signal?: AbortSignal
   ): Promise<ReadableStream<Uint8Array>> => {

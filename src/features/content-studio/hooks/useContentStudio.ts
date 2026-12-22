@@ -20,6 +20,7 @@ import {
   sanitizeContentStudioErrorMessage,
 } from "../api/contentStudio.api";
 import { aiApi } from "@/features/ai/api/ai.api";
+import { useAIModel } from "@/store/useAIModel";
 import { postApi } from "@/features/ideas/api/post.api";
 import { categoryApi } from "@/features/categories/api/category.api";
 import { toEditorHtml } from "@/features/ai/utils/contentTransformer";
@@ -718,6 +719,8 @@ export function useContentStudio(): UseContentStudioReturn {
       let pipelineAeoReport: unknown;
       let pipelineReviewRequired: boolean | undefined;
 
+      const selectedModel = useAIModel.getState().selectedModel;
+
       if (useSprint4Pipeline) {
         const pipelineRes = await contentStudioApi.generateArticlePipeline(
           {
@@ -730,6 +733,7 @@ export function useContentStudio(): UseContentStudioReturn {
             enableFactCheck: store.enableFactCheck,
             enableAEO: store.enableAEO,
             language: store.language,
+            ...(selectedModel ? { model: selectedModel } : {}),
           },
           { signal: controller.signal }
         );
@@ -788,6 +792,7 @@ export function useContentStudio(): UseContentStudioReturn {
               brief: currentBrief,
               additionalInstructions,
               language: store.language,
+              ...(selectedModel ? { model: selectedModel } : {}),
             },
             controller.signal
           );

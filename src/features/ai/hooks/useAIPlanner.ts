@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useRef } from "react";
 import { aiApi, type PlannerRequest, type PlannerResponse } from "../api/ai.api";
+import { useAIModel } from "@/store/useAIModel";
 
 export function useAIPlanner() {
   const [isRunning, setIsRunning] = useState(false);
@@ -63,11 +64,13 @@ export function useAIPlanner() {
     abortControllerRef.current = controller;
 
     try {
+      const selectedModel = useAIModel.getState().selectedModel;
       const stream = await aiApi.runWriterStream({
         plan: outline,
         additionalInstructions: options.additionalInstructions,
         language: options.language,
         userPreference: options.userPreference,
+        ...(selectedModel ? { model: selectedModel } : {}),
       }, controller.signal);
 
       const reader = stream.getReader();
