@@ -300,6 +300,74 @@ export const aiVisualApi = {
   },
 
   /**
+   * Generate a real QuickChart data chart PNG URL from a section's benchmark/comparison prose.
+   */
+  async generateChart(payload: {
+    heading: string;
+    sectionContent: string;
+    chartType?: "bar" | "line" | "horizontalBar" | "doughnut" | "radar" | "auto";
+  }): Promise<{
+    chartUrl: string;
+    title: string;
+    altText: string;
+    chartType: string;
+    labels: string[];
+    datasets: Array<{ label: string; data: number[] }>;
+    yAxisLabel?: string;
+  }> {
+    const res = await postWithFallback<{
+      status: string;
+      data: {
+        chartUrl: string;
+        title: string;
+        altText: string;
+        chartType: string;
+        labels: string[];
+        datasets: Array<{ label: string; data: number[] }>;
+        yAxisLabel?: string;
+      };
+    }>("/ai/v1/visuals/chart", "/ai/visuals/chart", payload);
+    if (res.success && res.data?.data) {
+      return res.data.data;
+    }
+    throw new Error(res.message || "Failed to generate data chart");
+  },
+
+  /**
+   * Generate a clean Mermaid diagram from section content for DIAGRAM sections.
+   */
+  async generateDiagram(payload: {
+    editorContent: string;
+    diagramType?: "flowchart" | "sequence" | "er" | "class" | "architecture" | "auto";
+    additionalInstructions?: string;
+  }): Promise<{
+    mermaidCode: string;
+    diagramType: string;
+    title: string;
+    description: string;
+  }> {
+    const res = await api.post<{
+      status: string;
+      data: {
+        mermaidCode: string;
+        diagramType: string;
+        title: string;
+        description: string;
+      };
+    }>("/ai/v1/diagram/generate", {
+      editorContent: payload.editorContent,
+      diagramType: payload.diagramType || "auto",
+      ...(payload.additionalInstructions
+        ? { additionalInstructions: payload.additionalInstructions }
+        : {}),
+    });
+    if (res.success && res.data?.data?.mermaidCode) {
+      return res.data.data;
+    }
+    throw new Error(res.message || "Failed to generate Mermaid diagram");
+  },
+
+  /**
    * Track telemetry action: generated, accepted, regenerated, deleted, search_preferred.
    */
   async trackAnalytics(event: VisualAnalyticsEvent): Promise<any> {

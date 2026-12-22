@@ -16,6 +16,8 @@ import {
   Table2,
   Megaphone,
   ShoppingBag,
+  Lightbulb,
+  Scale,
 } from "lucide-react";
 
 interface BlockInsertButtonProps {
@@ -81,17 +83,31 @@ const blockItems = [
     category: "Interactive",
   },
   {
-    type: "faq",
-    label: "FAQ",
-    icon: HelpCircle,
-    description: "Frequently asked questions",
+    type: "takeaway",
+    label: "Key Takeaway",
+    icon: Lightbulb,
+    description: "Highlighted editorial takeaway box",
     category: "Interactive",
   },
   {
     type: "comparison",
-    label: "Comparison",
+    label: "Comparison Table",
     icon: Table2,
-    description: "Side-by-side comparison table",
+    description: "Structured 3-column comparison table",
+    category: "Interactive",
+  },
+  {
+    type: "pros_cons",
+    label: "Pros & Cons",
+    icon: Scale,
+    description: "Side-by-side strengths and trade-offs",
+    category: "Interactive",
+  },
+  {
+    type: "faq",
+    label: "FAQ",
+    icon: HelpCircle,
+    description: "Frequently asked questions",
     category: "Interactive",
   },
   {

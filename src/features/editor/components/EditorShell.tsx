@@ -59,6 +59,7 @@ import {
 } from "./EditorSidePanels";
 import { TranslateConfirmModal } from "./TranslateConfirmModal";
 import { InsertLinkModal } from "./InsertLinkModal";
+import { HumanVoiceBadge } from "./HumanVoiceBadge";
 import { buildSprint4ReviewViewModel } from "../utils/sprint4ReviewModel";
 import { extractEditorContextForAiImage, trackAiImageTelemetry } from "../utils/aiAssistContext";
 import { showImageInsertedToast } from "./ImageInsertedToast";
@@ -130,10 +131,12 @@ function WriterMetricsBar({
   wordCount,
   charCount,
   readingTime,
+  humanVoiceSlot,
 }: {
   wordCount: number;
   charCount: number;
   readingTime: number;
+  humanVoiceSlot?: React.ReactNode;
 }) {
   if (wordCount === 0) return null;
 
@@ -152,6 +155,12 @@ function WriterMetricsBar({
           <Clock size={10} />
           {readingTime} min read
         </span>
+        {humanVoiceSlot && (
+          <>
+            <span className="w-px h-3 bg-[var(--color-editor-border)]" />
+            {humanVoiceSlot}
+          </>
+        )}
       </div>
     </div>
   );
@@ -1230,7 +1239,17 @@ export default function EditorShell() {
           .focus()
           .insertContentAt(
             position,
-            "<blockquote><strong>💡 Info:</strong> Add your callout content here.</blockquote>",
+            "<blockquote><p><strong>Note:</strong> Add your callout content here.</p></blockquote>",
+          )
+          .run();
+        break;
+      case "takeaway":
+        editor
+          .chain()
+          .focus()
+          .insertContentAt(
+            position,
+            "<blockquote><p><strong>Key Takeaway:</strong> Summarize the single most important insight readers should remember from this section.</p></blockquote>",
           )
           .run();
         break;
@@ -1250,7 +1269,17 @@ export default function EditorShell() {
           .focus()
           .insertContentAt(
             position,
-            "<table><tr><th>Option A</th><th>Option B</th></tr><tr><td>Feature 1</td><td>Feature 1</td></tr></table>",
+            "<table><tr><th>Criteria</th><th>Option A</th><th>Option B</th></tr><tr><td>Performance</td><td>Baseline</td><td>Faster</td></tr><tr><td>Cost</td><td>Lower</td><td>Higher</td></tr><tr><td>Best For</td><td>Budget builds</td><td>Long-term upgrades</td></tr></table>",
+          )
+          .run();
+        break;
+      case "pros_cons":
+        editor
+          .chain()
+          .focus()
+          .insertContentAt(
+            position,
+            "<table><tr><th>Strengths (Pros)</th><th>Trade-offs (Cons)</th></tr><tr><td>Clear real-world advantage</td><td>Key limitation or cost</td></tr><tr><td>Easy to adopt</td><td>Compatibility caveat</td></tr></table>",
           )
           .run();
         break;
@@ -1893,11 +1922,21 @@ export default function EditorShell() {
               )}
             </EditorErrorBoundary>
 
-            {/* Writer metrics */}
+            {/* Writer metrics + Human-Voice Quality Gate */}
             <WriterMetricsBar
               wordCount={metrics.wordCount}
               charCount={metrics.characterCount}
               readingTime={metrics.readingTime}
+              humanVoiceSlot={
+                mode === "visual" && editor ? (
+                  <HumanVoiceBadge
+                    editor={editor}
+                    contentVersion={metrics.characterCount + metrics.wordCount}
+                    editorLocale={editorLocale}
+                    category={categoryPublic}
+                  />
+                ) : undefined
+              }
             />
           </>
         )}

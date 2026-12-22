@@ -38,6 +38,8 @@ import {
   RefreshCw,
   Layers,
   ArrowRight,
+  BarChart3,
+  GitBranch,
 } from "lucide-react";
 import {
   aiVisualApi,
@@ -51,6 +53,8 @@ import { normalizeMarkdownHeadings } from "@/features/ai/utils/markdownParser";
 import {
   insertImageAtSectionAnchor,
   insertImageIntoTiptapAtAnchor,
+  insertMermaidAtSectionAnchor,
+  insertMermaidIntoTiptapAtAnchor,
 } from "../utils/editorAnchorUtils";
 import type { Editor } from "@tiptap/core";
 
@@ -67,6 +71,7 @@ export interface BatchVisualsModalProps {
 interface SectionVisualState {
   heading: string;
   level: number;
+  content: string;
   reason: string;
   visualType: string;
   recommendedAction: string;
@@ -78,10 +83,24 @@ interface SectionVisualState {
   hasSearched: boolean;
   candidates: RankedCandidate[];
   selectedCandidate: RankedCandidate | null;
+  providerFilter: string;
   altText: string;
   isExpanded: boolean;
   isApplied: boolean;
   isAiGenerating?: boolean;
+  isGeneratingChart?: boolean;
+  generatedChart?: {
+    chartUrl: string;
+    title: string;
+    altText: string;
+    chartType: string;
+  } | null;
+  isGeneratingDiagram?: boolean;
+  generatedDiagram?: {
+    mermaidCode: string;
+    title: string;
+    diagramType: string;
+  } | null;
 }
 
 interface BatchSearchProgress {
@@ -249,6 +268,7 @@ export function BatchVisualsModal({
         return {
           heading: sec.heading,
           level: sec.level,
+          content: sec.content || "",
           reason: rec.reason || "Section visual recommendation.",
           visualType: rec.visualType || "diagram",
           recommendedAction: rec.recommendedAction || "search",
@@ -260,9 +280,12 @@ export function BatchVisualsModal({
           hasSearched: false,
           candidates: [],
           selectedCandidate: null,
+          providerFilter: "all",
           altText: sec.heading || "Section Visual",
           isExpanded: !sec.isCompleted && rec.recommendation !== "NO_VISUAL" && rec.visualType !== "none",
           isApplied: false,
+          generatedChart: null,
+          generatedDiagram: null,
         };
       });
 
@@ -274,6 +297,222 @@ export function BatchVisualsModal({
       setIsScanning(false);
     }
   };
+
+  // ── Sprint 1: Data Chart Generator (QuickChart) for CHART sections ─────────
+  const handleGenerateChart = useCallback(
+    async (sectionIndex: number) => {
+      const targetSec = sections[sectionIndex];
+      if (!targetSec) return;
+
+      setSections((prev) =>
+        prev.map((s, idx) =>
+          idx === sectionIndex ? { ...s, isGeneratingChart: true } : s
+        )
+      );
+
+      try {
+        const result = await aiVisualApi.generateChart({
+          heading: targetSec.heading,
+          sectionContent: targetSec.content || currentMarkdown.slice(0, 3000),
+          chartType: "auto",
+        });
+
+        setSections((prev) =>
+          prev.map((s, idx) =>
+            idx === sectionIndex
+              ? {
+                  ...s,
+                  isGeneratingChart: false,
+                  generatedChart: {
+                    chartUrl: result.chartUrl,
+                    title: result.title,
+                    altText: result.altText,
+                    chartType: result.chartType,
+                  },
+                  altText: result.altText || s.altText,
+                }
+              : s
+          )
+        );
+        toast.success(`Data chart ready for "${targetSec.heading}"`);
+      } catch (err: any) {
+        console.error("[BatchVisualsModal] Chart generation failed:", err);
+        toast.error(err?.message || "Failed to generate data chart.");
+        setSections((prev) =>
+          prev.map((s, idx) =>
+            idx === sectionIndex ? { ...s, isGeneratingChart: false } : s
+          )
+        );
+      }
+    },
+    [sections, currentMarkdown]
+  );
+
+  const handleApplyChart = useCallback(
+    async (sectionIndex: number) => {
+      const targetSec = sections[sectionIndex];
+      const chart = targetSec?.generatedChart;
+      if (!targetSec || !chart) return;
+
+      const alt = targetSec.altText || chart.altText;
+      let finalChartUrl = chart.chartUrl;
+      let finalAssetId: string | undefined = undefined;
+
+      // Mirror QuickChart PNG into Cloudinary / Media Library for permanent CDN hosting
+      try {
+        const imported = await aiVisualApi.importStockImage(
+          {
+            id: `chart_${sectionIndex}`,
+            provider: "quickchart",
+            sourceProvider: "quickchart",
+            imageUrl: chart.chartUrl,
+            url: chart.chartUrl,
+            thumbnailUrl: chart.chartUrl,
+            title: chart.title,
+            alt,
+            source: "stock",
+            license: "cc0",
+            sourceUrl: chart.chartUrl,
+          },
+          alt
+        );
+        if (imported?.url) {
+          finalChartUrl = imported.url;
+          finalAssetId = imported._id;
+        }
+      } catch {
+        // Non-fatal: fall back to direct QuickChart URL if import is unavailable
+      }
+
+      if (editor) {
+        const inserted = insertImageIntoTiptapAtAnchor(
+          editor,
+          targetSec.heading,
+          finalChartUrl,
+          alt,
+          finalAssetId,
+          { provider: "quickchart" }
+        );
+        if (!inserted) {
+          toast.error(`Could not find heading "${targetSec.heading}" in the editor.`);
+          return;
+        }
+      } else {
+        const anchorRes = insertImageAtSectionAnchor(
+          currentMarkdown,
+          targetSec.heading,
+          finalChartUrl,
+          alt
+        );
+        if (!anchorRes.success) {
+          toast.error(anchorRes.reason || "Could not locate section heading.");
+          return;
+        }
+        setCurrentMarkdown(anchorRes.updatedMarkdown);
+        onApplyResult(anchorRes.updatedMarkdown);
+      }
+
+      setSections((prev) =>
+        prev.map((s, idx) =>
+          idx === sectionIndex ? { ...s, isApplied: true, isExpanded: false } : s
+        )
+      );
+      toast.success(`Inserted data chart into "${targetSec.heading}"`);
+    },
+    [sections, editor, currentMarkdown, onApplyResult]
+  );
+
+  // ── Sprint 1: Mermaid Diagram Generator for DIAGRAM sections ───────────────
+  const handleGenerateDiagram = useCallback(
+    async (sectionIndex: number) => {
+      const targetSec = sections[sectionIndex];
+      if (!targetSec) return;
+
+      setSections((prev) =>
+        prev.map((s, idx) =>
+          idx === sectionIndex ? { ...s, isGeneratingDiagram: true } : s
+        )
+      );
+
+      try {
+        const snippet = [targetSec.heading, targetSec.content]
+          .filter(Boolean)
+          .join("\n\n")
+          .slice(0, 3500);
+        const result = await aiVisualApi.generateDiagram({
+          editorContent: snippet || currentMarkdown.slice(0, 3500),
+          diagramType: "auto",
+          additionalInstructions: `Focus specifically on illustrating the section: "${targetSec.heading}". Keep the Mermaid diagram clean, readable, and concise.`,
+        });
+
+        setSections((prev) =>
+          prev.map((s, idx) =>
+            idx === sectionIndex
+              ? {
+                  ...s,
+                  isGeneratingDiagram: false,
+                  generatedDiagram: {
+                    mermaidCode: result.mermaidCode,
+                    title: result.title || targetSec.heading,
+                    diagramType: result.diagramType || "auto",
+                  },
+                }
+              : s
+          )
+        );
+        toast.success(`Mermaid diagram ready for "${targetSec.heading}"`);
+      } catch (err: any) {
+        console.error("[BatchVisualsModal] Diagram generation failed:", err);
+        toast.error(err?.message || "Failed to generate Mermaid diagram.");
+        setSections((prev) =>
+          prev.map((s, idx) =>
+            idx === sectionIndex ? { ...s, isGeneratingDiagram: false } : s
+          )
+        );
+      }
+    },
+    [sections, currentMarkdown]
+  );
+
+  const handleApplyDiagram = useCallback(
+    (sectionIndex: number) => {
+      const targetSec = sections[sectionIndex];
+      const diagram = targetSec?.generatedDiagram;
+      if (!targetSec || !diagram) return;
+
+      if (editor) {
+        const inserted = insertMermaidIntoTiptapAtAnchor(
+          editor,
+          targetSec.heading,
+          diagram.mermaidCode
+        );
+        if (!inserted) {
+          toast.error(`Could not find heading "${targetSec.heading}" in the editor.`);
+          return;
+        }
+      } else {
+        const anchorRes = insertMermaidAtSectionAnchor(
+          currentMarkdown,
+          targetSec.heading,
+          diagram.mermaidCode
+        );
+        if (!anchorRes.success) {
+          toast.error(anchorRes.reason || "Could not locate section heading.");
+          return;
+        }
+        setCurrentMarkdown(anchorRes.updatedMarkdown);
+        onApplyResult(anchorRes.updatedMarkdown);
+      }
+
+      setSections((prev) =>
+        prev.map((s, idx) =>
+          idx === sectionIndex ? { ...s, isApplied: true, isExpanded: false } : s
+        )
+      );
+      toast.success(`Inserted Mermaid diagram into "${targetSec.heading}"`);
+    },
+    [sections, editor, currentMarkdown, onApplyResult]
+  );
 
   // Compute selected URLs across all sections to penalize cross-section duplicates
   const previouslySelectedUrls = useMemo(() => {
@@ -1164,9 +1403,119 @@ export function BatchVisualsModal({
                       </div>
                     </div>
 
-                    {/* Expanded Section Detail: Query, Candidates Gallery, Alt Text */}
+                    {/* Expanded Section Detail: Native Chart/Diagram Studio + Photo Search Gallery */}
                     {sec.isExpanded && !sec.isDismissed && !isSkippedType && (
                       <div className="p-4 border-t border-zinc-200 dark:border-slate-800/80 space-y-3.5 bg-white dark:bg-[#0A0E1A] rounded-b-xl">
+                        {/* Sprint 1: Native Data Chart Studio for CHART sections */}
+                        {sec.visualType.toLowerCase() === "chart" && (
+                          <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-50/50 dark:bg-amber-950/20 space-y-3">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <BarChart3 className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                                <div>
+                                  <p className="text-xs font-semibold text-zinc-900 dark:text-slate-100">
+                                    Data Chart Generator (Recommended for Metrics)
+                                  </p>
+                                  <p className="text-[11px] text-zinc-500 dark:text-slate-400">
+                                    Generates a crisp benchmark/comparison chart directly from this section&apos;s data instead of generic stock photos.
+                                  </p>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => handleGenerateChart(idx)}
+                                disabled={sec.isGeneratingChart}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white shadow-xs transition-colors cursor-pointer shrink-0"
+                              >
+                                {sec.isGeneratingChart ? (
+                                  <RotateCw className="w-3.5 h-3.5 animate-spin" />
+                                ) : (
+                                  <BarChart3 className="w-3.5 h-3.5" />
+                                )}
+                                <span>{sec.generatedChart ? "Regenerate Chart" : "Generate Data Chart"}</span>
+                              </button>
+                            </div>
+
+                            {sec.generatedChart && (
+                              <div className="space-y-2.5 pt-1">
+                                <div className="rounded-lg overflow-hidden border border-zinc-200 dark:border-slate-700 bg-white">
+                                  <img
+                                    src={sec.generatedChart.chartUrl}
+                                    alt={sec.generatedChart.altText}
+                                    className="w-full max-h-64 object-contain"
+                                  />
+                                </div>
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-[11px] text-zinc-500 dark:text-slate-400 truncate">
+                                    {sec.generatedChart.title}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleApplyChart(idx)}
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors cursor-pointer shrink-0"
+                                  >
+                                    <Check className="w-3.5 h-3.5" />
+                                    <span>Insert Chart into Section</span>
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {/* Sprint 1: Native Mermaid Diagram Studio for DIAGRAM sections */}
+                        {sec.visualType.toLowerCase() === "diagram" && (
+                          <div className="p-3.5 rounded-xl border border-indigo-500/30 bg-indigo-50/50 dark:bg-indigo-950/20 space-y-3">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <GitBranch className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                                <div>
+                                  <p className="text-xs font-semibold text-zinc-900 dark:text-slate-100">
+                                    Mermaid Diagram Generator (Recommended for Architecture)
+                                  </p>
+                                  <p className="text-[11px] text-zinc-500 dark:text-slate-400">
+                                    Creates a clean, editable Mermaid diagram rendered natively in the Editor.
+                                  </p>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => handleGenerateDiagram(idx)}
+                                disabled={sec.isGeneratingDiagram}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white shadow-xs transition-colors cursor-pointer shrink-0"
+                              >
+                                {sec.isGeneratingDiagram ? (
+                                  <RotateCw className="w-3.5 h-3.5 animate-spin" />
+                                ) : (
+                                  <GitBranch className="w-3.5 h-3.5" />
+                                )}
+                                <span>{sec.generatedDiagram ? "Regenerate Diagram" : "Generate Mermaid Diagram"}</span>
+                              </button>
+                            </div>
+
+                            {sec.generatedDiagram && (
+                              <div className="space-y-2.5 pt-1">
+                                <pre className="p-3 rounded-lg bg-zinc-900 text-slate-100 text-[11px] font-mono overflow-x-auto max-h-44 border border-slate-700">
+                                  {sec.generatedDiagram.mermaidCode}
+                                </pre>
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-[11px] text-zinc-500 dark:text-slate-400 truncate">
+                                    {sec.generatedDiagram.title} ({sec.generatedDiagram.diagramType})
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleApplyDiagram(idx)}
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors cursor-pointer shrink-0"
+                                  >
+                                    <Check className="w-3.5 h-3.5" />
+                                    <span>Insert Diagram into Section</span>
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
+
                         {/* Editable Search Query Bar */}
                         <div className="flex items-center gap-2">
                           <div className="relative flex-1">
@@ -1206,12 +1555,79 @@ export function BatchVisualsModal({
                         </div>
 
                         {/* Candidates Gallery */}
-                        <div className="space-y-1.5">
-                          <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-600 dark:text-slate-300">
-                            <span>Image Candidates ({sec.candidates.length}):</span>
-                            <span className="text-[10px] text-zinc-400 dark:text-slate-500">
-                              Click an image to review and select
-                            </span>
+                        {(() => {
+                          const visibleCandidates = sec.candidates.filter((cand) => {
+                            const candUrl = cand.thumbnailUrl || cand.imageUrl || cand.url;
+                            return Boolean(candUrl) && !failedImageUrls.has(candUrl);
+                          });
+                          const availableProviders = Array.from(
+                            new Set(
+                              visibleCandidates
+                                .map((c) => (c.provider || c.sourceProvider || "").toLowerCase())
+                                .filter(Boolean)
+                            )
+                          );
+                          const filteredCandidates =
+                            sec.providerFilter === "all"
+                              ? visibleCandidates
+                              : visibleCandidates.filter(
+                                  (c) =>
+                                    (c.provider || c.sourceProvider || "").toLowerCase() ===
+                                    sec.providerFilter
+                                );
+
+                          return (
+                        <div className="space-y-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-zinc-600 dark:text-slate-300">
+                            <span>Image Candidates ({filteredCandidates.length}):</span>
+                            <div className="flex flex-wrap items-center gap-1">
+                              {availableProviders.length > 1 && (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setSections((prev) =>
+                                        prev.map((s, i) =>
+                                          i === idx ? { ...s, providerFilter: "all" } : s
+                                        )
+                                      )
+                                    }
+                                    className={`px-2 py-0.5 rounded-full text-[10px] font-medium transition-colors cursor-pointer ${
+                                      sec.providerFilter === "all"
+                                        ? "bg-sky-600 text-white"
+                                        : "bg-zinc-100 dark:bg-slate-800 text-zinc-600 dark:text-slate-300 hover:bg-zinc-200 dark:hover:bg-slate-700"
+                                    }`}
+                                  >
+                                    All
+                                  </button>
+                                  {availableProviders.map((prov) => (
+                                    <button
+                                      key={prov}
+                                      type="button"
+                                      onClick={() =>
+                                        setSections((prev) =>
+                                          prev.map((s, i) =>
+                                            i === idx ? { ...s, providerFilter: prov } : s
+                                          )
+                                        )
+                                      }
+                                      className={`px-2 py-0.5 rounded-full text-[10px] font-medium uppercase transition-colors cursor-pointer ${
+                                        sec.providerFilter === prov
+                                          ? "bg-sky-600 text-white"
+                                          : "bg-zinc-100 dark:bg-slate-800 text-zinc-600 dark:text-slate-300 hover:bg-zinc-200 dark:hover:bg-slate-700"
+                                      }`}
+                                    >
+                                      {prov.replace("_", " ")}
+                                    </button>
+                                  ))}
+                                </>
+                              )}
+                              {availableProviders.length <= 1 && (
+                                <span className="text-[10px] text-zinc-400 dark:text-slate-500">
+                                  Click an image to review and select
+                                </span>
+                              )}
+                            </div>
                           </div>
 
                           {sec.isSearching ? (
@@ -1230,7 +1646,7 @@ export function BatchVisualsModal({
                                 Retry
                               </button>
                             </div>
-                          ) : sec.candidates.length === 0 ? (
+                          ) : filteredCandidates.length === 0 ? (
                             <div className="p-6 text-center bg-zinc-50/50 dark:bg-[#0E1322] rounded-xl border border-dashed border-zinc-200 dark:border-slate-800 space-y-2">
                               <p className="text-xs text-zinc-500 dark:text-slate-400">
                                 {sec.hasSearched
@@ -1259,10 +1675,9 @@ export function BatchVisualsModal({
                             </div>
                           ) : (
                             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
-                              {sec.candidates.map((cand, cIdx) => {
+                              {filteredCandidates.map((cand, cIdx) => {
                                 const isSelected = sec.selectedCandidate?.id === cand.id;
                                 const candUrl = cand.thumbnailUrl || cand.imageUrl || cand.url;
-                                const isBroken = failedImageUrls.has(candUrl);
 
                                 return (
                                   <div
@@ -1274,24 +1689,24 @@ export function BatchVisualsModal({
                                         : "border-zinc-200 dark:border-slate-800 hover:border-sky-500/60 bg-zinc-50 dark:bg-[#121827]"
                                     }`}
                                   >
-                                    {/* Thumbnail Preview with Error Fallback */}
+                                    {/* Thumbnail Preview — broken images auto-hide instead of showing dead placeholders */}
                                     <div className="aspect-video bg-zinc-100 dark:bg-slate-900 relative overflow-hidden flex items-center justify-center">
-                                      {isBroken ? (
-                                        <div className="w-full h-full flex flex-col items-center justify-center p-2 text-zinc-400 dark:text-slate-500 gap-1 bg-zinc-100 dark:bg-slate-900 text-center select-none">
-                                          <ImageIcon className="w-5 h-5 text-zinc-300 dark:text-slate-600" />
-                                          <span className="text-[9px]">Preview unavailable</span>
-                                        </div>
-                                      ) : (
-                                        <img
-                                          src={candUrl}
-                                          alt={cand.alt || cand.title || sec.heading}
-                                          loading="lazy"
-                                          onError={() => {
-                                            setFailedImageUrls((prev) => new Set(prev).add(candUrl));
-                                          }}
-                                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-                                        />
-                                      )}
+                                      <img
+                                        src={candUrl}
+                                        alt={cand.alt || cand.title || sec.heading}
+                                        loading="lazy"
+                                        onError={() => {
+                                          setFailedImageUrls((prev) => new Set(prev).add(candUrl));
+                                          if (isSelected) {
+                                            setSections((prev) =>
+                                              prev.map((s, i) =>
+                                                i === idx ? { ...s, selectedCandidate: null } : s
+                                              )
+                                            );
+                                          }
+                                        }}
+                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                                      />
 
                                       {/* Relevance Score Pill */}
                                       <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded text-[9px] font-bold font-mono bg-black/75 backdrop-blur-xs text-sky-300">
@@ -1324,8 +1739,19 @@ export function BatchVisualsModal({
                                             {cand.width && cand.height ? `${cand.width}×${cand.height}` : "HD"}
                                           </span>
                                           {cand.license && (
-                                            <span className="px-1 py-0.2 rounded text-[8px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 uppercase">
-                                              {cand.license}
+                                            <span
+                                              className={`px-1 py-0.2 rounded text-[8px] font-semibold border uppercase ${
+                                                cand.license === "editorial-verify"
+                                                  ? "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700/70"
+                                                  : "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60"
+                                              }`}
+                                              title={
+                                                cand.license === "editorial-verify"
+                                                  ? "Editorial web image — verify usage rights before publishing"
+                                                  : undefined
+                                              }
+                                            >
+                                              {cand.license === "editorial-verify" ? "Verify Rights" : cand.license}
                                             </span>
                                           )}
                                         </div>
@@ -1351,6 +1777,8 @@ export function BatchVisualsModal({
                             </div>
                           )}
                         </div>
+                          );
+                        })()}
 
                         {/* Alt Text & Single Section Apply Footer */}
                         {sec.selectedCandidate && (

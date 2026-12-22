@@ -333,3 +333,145 @@ export function insertImageIntoTiptapAtAnchor(
     return false;
   }
 }
+
+/**
+ * Inserts or replaces a fenced Mermaid diagram block beneath a section heading in Markdown.
+ */
+export function insertMermaidAtSectionAnchor(
+  markdown: string,
+  heading: string,
+  mermaidCode: string
+): { success: boolean; updatedMarkdown: string; reason?: string } {
+  if (!markdown || !heading || !mermaidCode.trim()) {
+    return { success: false, updatedMarkdown: markdown, reason: "Missing required arguments" };
+  }
+
+  const cleanHeading = heading.trim();
+  const sanitized = sanitizeHeadingSubject(cleanHeading);
+  const fencedBlock = `\`\`\`mermaid\n${mermaidCode.trim()}\n\`\`\``;
+
+  const exactPattern = new RegExp(
+    `(^|\\n)(#{1,6}\\s+[*_~\`]*${escapeRegex(cleanHeading)}[*_~\`]*[:;.\\-–—\\s]*)(?:\\r?\\n|$)`,
+    "i"
+  );
+  const match = markdown.match(exactPattern);
+  if (!match || match.index === undefined) {
+    // Lenient line-by-line fallback
+    const targetNorm = normalizeAnchorText(cleanHeading);
+    const sanitizedNorm = normalizeAnchorText(sanitized);
+    const lines = markdown.split(/\r?\n/);
+    let offset = 0;
+    for (const line of lines) {
+      const m = line.match(/^#{1,6}\s+(.+)$/);
+      if (m) {
+        const lineNorm = normalizeAnchorText(m[1]);
+        if (
+          lineNorm === targetNorm ||
+          (sanitizedNorm.length >= 3 && lineNorm.includes(sanitizedNorm))
+        ) {
+          const afterLine = offset + line.length + 1;
+          const before = markdown.slice(0, offset);
+          const after = markdown.slice(afterLine);
+          const existingMermaid = after.match(/^\s*```mermaid[\s\S]*?```\s*(?:\r?\n)*/i);
+          const nextAfter = existingMermaid
+            ? `${fencedBlock}\n\n${after.slice(existingMermaid[0].length)}`
+            : `${fencedBlock}\n\n${after.trimStart()}`;
+          return {
+            success: true,
+            updatedMarkdown: `${before}${line.trim()}\n\n${nextAfter}`,
+          };
+        }
+      }
+      offset += line.length + 1;
+    }
+    return { success: false, updatedMarkdown: markdown, reason: `Heading "${heading}" not found` };
+  }
+
+  const beforeHeading = markdown.slice(0, match.index + match[1].length);
+  const headingLine = match[2].trim();
+  const after = markdown.slice(match.index + match[0].length);
+  const existingMermaid = after.match(/^\s*```mermaid[\s\S]*?```\s*(?:\r?\n)*/i);
+  const nextAfter = existingMermaid
+    ? `${fencedBlock}\n\n${after.slice(existingMermaid[0].length)}`
+    : `${fencedBlock}\n\n${after.trimStart()}`;
+
+  return {
+    success: true,
+    updatedMarkdown: `${beforeHeading}${headingLine}\n\n${nextAfter}`,
+  };
+}
+
+/**
+ * Inserts or replaces a TipTap Mermaid codeBlock node directly beneath the matching heading.
+ */
+export function insertMermaidIntoTiptapAtAnchor(
+  editor: Editor,
+  heading: string,
+  mermaidCode: string
+): boolean {
+  if (!editor || !heading || !mermaidCode.trim()) return false;
+
+  const targetHeading = heading.trim().toLowerCase();
+  const sanitizedTarget = sanitizeHeadingSubject(heading).toLowerCase();
+  const targetNorm = normalizeAnchorText(heading);
+  const sanitizedNorm = normalizeAnchorText(sanitizedTarget);
+
+  let targetPos: number | null = null;
+  let replaceExistingPos: number | null = null;
+
+  editor.state.doc.descendants((node, pos) => {
+    if (targetPos !== null) return false;
+    if (node.type.name === "heading") {
+      const headingText = (node.textContent || "").trim().toLowerCase();
+      const nodeNorm = normalizeAnchorText(node.textContent || "");
+      const nodeSanitizedNorm = normalizeAnchorText(sanitizeHeadingSubject(node.textContent || ""));
+
+      const isMatch =
+        headingText === targetHeading ||
+        nodeNorm === targetNorm ||
+        nodeSanitizedNorm === sanitizedNorm ||
+        (sanitizedNorm.length >= 3 && nodeNorm.includes(sanitizedNorm)) ||
+        (targetNorm.length >= 3 && nodeNorm.includes(targetNorm));
+
+      if (isMatch) {
+        targetPos = pos + node.nodeSize;
+        const nextNode = editor.state.doc.nodeAt(targetPos);
+        if (
+          nextNode &&
+          nextNode.type.name === "codeBlock" &&
+          String(nextNode.attrs?.language || "").toLowerCase() === "mermaid"
+        ) {
+          replaceExistingPos = targetPos;
+        }
+        return false;
+      }
+    }
+    return true;
+  });
+
+  if (targetPos === null) return false;
+
+  const mermaidNode = {
+    type: "codeBlock",
+    attrs: { language: "mermaid" },
+    content: [{ type: "text", text: mermaidCode.trim() }],
+  };
+
+  try {
+    if (replaceExistingPos !== null) {
+      editor
+        .chain()
+        .focus()
+        .setNodeSelection(replaceExistingPos)
+        .deleteSelection()
+        .insertContentAt(replaceExistingPos, mermaidNode)
+        .run();
+    } else {
+      editor.chain().focus().insertContentAt(targetPos, [mermaidNode]).run();
+    }
+    return true;
+  } catch (err) {
+    console.error("[editorAnchorUtils] Failed to insert mermaid diagram at anchor:", err);
+    return false;
+  }
+}
