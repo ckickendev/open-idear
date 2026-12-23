@@ -7,7 +7,7 @@ import axios from "axios";
 import { BookOpen, Layers, Search, Sparkles } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 export default function SeriesListPage() {
   const [seriesList, setSeriesList] = useState<SeriesInterface[]>([]);
@@ -126,11 +126,11 @@ export default function SeriesListPage() {
                       className="object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-[#161B22] to-[#242B38] flex items-center justify-center">
+                    <div className="w-full h-full bg-gradient-to-br from-primary/10 to-primary/20 flex items-center justify-center">
                       <Layers size={36} className="text-primary/70" />
                     </div>
                   )}
-                  <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-md text-white text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider flex items-center gap-1.5">
+                  <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-md text-white text-2xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wider flex items-center gap-1.5">
                     <BookOpen size={12} />
                     Series
                   </div>

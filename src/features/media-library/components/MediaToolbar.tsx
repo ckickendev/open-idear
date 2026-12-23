@@ -1,9 +1,7 @@
 "use client";
 
-import React from "react";
+import { confirmAction } from "@/components/common/ConfirmHost";
 import {
-  FolderInput,
-  Tag,
   Star,
   Trash2,
   X,
@@ -59,11 +57,13 @@ export function MediaToolbar({
 
       <button
         type="button"
-        onClick={() => {
+        onClick={async () => {
           if (
-            confirm(
-              `Delete ${selectedCount} image${selectedCount === 1 ? "" : "s"}?`
-            )
+            await confirmAction({
+              title: `Delete ${selectedCount} image${selectedCount === 1 ? "" : "s"}?`,
+              confirmLabel: "Delete",
+              variant: "danger",
+            })
           ) {
             onBulkDelete();
           }
@@ -75,7 +75,7 @@ export function MediaToolbar({
       </button>
 
       {/* Close selection */}
-      <button
+      <button aria-label="Clear"
         type="button"
         onClick={onClearSelection}
         className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors cursor-pointer"

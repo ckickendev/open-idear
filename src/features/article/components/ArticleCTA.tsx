@@ -9,7 +9,7 @@
 //  No inline styles or hardcoded colors.
 // =============================================================================
 
-import React from "react";
+import { Sparkles } from "lucide-react";
 import type { CTABlock } from "../types/article.types";
 import { ArrowRight } from "lucide-react";
 import { sanitizeSafeUrl } from "@/lib/security/sanitizeHtml";
@@ -31,7 +31,7 @@ export default function ArticleCTA({ block }: ArticleCTAProps) {
     >
       {/* Optional brand icon / emoji */}
       <div className="ed-cta__icon" aria-hidden="true">
-        🔮
+        <Sparkles size={24} />
       </div>
 
       {/* Heading */}

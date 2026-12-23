@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import type { Editor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
 import { toast } from "sonner";
@@ -14,7 +14,7 @@ import {
   Loader2,
   MessageSquareHeart,
 } from "lucide-react";
-import { api } from "@/lib/api/axios";
+import { runEditorAction } from "@/features/editor/api/editorAction.api";
 import { toEditorHtml } from "@/features/ai/utils/contentTransformer";
 import type { EditorMode } from "../types/editor.types";
 
@@ -91,7 +91,7 @@ export function EditorBubbleCopilot({
     setLoadingText("Continuing writing...");
     try {
       const textBefore = editor.getText().slice(-2000);
-      const res = await api.post("/api/editor/action", {
+      const res = await runEditorAction({
         action: "continue",
         locale: editorLocale,
         context: {
@@ -108,7 +108,7 @@ export function EditorBubbleCopilot({
         editor.chain().focus().insertContent(res.data.data.text).run();
         toast.success("Text generated successfully!");
       } else {
-        toast.error("Failed to generate continuation.");
+        toast.error(res.message || "Failed to generate continuation.");
       }
     } catch (err: any) {
       toast.error(err.message || "Failed to continue writing.");
@@ -143,7 +143,7 @@ export function EditorBubbleCopilot({
     setBubbleView("loading");
     setLoadingText(overrideInstruction ? "Making text sound more natural..." : "Analyzing & rewriting...");
     try {
-      const res = await api.post("/api/editor/action", {
+      const res = await runEditorAction({
         action: "improve",
         locale: editorLocale,
         context: {
@@ -163,7 +163,7 @@ export function EditorBubbleCopilot({
         setImprovedResult(res.data.data);
         setBubbleView("preview-improve");
       } else {
-        toast.error("Failed to improve text.");
+        toast.error(res.message || "Failed to improve text.");
         setBubbleView("menu");
       }
     } catch (err: any) {
@@ -186,7 +186,7 @@ export function EditorBubbleCopilot({
     setBubbleView("loading");
     setLoadingText("Generating example...");
     try {
-      const res = await api.post("/api/editor/action", {
+      const res = await runEditorAction({
         action: "example",
         locale: editorLocale,
         context: {
@@ -209,7 +209,7 @@ export function EditorBubbleCopilot({
         editor.chain().focus().insertContent(html).run();
         toast.success("Example inserted!");
       } else {
-        toast.error("Failed to generate example.");
+        toast.error(res.message || "Failed to generate example.");
       }
     } catch (err: any) {
       toast.error(err.message || "Failed to generate example.");
@@ -222,7 +222,7 @@ export function EditorBubbleCopilot({
     setBubbleView("loading");
     setLoadingText("Reviewing article draft...");
     try {
-      const res = await api.post("/api/editor/action", {
+      const res = await runEditorAction({
         action: "review",
         locale: editorLocale,
         context: {
@@ -239,7 +239,7 @@ export function EditorBubbleCopilot({
         setReviewResult(res.data.data);
         setBubbleView("review-report");
       } else {
-        toast.error("Failed to review article.");
+        toast.error(res.message || "Failed to review article.");
         setBubbleView("menu");
       }
     } catch (err: any) {
@@ -278,9 +278,9 @@ export function EditorBubbleCopilot({
         {/* 2. Selection Menu list */}
         {bubbleView === "menu" && (
           <div className="flex flex-col gap-1 w-48 text-[var(--color-editor-text)] animate-[fade-in_0.1s_ease-out]">
-            <div className="flex items-center justify-between border-b border-[var(--color-editor-border)] pb-1.5 mb-1 text-[10px] uppercase font-semibold tracking-wider text-[var(--color-editor-muted)]">
+            <div className="flex items-center justify-between border-b border-[var(--color-editor-border)] pb-1.5 mb-1 text-2xs uppercase font-semibold tracking-wider text-[var(--color-editor-muted)]">
               <span>Writing Assist</span>
-              <button
+              <button aria-label="Close"
                 type="button"
                 onClick={() => setBubbleView("icon")}
                 className="hover:text-[var(--color-editor-text)] cursor-pointer text-[var(--color-editor-secondary)]"
@@ -313,7 +313,7 @@ export function EditorBubbleCopilot({
               }}
               className="flex items-center gap-2 w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--color-editor-elevated)] transition-colors cursor-pointer"
             >
-              <Wand2 size={12} className="text-indigo-500" />
+              <Wand2 size={12} className="text-blue-500" />
               <span>Improve Text</span>
             </button>
             <button
@@ -373,10 +373,10 @@ export function EditorBubbleCopilot({
         {bubbleView === "input-improve" && (
           <div className="flex flex-col gap-2 w-56 text-[var(--color-editor-text)] animate-[fade-in_0.1s_ease-out]">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] uppercase font-bold text-[var(--color-editor-secondary)]">
-                🪄 Improve Selection
+              <span className="text-2xs uppercase font-bold text-[var(--color-editor-secondary)]">
+                Improve Selection
               </span>
-              <button
+              <button aria-label="Close"
                 type="button"
                 onClick={() => setBubbleView("menu")}
                 className="text-[var(--color-editor-secondary)] hover:text-[var(--color-editor-text)] cursor-pointer"
@@ -400,7 +400,7 @@ export function EditorBubbleCopilot({
             <button
               type="button"
               onClick={() => handleImproveText()}
-              className="py-1 px-3 bg-[var(--color-editor-accent)] hover:opacity-90 text-white rounded font-bold text-[10px] tracking-wide self-end cursor-pointer"
+              className="py-1 px-3 bg-[var(--color-editor-accent)] hover:opacity-90 text-white rounded font-bold text-2xs tracking-wide self-end cursor-pointer"
             >
               Rewrite
             </button>
@@ -411,14 +411,14 @@ export function EditorBubbleCopilot({
         {bubbleView === "preview-improve" && improvedResult && (
           <div className="flex flex-col gap-2 w-64 text-[var(--color-editor-text)] animate-[fade-in_0.15s_ease-out]">
             <div className="flex items-center justify-between border-b border-[var(--color-editor-border)] pb-1">
-              <span className="text-[10px] uppercase font-bold text-[var(--color-editor-secondary)] flex items-center gap-1">
-                🪄 Preview (readability:{" "}
+              <span className="text-2xs uppercase font-bold text-[var(--color-editor-secondary)] flex items-center gap-1">
+                Preview (readability:{" "}
                 {improvedResult.readabilityDelta > 0
                   ? `+${improvedResult.readabilityDelta}`
                   : improvedResult.readabilityDelta}
                 )
               </span>
-              <button
+              <button aria-label="Close"
                 type="button"
                 onClick={() => setBubbleView("menu")}
                 className="text-[var(--color-editor-secondary)] hover:text-[var(--color-editor-text)] cursor-pointer"
@@ -426,14 +426,14 @@ export function EditorBubbleCopilot({
                 <X size={10} />
               </button>
             </div>
-            <p className="text-[10px] font-mono leading-relaxed bg-[var(--color-editor-elevated)] p-2 rounded max-h-28 overflow-y-auto whitespace-pre-wrap border border-[var(--color-editor-border)] text-[var(--color-editor-text)]">
+            <p className="text-2xs font-mono leading-relaxed bg-[var(--color-editor-elevated)] p-2 rounded max-h-28 overflow-y-auto whitespace-pre-wrap border border-[var(--color-editor-border)] text-[var(--color-editor-text)]">
               {improvedResult.improvedText}
             </p>
             <div className="flex gap-2 justify-end">
               <button
                 type="button"
                 onClick={() => setBubbleView("menu")}
-                className="px-2.5 py-1 border border-[var(--color-editor-border)] hover:bg-[var(--color-editor-elevated)] rounded text-[9px] font-bold cursor-pointer text-[var(--color-editor-text)]"
+                className="px-2.5 py-1 border border-[var(--color-editor-border)] hover:bg-[var(--color-editor-elevated)] rounded text-2xs font-bold cursor-pointer text-[var(--color-editor-text)]"
               >
                 Discard
               </button>
@@ -462,7 +462,7 @@ export function EditorBubbleCopilot({
                   }
                   setBubbleView("icon");
                 }}
-                className="px-2.5 py-1 bg-[var(--color-editor-accent)] hover:opacity-90 text-white rounded text-[9px] font-bold cursor-pointer"
+                className="px-2.5 py-1 bg-[var(--color-editor-accent)] hover:opacity-90 text-white rounded text-2xs font-bold cursor-pointer"
               >
                 Replace
               </button>
@@ -474,10 +474,10 @@ export function EditorBubbleCopilot({
         {bubbleView === "input-example" && (
           <div className="flex flex-col gap-2 w-56 text-[var(--color-editor-text)] animate-[fade-in_0.1s_ease-out]">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] uppercase font-bold text-[var(--color-editor-secondary)]">
-                📝 Generate Example
+              <span className="text-2xs uppercase font-bold text-[var(--color-editor-secondary)]">
+                Generate Example
               </span>
-              <button
+              <button aria-label="Close"
                 type="button"
                 onClick={() => setBubbleView("menu")}
                 className="text-[var(--color-editor-secondary)] hover:text-[var(--color-editor-text)] cursor-pointer"
@@ -501,7 +501,7 @@ export function EditorBubbleCopilot({
             <button
               type="button"
               onClick={handleGenerateExample}
-              className="py-1 px-3 bg-[var(--color-editor-accent)] hover:opacity-90 text-white rounded font-bold text-[10px] tracking-wide self-end cursor-pointer"
+              className="py-1 px-3 bg-[var(--color-editor-accent)] hover:opacity-90 text-white rounded font-bold text-2xs tracking-wide self-end cursor-pointer"
             >
               Create
             </button>
@@ -512,10 +512,10 @@ export function EditorBubbleCopilot({
         {bubbleView === "review-report" && reviewResult && (
           <div className="flex flex-col gap-2 w-64 text-[var(--color-editor-text)] animate-[fade-in_0.15s_ease-out]">
             <div className="flex items-center justify-between border-b border-[var(--color-editor-border)] pb-1.5">
-              <span className="text-[10px] uppercase font-bold text-[var(--color-editor-secondary)] flex items-center gap-1">
-                🔍 Peer Review Report
+              <span className="text-2xs uppercase font-bold text-[var(--color-editor-secondary)] flex items-center gap-1">
+                Peer Review Report
               </span>
-              <button
+              <button aria-label="Close"
                 type="button"
                 onClick={() => setBubbleView("icon")}
                 className="text-[var(--color-editor-secondary)] hover:text-[var(--color-editor-text)] cursor-pointer"
@@ -523,10 +523,10 @@ export function EditorBubbleCopilot({
                 <X size={10} />
               </button>
             </div>
-            <div className="space-y-1.5 max-h-44 overflow-y-auto text-[10px] text-[var(--color-editor-text)]">
+            <div className="space-y-1.5 max-h-44 overflow-y-auto text-2xs text-[var(--color-editor-text)]">
               <div className="grid grid-cols-2 gap-1.5 border-b border-[var(--color-editor-border)] pb-1.5 mb-1.5">
                 <div>
-                  <span className="text-[9px] text-[var(--color-editor-secondary)] block">
+                  <span className="text-2xs text-[var(--color-editor-secondary)] block">
                     Grammar
                   </span>
                   <span className="font-bold text-violet-500">
@@ -534,36 +534,36 @@ export function EditorBubbleCopilot({
                   </span>
                 </div>
                 <div>
-                  <span className="text-[9px] text-[var(--color-editor-secondary)] block">
+                  <span className="text-2xs text-[var(--color-editor-secondary)] block">
                     Readability
                   </span>
-                  <span className="font-bold text-indigo-500">
+                  <span className="font-bold text-blue-500">
                     {reviewResult.readabilityScore}/100
                   </span>
                 </div>
               </div>
-              <div className="space-y-1 border-b border-[var(--color-editor-border)] pb-1.5 mb-1.5 text-[9px] text-[var(--color-editor-secondary)]">
+              <div className="space-y-1 border-b border-[var(--color-editor-border)] pb-1.5 mb-1.5 text-2xs text-[var(--color-editor-secondary)]">
                 <div className="flex justify-between">
                   <span>Missing Examples:</span>
                   <span className="font-bold">
-                    {reviewResult.missingExamples ? "⚠️ Yes" : "✅ No"}
+                    {reviewResult.missingExamples ? "Yes" : "No"}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span>Missing Images:</span>
                   <span className="font-bold">
-                    {reviewResult.missingImages ? "⚠️ Yes" : "✅ No"}
+                    {reviewResult.missingImages ? "Yes" : "No"}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span>Missing Conclusion:</span>
                   <span className="font-bold">
-                    {reviewResult.missingConclusion ? "⚠️ Yes" : "✅ No"}
+                    {reviewResult.missingConclusion ? "Yes" : "No"}
                   </span>
                 </div>
               </div>
               <div className="space-y-1">
-                <span className="block font-bold text-[9px] uppercase tracking-wider text-[var(--color-editor-secondary)]">
+                <span className="block font-bold text-2xs uppercase tracking-wider text-[var(--color-editor-secondary)]">
                   Refinements Suggestions
                 </span>
                 {reviewResult.suggestions &&
@@ -580,7 +580,7 @@ export function EditorBubbleCopilot({
                           className="text-amber-500 shrink-0 mt-0.5"
                         />
                         <div>
-                          <span className="font-bold block text-[9px] text-[var(--color-editor-secondary)]">
+                          <span className="font-bold block text-2xs text-[var(--color-editor-secondary)]">
                             [{s.severity.toUpperCase()}] {s.section}
                           </span>
                           <p className="leading-relaxed mt-0.5">{s.message}</p>

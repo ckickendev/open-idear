@@ -377,7 +377,7 @@ export const AIPublisherCard: React.FC<AIPublisherCardProps> = ({
               <h2 className="text-sm font-bold tracking-tight text-foreground">
                 AI Publisher
               </h2>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 border border-violet-200/60 dark:border-violet-800/40">
+              <span className="text-2xs font-semibold px-2 py-0.5 rounded-full bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 border border-violet-200/60 dark:border-violet-800/40">
                 Multi-Agent
               </span>
             </div>

@@ -82,7 +82,7 @@ export function ProductCard({ product }: ProductCardProps) {
             </span>
 
             <span
-              className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium border ${availability.badgeClass}`}
+              className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-2xs font-medium border ${availability.badgeClass}`}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${availability.dotClass}`} />
               {availability.label}
@@ -112,7 +112,7 @@ export function ProductCard({ product }: ProductCardProps) {
         {/* ─── 3. Current Price & Action CTA ────────────────────────────── */}
         <div className="pt-2.5 border-t border-border/50 flex items-end justify-between gap-2">
           <div className="flex flex-col min-w-0">
-            <span className="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider">
+            <span className="text-2xs uppercase font-semibold text-muted-foreground tracking-wider">
               Authoritative Price
             </span>
             <span className="text-base font-extrabold text-foreground tracking-tight truncate">

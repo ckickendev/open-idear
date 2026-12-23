@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useState, useCallback, useEffect } from "react";
+import { confirmAction } from "@/components/common/ConfirmHost";
+import { pressable } from "@/lib/a11y";
+import { useState, useCallback, useEffect } from "react";
 import {
   ArrowLeft,
   Download,
@@ -147,7 +149,7 @@ export function MediaDetailPanel({
         altText: result.altText || "",
         description: result.description || "",
         tags: result.tags || [],
-        model: "gemini-2.0-flash",
+        model: "gemini-3.5-flash-lite",
       });
       toast.success("AI Metadata generated.");
     }
@@ -180,9 +182,12 @@ export function MediaDetailPanel({
       let forceOverwrite = false;
 
       if (hasEdits) {
-        forceOverwrite = confirm(
-          "You have manually edited altText, description, or tags.\n\nOverwrite manually edited fields with new AI analysis?"
-        );
+        forceOverwrite = await confirmAction({
+          title: "Overwrite your manual edits?",
+          message: "You edited the alt text, description or tags. Choose Keep my edits to update only the other fields.",
+          confirmLabel: "Overwrite",
+          cancelLabel: "Keep my edits",
+        });
       }
 
       onUpdate(media._id, { aiStatus: "pending", aiError: null });
@@ -311,22 +316,22 @@ export function MediaDetailPanel({
                 <p className="text-xs font-semibold text-foreground break-all" title={media.originalFilename}>
                   {media.originalFilename}
                 </p>
-                <div className="grid grid-cols-2 gap-2 text-[10px] text-muted-foreground">
+                <div className="grid grid-cols-2 gap-2 text-2xs text-muted-foreground">
                   <div>
-                    <span className="block text-[9px] uppercase tracking-wider text-muted-foreground/60">Dimensions</span>
+                    <span className="block text-2xs uppercase tracking-wider text-muted-foreground/60">Dimensions</span>
                     <span className="font-medium text-foreground">{media.dimensions ? `${media.dimensions.width} × ${media.dimensions.height}px` : "N/A"}</span>
                   </div>
                   <div>
-                    <span className="block text-[9px] uppercase tracking-wider text-muted-foreground/60">File size</span>
+                    <span className="block text-2xs uppercase tracking-wider text-muted-foreground/60">File size</span>
                     <span className="font-medium text-foreground">{formatBytes(media.fileSize)}</span>
                   </div>
                   <div>
-                    <span className="block text-[9px] uppercase tracking-wider text-muted-foreground/60">Provider</span>
+                    <span className="block text-2xs uppercase tracking-wider text-muted-foreground/60">Provider</span>
                     <span className="font-medium text-violet-500 uppercase">{isExternal ? (media._id.split("_")[0] || "external") : (media.provider || "cloudinary")}</span>
                   </div>
                   {media.folder && (
                     <div>
-                      <span className="block text-[9px] uppercase tracking-wider text-muted-foreground/60">Folder</span>
+                      <span className="block text-2xs uppercase tracking-wider text-muted-foreground/60">Folder</span>
                       <span className="font-medium text-foreground flex items-center gap-1">
                         <FolderOpen size={10} className="text-amber-500" />
                         {(media.folder as any).name || "Folder"}
@@ -349,7 +354,7 @@ export function MediaDetailPanel({
                   maxLength={250}
                   disabled={isExternal}
                 />
-                <p className="text-[10px] text-muted-foreground/60 text-right">
+                <p className="text-2xs text-muted-foreground/60 text-right">
                   {altText.length}/250
                 </p>
               </div>
@@ -379,14 +384,14 @@ export function MediaDetailPanel({
                       <Badge
                         key={tag}
                         variant="secondary"
-                        className={`text-[10px] py-0.5 px-1.5 ${isExternal ? "" : "cursor-pointer hover:bg-destructive/20 hover:text-destructive"} transition-colors`}
+                        className={`text-2xs py-0.5 px-1.5 ${isExternal ? "" : "cursor-pointer hover:bg-destructive/20 hover:text-destructive"} transition-colors`}
                         onClick={() => !isExternal && removeTag(tag)}
                       >
                         {tag} {!isExternal && "×"}
                       </Badge>
                     ))
                   ) : (
-                    <span className="text-[10px] text-muted-foreground/60 italic p-0.5">No tags added yet</span>
+                    <span className="text-2xs text-muted-foreground/60 italic p-0.5">No tags added yet</span>
                   )}
                 </div>
                 <Input
@@ -422,7 +427,7 @@ export function MediaDetailPanel({
               )}
 
               {/* Upload History details */}
-              <div className="pt-3 border-t border-border flex flex-col gap-1 text-[10px] text-muted-foreground">
+              <div className="pt-3 border-t border-border flex flex-col gap-1 text-2xs text-muted-foreground">
                 <div className="flex items-center gap-1.5">
                   <Calendar size={10} />
                   <span>Imported: {new Date(media.createdAt).toLocaleString()}</span>
@@ -444,7 +449,7 @@ export function MediaDetailPanel({
               {media.aiMetadata?.prompt && (
                 <div className="p-3 bg-violet-500/5 border border-violet-500/15 rounded-xl space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold text-violet-500 uppercase tracking-wide">AI Generation Provenance</span>
+                    <span className="text-2xs font-bold text-violet-500 uppercase tracking-wide">AI Generation Provenance</span>
                     <button
                       onClick={() => handleCopy(media.aiMetadata!.prompt!, "prov-prompt")}
                       className="text-violet-500 hover:text-violet-600 cursor-pointer"
@@ -453,17 +458,17 @@ export function MediaDetailPanel({
                       {copiedField === "prov-prompt" ? <Check size={10} /> : <Copy size={10} />}
                     </button>
                   </div>
-                  <p className="text-[10px] leading-relaxed text-foreground font-medium bg-[var(--color-editor-surface)]/20 p-2 rounded border">
+                  <p className="text-2xs leading-relaxed text-foreground font-medium bg-[var(--color-editor-surface)]/20 p-2 rounded border">
                     &ldquo;{media.aiMetadata.prompt}&rdquo;
                   </p>
-                  <div className="grid grid-cols-2 gap-2 text-[9px] text-muted-foreground pt-1">
+                  <div className="grid grid-cols-2 gap-2 text-2xs text-muted-foreground pt-1">
                     <div>
-                      <span className="block text-[8px] text-muted-foreground/60 uppercase">Model</span>
+                      <span className="block text-2xs text-muted-foreground/60 uppercase">Model</span>
                       <span className="font-semibold text-foreground">{media.aiMetadata.model || "gemini-imagen"}</span>
                     </div>
                     {media.aiMetadata.negativePrompt && (
                       <div>
-                        <span className="block text-[8px] text-muted-foreground/60 uppercase">Negative Prompt</span>
+                        <span className="block text-2xs text-muted-foreground/60 uppercase">Negative Prompt</span>
                         <span className="font-semibold text-foreground truncate block" title={media.aiMetadata.negativePrompt}>
                           {media.aiMetadata.negativePrompt}
                         </span>
@@ -477,12 +482,12 @@ export function MediaDetailPanel({
               {media.ocrText ? (
                 <div className="border border-border rounded-xl overflow-hidden bg-muted/10">
                   <div className="flex items-center justify-between px-3 py-2 bg-muted/20 border-b border-border">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+                    <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
                       <ImageIcon size={10} /> OCR Text Extract
                     </span>
                     <div className="flex items-center gap-2">
                       {media.ocrConfidence !== undefined && (
-                        <span className="text-[9px] text-emerald-600 dark:text-emerald-400 font-semibold">{media.ocrConfidence}% conf</span>
+                        <span className="text-2xs text-emerald-600 dark:text-emerald-400 font-semibold">{media.ocrConfidence}% conf</span>
                       )}
                       <button
                         onClick={() => handleCopy(media.ocrText!, "ocr")}
@@ -492,12 +497,12 @@ export function MediaDetailPanel({
                       </button>
                     </div>
                   </div>
-                  <div className="p-3 text-[10px] leading-relaxed font-mono max-h-36 overflow-y-auto whitespace-pre-wrap bg-[var(--color-editor-surface)]/10 text-foreground">
+                  <div className="p-3 text-2xs leading-relaxed font-mono max-h-36 overflow-y-auto whitespace-pre-wrap bg-[var(--color-editor-surface)]/10 text-foreground">
                     {media.ocrText}
                   </div>
                 </div>
               ) : !isExternal && (
-                <div className="text-[10px] text-muted-foreground/60 italic text-center p-3 border border-dashed rounded-xl">
+                <div className="text-2xs text-muted-foreground/60 italic text-center p-3 border border-dashed rounded-xl">
                   No OCR text extracted from this image
                 </div>
               )}
@@ -506,32 +511,32 @@ export function MediaDetailPanel({
               {media.aiStatus === "completed" && media.aiMetadata ? (
                 <div className="border border-border rounded-xl overflow-hidden bg-violet-500/5 border-violet-500/10">
                   <div className="flex items-center justify-between px-3 py-2 bg-violet-500/10 border-b border-violet-500/15">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400 flex items-center gap-1">
+                    <span className="text-2xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400 flex items-center gap-1">
                       <Sparkles size={10} /> AI Metadata Cache
                     </span>
                     {media.aiMetadata.confidence !== undefined && (
-                      <span className="text-[9px] text-violet-500 font-semibold">{Math.round(media.aiMetadata.confidence * 100)}% confidence</span>
+                      <span className="text-2xs text-violet-500 font-semibold">{Math.round(media.aiMetadata.confidence * 100)}% confidence</span>
                     )}
                   </div>
                   <div className="p-3 space-y-3">
                     {media.aiMetadata.altText && (
                       <div>
-                        <span className="block text-[8px] uppercase tracking-wider text-muted-foreground/60 mb-0.5">AI Alt Text</span>
-                        <p className="text-[10px] text-foreground leading-normal font-medium bg-[var(--color-editor-surface)]/20 p-1.5 rounded border">{media.aiMetadata.altText}</p>
+                        <span className="block text-2xs uppercase tracking-wider text-muted-foreground/60 mb-0.5">AI Alt Text</span>
+                        <p className="text-2xs text-foreground leading-normal font-medium bg-[var(--color-editor-surface)]/20 p-1.5 rounded border">{media.aiMetadata.altText}</p>
                       </div>
                     )}
                     {media.aiMetadata.description && (
                       <div>
-                        <span className="block text-[8px] uppercase tracking-wider text-muted-foreground/60 mb-0.5">AI Description</span>
-                        <p className="text-[10px] text-foreground leading-normal bg-[var(--color-editor-surface)]/20 p-1.5 rounded border">{media.aiMetadata.description}</p>
+                        <span className="block text-2xs uppercase tracking-wider text-muted-foreground/60 mb-0.5">AI Description</span>
+                        <p className="text-2xs text-foreground leading-normal bg-[var(--color-editor-surface)]/20 p-1.5 rounded border">{media.aiMetadata.description}</p>
                       </div>
                     )}
                     {media.aiMetadata.tags && media.aiMetadata.tags.length > 0 && (
                       <div>
-                        <span className="block text-[8px] uppercase tracking-wider text-muted-foreground/60 mb-1">AI Suggestion Tags</span>
+                        <span className="block text-2xs uppercase tracking-wider text-muted-foreground/60 mb-1">AI Suggestion Tags</span>
                         <div className="flex flex-wrap gap-1 max-h-20 overflow-y-auto">
                           {media.aiMetadata.tags.map((t) => (
-                            <Badge key={t} variant="secondary" className="text-[9px] bg-violet-500/10 text-violet-600 dark:text-violet-400 border-none hover:bg-violet-500/15">
+                            <Badge key={t} variant="secondary" className="text-2xs bg-violet-500/10 text-violet-600 dark:text-violet-400 border-none hover:bg-violet-500/15">
                               {t}
                             </Badge>
                           ))}
@@ -544,7 +549,7 @@ export function MediaDetailPanel({
                 !isExternal && (
                   <div className="flex flex-col items-center justify-center p-4 border border-dashed rounded-xl bg-muted/10 gap-2">
                     <Loader2 size={16} className="animate-spin text-muted-foreground" />
-                    <p className="text-[10px] text-muted-foreground/60 italic text-center">AI analysis job pending or processing...</p>
+                    <p className="text-2xs text-muted-foreground/60 italic text-center">AI analysis job pending or processing...</p>
                   </div>
                 )
               )}
@@ -558,7 +563,7 @@ export function MediaDetailPanel({
                         <AlertTriangle size={12} className="text-rose-500" />
                         <span>AI Generation Failed</span>
                       </div>
-                      <p className="opacity-90 leading-relaxed font-mono text-[9px] break-all max-h-16 overflow-y-auto bg-rose-500/5 p-1 rounded border">
+                      <p className="opacity-90 leading-relaxed font-mono text-2xs break-all max-h-16 overflow-y-auto bg-rose-500/5 p-1 rounded border">
                         {media.aiError || "Unknown error occurred"}
                       </p>
                       <button
@@ -572,7 +577,7 @@ export function MediaDetailPanel({
                             onUpdate(media._id, { aiStatus: "failed", aiError: err.message });
                           }
                         }}
-                        className="flex items-center justify-center gap-1 w-full py-1 rounded bg-rose-500/10 border border-rose-500/20 text-[10px] hover:bg-rose-500/25 transition cursor-pointer"
+                        className="flex items-center justify-center gap-1 w-full py-1 rounded bg-rose-500/10 border border-rose-500/20 text-2xs hover:bg-rose-500/25 transition cursor-pointer"
                       >
                         Retry Background Job
                       </button>
@@ -612,19 +617,19 @@ export function MediaDetailPanel({
               {!isExternal && (
                 <div className="space-y-2 border border-border rounded-xl p-3 bg-[var(--color-editor-surface)]/10">
                   <div className="flex items-center justify-between border-b border-border pb-1.5 mb-1.5">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+                    <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
                       <AlertTriangle size={10} /> Duplicate Detection
                     </span>
-                    <span className="text-[9px] text-muted-foreground/60">Perceptual Hash check</span>
+                    <span className="text-2xs text-muted-foreground/60">Perceptual Hash check</span>
                   </div>
 
                   {isLoadingDuplicates ? (
                     <Skeleton className="h-10 w-full" />
                   ) : duplicates ? (
-                    <div className="space-y-2 text-[10px]">
+                    <div className="space-y-2 text-2xs">
                       <div>
-                        <span className="block text-[8px] text-muted-foreground/60 uppercase">SHA256 file hash</span>
-                        <div className="flex items-center justify-between bg-muted/40 px-2 py-1 rounded font-mono text-[9px] text-foreground">
+                        <span className="block text-2xs text-muted-foreground/60 uppercase">SHA256 file hash</span>
+                        <div className="flex items-center justify-between bg-muted/40 px-2 py-1 rounded font-mono text-2xs text-foreground">
                           <span className="truncate w-44">{duplicates.fileHash}</span>
                           <button
                             onClick={() => handleCopy(duplicates.fileHash, "sha")}
@@ -637,8 +642,8 @@ export function MediaDetailPanel({
 
                       {duplicates.pHash && (
                         <div>
-                          <span className="block text-[8px] text-muted-foreground/60 uppercase">Perceptual Layout Hash (pHash)</span>
-                          <div className="flex items-center justify-between bg-muted/40 px-2 py-1 rounded font-mono text-[9px] text-foreground">
+                          <span className="block text-2xs text-muted-foreground/60 uppercase">Perceptual Layout Hash (pHash)</span>
+                          <div className="flex items-center justify-between bg-muted/40 px-2 py-1 rounded font-mono text-2xs text-foreground">
                             <span>{duplicates.pHash}</span>
                             <button
                               onClick={() => handleCopy(duplicates.pHash, "phash")}
@@ -652,21 +657,21 @@ export function MediaDetailPanel({
 
                       {/* Matching suggestions */}
                       <div className="pt-1.5">
-                        <span className="block text-[8px] text-muted-foreground/60 uppercase mb-1.5">Matching duplicates</span>
+                        <span className="block text-2xs text-muted-foreground/60 uppercase mb-1.5">Matching duplicates</span>
                         {duplicates.matches && duplicates.matches.length > 0 ? (
                           <div className="space-y-1.5">
-                            <p className="text-[9px] text-amber-500 font-semibold flex items-center gap-1">
-                              ⚠️ Found {duplicates.matches.length} matching identical/near layouts:
+                            <p className="text-2xs text-amber-500 font-semibold flex items-center gap-1">
+                              Found {duplicates.matches.length} matching identical/near layouts:
                             </p>
                             <div className="space-y-1 max-h-24 overflow-y-auto">
                               {duplicates.matches.map((m) => (
                                 <div
                                   key={m.mediaId}
-                                  onClick={() => setDetailMedia(m)}
+                                  {...pressable(() => setDetailMedia(m))}
                                   className="flex items-center justify-between p-1.5 bg-rose-500/5 hover:bg-rose-500/10 border border-rose-500/10 rounded cursor-pointer transition-colors"
                                 >
                                   <span className="truncate w-44 font-medium text-foreground">{m.originalFilename}</span>
-                                  <Badge className={`text-[8px] uppercase font-bold border-none ${
+                                  <Badge className={`text-2xs uppercase font-bold border-none ${
                                     m.matchType === "exact"
                                       ? "bg-rose-500/20 text-rose-500"
                                       : "bg-amber-500/20 text-amber-500"
@@ -676,12 +681,12 @@ export function MediaDetailPanel({
                                 </div>
                               ))}
                             </div>
-                            <p className="text-[9px] text-muted-foreground italic leading-normal mt-1">
-                              💡 suggestion: delete near-duplicates to optimize your library storage.
+                            <p className="text-2xs text-muted-foreground italic leading-normal mt-1">
+                              Tip: delete near-duplicates to optimize your library storage.
                             </p>
                           </div>
                         ) : (
-                          <span className="text-[9px] text-emerald-600 dark:text-emerald-400 font-semibold">✓ No duplicates detected in library.</span>
+                          <span className="text-2xs text-emerald-600 dark:text-emerald-400 font-semibold">✓ No duplicates detected in library.</span>
                         )}
                       </div>
                     </div>
@@ -692,10 +697,10 @@ export function MediaDetailPanel({
               {/* Similar Images grid */}
               <div className="space-y-2 border border-border rounded-xl p-3 bg-[var(--color-editor-surface)]/10">
                 <div className="flex items-center justify-between border-b border-border pb-1.5 mb-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+                  <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
                     <ImageIcon size={10} /> Similar Images
                   </span>
-                  <span className="text-[9px] text-muted-foreground/60">Based on tags</span>
+                  <span className="text-2xs text-muted-foreground/60">Based on tags</span>
                 </div>
 
                 {isLoadingSimilar ? (
@@ -711,7 +716,7 @@ export function MediaDetailPanel({
                       return (
                         <div
                           key={sim._id}
-                          onClick={() => setDetailMedia(sim)}
+                          {...pressable(() => setDetailMedia(sim))}
                           className="aspect-square rounded border border-border overflow-hidden bg-muted/20 hover:border-[var(--color-editor-accent)] cursor-pointer transition-all relative group"
                         >
                           <img
@@ -724,18 +729,18 @@ export function MediaDetailPanel({
                     })}
                   </div>
                 ) : (
-                  <span className="text-[9px] text-muted-foreground/60 italic block text-center py-2">No similar tagged assets found</span>
+                  <span className="text-2xs text-muted-foreground/60 italic block text-center py-2">No similar tagged assets found</span>
                 )}
               </div>
 
               {/* Usage stats and links */}
               <div className="space-y-2 border border-border rounded-xl p-3 bg-[var(--color-editor-surface)]/10">
                 <div className="flex items-center justify-between border-b border-border pb-1.5 mb-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+                  <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
                     <ExternalLink size={10} /> Document Usage
                   </span>
                   {usage && (
-                    <span className="text-[10px] text-violet-500 font-bold">{usage.length} {usage.length === 1 ? "time" : "times"} used</span>
+                    <span className="text-2xs text-violet-500 font-bold">{usage.length} {usage.length === 1 ? "time" : "times"} used</span>
                   )}
                 </div>
 
@@ -758,7 +763,7 @@ export function MediaDetailPanel({
                         {u.entity?.published !== undefined && (
                           <Badge
                             variant={u.entity.published ? "default" : "secondary"}
-                            className="ml-auto text-[8px] px-1 py-0 border-none"
+                            className="ml-auto text-2xs px-1 py-0 border-none"
                           >
                             {u.entity.published ? "Published" : "Draft"}
                           </Badge>
@@ -767,7 +772,7 @@ export function MediaDetailPanel({
                     ))}
                   </div>
                 ) : (
-                  <p className="text-[10px] text-muted-foreground/60 italic text-center py-2">
+                  <p className="text-2xs text-muted-foreground/60 italic text-center py-2">
                     This image has not been inserted into any articles yet
                   </p>
                 )}
@@ -779,7 +784,7 @@ export function MediaDetailPanel({
           <div className="flex gap-2 pt-3 border-t border-border">
             <Tooltip>
               <TooltipTrigger asChild>
-                <button
+                <button aria-label="Add or remove favourite"
                   type="button"
                   onClick={() => {
                     onUpdate(media._id, { isFavorite: !media.isFavorite });
@@ -815,7 +820,7 @@ export function MediaDetailPanel({
 
             <Tooltip>
               <TooltipTrigger asChild>
-                <button
+                <button aria-label="Copy link"
                   type="button"
                   onClick={() => {
                     navigator.clipboard.writeText(media.urls.original);
@@ -832,10 +837,10 @@ export function MediaDetailPanel({
             {!isExternal && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <button
+                  <button aria-label="Delete"
                     type="button"
-                    onClick={() => {
-                      if (confirm("Delete this image from library? Original placements in articles will not be broken.")) {
+                    onClick={async () => {
+                      if (await confirmAction({ title: "Delete this image from the library?", message: "Articles that already use it will not break.", confirmLabel: "Delete", variant: "danger" })) {
                         onDelete(media._id);
                       }
                     }}

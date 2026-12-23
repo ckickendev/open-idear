@@ -7,7 +7,6 @@
 //  No client-side JavaScript, no styling, zero runtime overhead.
 // =============================================================================
 
-import React from "react";
 
 export interface JsonLdProps {
   /**

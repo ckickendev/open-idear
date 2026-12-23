@@ -9,7 +9,6 @@
 //  Accessibility: proper <th scope> attributes for both axes.
 // =============================================================================
 
-import React from "react";
 import type { ComparisonBlock } from "../types/article.types";
 
 interface ArticleComparisonTableProps {

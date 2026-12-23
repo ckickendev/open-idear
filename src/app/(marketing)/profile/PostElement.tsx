@@ -8,7 +8,6 @@ import authenticationStore from "@/store/AuthenticationStore";
 import axios from "axios";
 import { toast } from "sonner";
 import { getHeadersToken } from "@/lib/api/axios";
-import { CategoryLinkCustom } from "@/components/common/LinkCustom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -71,7 +70,7 @@ const PostElement = ({ post }: { post: PostInterface }) => {
       <div className="w-2/3 p-5 flex flex-col justify-between">
         <div>
           <Link href={`/post/${post.slug}`} className="block group/title">
-            <h2 className="text-lg font-bold leading-snug mb-2 text-foreground group-hover/title:text-blue-600 transition-colors line-clamp-2">
+            <h2 className="text-lg font-bold leading-snug mb-2 text-foreground group-hover/title:text-primary transition-colors line-clamp-2">
               {post.title}
             </h2>
           </Link>
@@ -122,14 +121,14 @@ const PostElement = ({ post }: { post: PostInterface }) => {
               <button
                 onClick={() => router.push(`/create?id=${post._id}`)}
                 title="Edit post"
-                className="text-muted-foreground hover:text-indigo-600 cursor-pointer p-1.5 rounded-full hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition-colors"
+                className="text-muted-foreground hover:text-blue-600 cursor-pointer p-1.5 rounded-full hover:bg-blue-50 dark:hover:bg-blue-500/10 transition-colors"
               >
                 <Pencil size={16} />
               </button>
             )}
-            <button
+            <button aria-label="Save or unsave"
               onClick={onMarkedPost}
-              className="text-muted-foreground hover:text-blue-600 cursor-pointer p-1.5 rounded-full hover:bg-muted/50 transition-colors"
+              className="text-muted-foreground hover:text-primary cursor-pointer p-1.5 rounded-full hover:bg-muted/50 transition-colors"
             >
               <Bookmark size={18} fill={bookmarked ? "currentColor" : "none"} />
             </button>

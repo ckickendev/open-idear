@@ -1,8 +1,7 @@
 "use client";
-import { ENV } from "@/api/const";
+import { LucideLightbulb, LucideSearch, LucideTarget, LucideTimer } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
-import React, { useEffect, useState, useRef, useCallback } from "react";
-import axios from "axios";
+import { useEffect, useState, useRef } from "react";
 import loadingStore from "@/store/LoadingStore";
 import authenticationStore from "@/store/AuthenticationStore";
 import { courseApi } from "@/features/series/api/course.api";
@@ -23,32 +22,24 @@ import {
   RotateCw,
   Award,
   Check,
-  AlertCircle,
   Sparkles,
   Send,
   Loader2,
   Bot,
   User as UserIcon,
-  Compass,
-  ArrowRight,
   Target,
   TrendingUp,
-  Layers,
-  CheckCircle2,
 } from "lucide-react";
 import BunnyPlayer, { BunnyPlayerRef } from "@/components/video/BunnyPlayer";
 import { sanitizeArticleHtml } from "@/lib/security/sanitizeHtml";
 import { toast } from "sonner";
 import {
-  KnowledgeCheck,
   KnowledgeCheckQuestion,
   KnowledgeCheckAttemptResult,
   SuggestedChapter,
   TutorSession,
   TutorMessage,
-  TutorReference,
   LessonMastery,
-  ObjectiveMastery,
   MasteryLevel,
 } from "@/features/series/types/course.types";
 
@@ -351,7 +342,7 @@ const WatchPage = () => {
         const result: KnowledgeCheckAttemptResult = (res.data as any).data;
         setQuizResult(result);
         if (result.passed) {
-          toast.success(`🎉 Congratulations! You scored ${result.score}% on the check!`);
+          toast.success(`Congratulations! You scored ${result.score}% on the check!`);
         } else {
           toast.info(`You scored ${result.score}%. Review explanations or ask the AI Companion!`);
         }
@@ -429,7 +420,7 @@ const WatchPage = () => {
 
         const isNowCompleted = updatedCompleted.includes(lessonId);
         if (isNowCompleted && action !== "uncomplete") {
-          toast.success("Lesson marked as completed! 🎉");
+          toast.success("Lesson marked as completed!");
         } else if (!isNowCompleted && action === "toggle") {
           toast.info("Lesson marked as uncompleted");
         }
@@ -466,15 +457,15 @@ const WatchPage = () => {
   const getMasteryBadge = (level: MasteryLevel) => {
     switch (level) {
       case "mastered":
-        return { label: "Mastered", color: "bg-emerald-500/15 text-emerald-600 border-emerald-500/30", icon: "🌟" };
+        return { label: "Mastered", color: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30", icon: "●" };
       case "proficient":
-        return { label: "Proficient", color: "bg-indigo-500/15 text-indigo-600 border-indigo-500/30", icon: "🟢" };
+        return { label: "Proficient", color: "bg-blue-500/15 text-primary border-blue-500/30", icon: "●" };
       case "developing":
-        return { label: "Developing", color: "bg-amber-500/15 text-amber-600 border-amber-500/30", icon: "🟡" };
+        return { label: "Developing", color: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30", icon: "●" };
       case "introduced":
-        return { label: "Introduced", color: "bg-blue-500/15 text-blue-600 border-blue-500/30", icon: "🔵" };
+        return { label: "Introduced", color: "bg-blue-500/15 text-primary border-blue-500/30", icon: "●" };
       default:
-        return { label: "Not Started", color: "bg-muted text-muted-foreground border-border", icon: "⚪" };
+        return { label: "Not Started", color: "bg-muted text-muted-foreground border-border", icon: "●" };
     }
   };
 
@@ -634,7 +625,7 @@ const WatchPage = () => {
             )}
 
             {!sidebarOpen && (
-              <button
+              <button aria-label="Open sidebar"
                 onClick={() => setSidebarOpen(true)}
                 className="absolute right-0 top-6 bg-background/80 backdrop-blur-md text-foreground p-2 rounded-l-md hover:bg-background transition-all z-20 cursor-pointer"
               >
@@ -661,7 +652,7 @@ const WatchPage = () => {
                         : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
                     }`}
                   >
-                    <span className="font-mono text-[10px] opacity-80">{ch.timestamp}</span>
+                    <span className="font-mono text-2xs opacity-80">{ch.timestamp}</span>
                     <span className="truncate max-w-[140px]">{ch.title}</span>
                   </button>
                 ))}
@@ -725,7 +716,7 @@ const WatchPage = () => {
                     : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
-                <Sparkles size={14} className="text-indigo-500" />
+                <Sparkles size={14} className="text-blue-500" />
                 AI Learning Companion
               </button>
             </div>
@@ -744,8 +735,8 @@ const WatchPage = () => {
                 {currentLesson.learningObjectives && currentLesson.learningObjectives.length > 0 && (
                   <div className="bg-muted/40 border border-border rounded-xl p-5 max-w-3xl">
                     <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center text-xs">
-                        🎯
+                      <span className="w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-xs">
+                        <LucideTarget size={14} aria-hidden="true" />
                       </span>
                       Learning Objectives
                     </h3>
@@ -764,15 +755,15 @@ const WatchPage = () => {
                 {currentLesson.keyPoints && currentLesson.keyPoints.length > 0 && (
                   <div className="bg-muted/40 border border-border rounded-xl p-5 max-w-3xl">
                     <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-indigo-500/10 text-indigo-600 flex items-center justify-center text-xs">
-                        💡
+                      <span className="w-6 h-6 rounded-lg bg-blue-500/10 text-primary flex items-center justify-center text-xs">
+                        <LucideLightbulb size={14} aria-hidden="true" />
                       </span>
                       Key Takeaways
                     </h3>
                     <ul className="space-y-2">
                       {currentLesson.keyPoints.map((point: string, i: number) => (
                         <li key={i} className="text-xs text-foreground/90 flex items-start gap-2.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 flex-shrink-0" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-1.5 flex-shrink-0" />
                           <span>{point}</span>
                         </li>
                       ))}
@@ -791,7 +782,7 @@ const WatchPage = () => {
                       {currentLesson.concepts?.map((concept: string, i: number) => (
                         <span
                           key={`c-${i}`}
-                          className="text-xs px-2.5 py-1 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 rounded-lg font-medium border border-indigo-200 dark:border-indigo-800"
+                          className="text-xs px-2.5 py-1 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 rounded-lg font-medium border border-blue-200 dark:border-blue-800"
                         >
                           {concept}
                         </span>
@@ -975,7 +966,7 @@ const WatchPage = () => {
                             {resultForQ && (
                               <div className="mt-4 pt-3 border-t border-border/80 text-xs text-foreground/90 leading-relaxed bg-muted/30 p-3 rounded-lg">
                                 <span className="font-bold text-primary block mb-1">
-                                  💡 Detailed Explanation:
+                                  Detailed Explanation:
                                 </span>
                                 {resultForQ.explanation}
                               </div>
@@ -1079,7 +1070,7 @@ const WatchPage = () => {
                                     {obj.objective}
                                   </h5>
                                   <div className="flex items-center gap-2 mt-1.5">
-                                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${badge.color}`}>
+                                    <span className={`text-2xs font-bold px-2 py-0.5 rounded-md border ${badge.color}`}>
                                       {badge.icon} {badge.label}
                                     </span>
                                     <span className="text-[11px] font-mono text-muted-foreground font-semibold">
@@ -1107,7 +1098,7 @@ const WatchPage = () => {
                                   obj.score >= 90
                                     ? "bg-emerald-500"
                                     : obj.score >= 75
-                                    ? "bg-indigo-500"
+                                    ? "bg-blue-500"
                                     : obj.score >= 50
                                     ? "bg-amber-500"
                                     : "bg-blue-500"
@@ -1119,7 +1110,7 @@ const WatchPage = () => {
                             {/* Explainability Bullets */}
                             {obj.explanation && obj.explanation.length > 0 && (
                               <div className="bg-muted/30 border border-border/60 rounded-xl p-3 space-y-1">
-                                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">
+                                <span className="text-2xs font-bold text-muted-foreground uppercase tracking-wider block mb-1">
                                   Learning Evidence:
                                 </span>
                                 {obj.explanation.map((exp, eIdx) => (
@@ -1144,7 +1135,7 @@ const WatchPage = () => {
                 {/* Tutor Header */}
                 <div className="p-4 border-b border-border bg-card/60 flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
                       <Sparkles size={18} />
                     </div>
                     <div>
@@ -1156,7 +1147,7 @@ const WatchPage = () => {
                       </p>
                     </div>
                   </div>
-                  <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+                  <span className="text-2xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                     Grounded AI
                   </span>
                 </div>
@@ -1186,7 +1177,7 @@ const WatchPage = () => {
                           onClick={() => handleSendTutorMessage("Simplify the core concepts of this lesson")}
                           className="p-2.5 text-left text-xs bg-card hover:bg-card/80 border border-border rounded-xl transition-all font-medium text-foreground hover:border-primary/50 cursor-pointer shadow-sm flex items-center gap-2"
                         >
-                          <span>💡</span>
+                          <LucideLightbulb size={14} className="shrink-0 text-primary" aria-hidden="true" />
                           <span className="truncate">Simplify core concepts</span>
                         </button>
                         <button
@@ -1194,7 +1185,7 @@ const WatchPage = () => {
                           onClick={() => handleSendTutorMessage("Give me a real-world example related to this lesson")}
                           className="p-2.5 text-left text-xs bg-card hover:bg-card/80 border border-border rounded-xl transition-all font-medium text-foreground hover:border-primary/50 cursor-pointer shadow-sm flex items-center gap-2"
                         >
-                          <span>🔍</span>
+                          <LucideSearch size={14} className="shrink-0 text-primary" aria-hidden="true" />
                           <span className="truncate">Real-world example</span>
                         </button>
                         <button
@@ -1202,7 +1193,7 @@ const WatchPage = () => {
                           onClick={() => handleSendTutorMessage(`Explain the video clip I am currently watching at minute ${Math.floor(currentTime / 60)}:${(Math.floor(currentTime % 60)).toString().padStart(2, "0")}`, true)}
                           className="p-2.5 text-left text-xs bg-card hover:bg-card/80 border border-border rounded-xl transition-all font-medium text-foreground hover:border-primary/50 cursor-pointer shadow-sm flex items-center gap-2"
                         >
-                          <span>⏱️</span>
+                          <LucideTimer size={14} className="shrink-0 text-primary" aria-hidden="true" />
                           <span className="truncate">Explain current clip</span>
                         </button>
                         <button
@@ -1210,7 +1201,7 @@ const WatchPage = () => {
                           onClick={() => handleSendTutorMessage("What are common pitfalls and best practices for this lesson?")}
                           className="p-2.5 text-left text-xs bg-card hover:bg-card/80 border border-border rounded-xl transition-all font-medium text-foreground hover:border-primary/50 cursor-pointer shadow-sm flex items-center gap-2"
                         >
-                          <span>🎯</span>
+                          <LucideTarget size={14} className="shrink-0 text-primary" aria-hidden="true" />
                           <span className="truncate">Common pitfalls to avoid</span>
                         </button>
                       </div>
@@ -1222,7 +1213,7 @@ const WatchPage = () => {
                         className={`flex gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
                       >
                         {msg.role === "assistant" && (
-                          <div className="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-600 flex items-center justify-center flex-shrink-0 mt-0.5">
+                          <div className="w-7 h-7 rounded-lg bg-blue-500/10 text-primary flex items-center justify-center flex-shrink-0 mt-0.5">
                             <Sparkles size={14} />
                           </div>
                         )}
@@ -1254,7 +1245,7 @@ const WatchPage = () => {
                                       handleSeekChapter(ref.timestampSeconds);
                                     }
                                   }}
-                                  className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md border transition-all cursor-pointer ${
+                                  className={`inline-flex items-center gap-1 text-2xs font-bold px-2 py-0.5 rounded-md border transition-all cursor-pointer ${
                                     typeof ref.timestampSeconds === "number"
                                       ? "bg-primary/10 text-primary border-primary/20 hover:bg-primary/20"
                                       : "bg-muted text-muted-foreground border-border"
@@ -1295,7 +1286,7 @@ const WatchPage = () => {
 
                   {sendingTutor && (
                     <div className="flex gap-3 justify-start items-center text-xs text-muted-foreground">
-                      <div className="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-600 flex items-center justify-center flex-shrink-0">
+                      <div className="w-7 h-7 rounded-lg bg-blue-500/10 text-primary flex items-center justify-center flex-shrink-0">
                         <Sparkles size={14} className="animate-spin" />
                       </div>
                       <div className="p-3 bg-card border border-border rounded-2xl rounded-tl-none shadow-sm flex items-center gap-2">
@@ -1324,7 +1315,7 @@ const WatchPage = () => {
                     disabled={sendingTutor}
                     className="flex-1 bg-muted/40 border border-border rounded-xl px-3.5 py-2 text-xs text-foreground outline-none focus:ring-1 focus:ring-primary"
                   />
-                  <button
+                  <button aria-label="Send"
                     type="submit"
                     disabled={sendingTutor || !tutorInput.trim()}
                     className="p-2.5 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-all disabled:opacity-50 cursor-pointer flex-shrink-0 shadow"
@@ -1358,7 +1349,7 @@ const WatchPage = () => {
                 disabled={completingLessonId === currentLesson._id}
                 className={`flex items-center gap-2 font-bold px-4 py-2 rounded-xl text-xs transition-all cursor-pointer ${
                   completedLessons.includes(currentLesson._id)
-                    ? "bg-emerald-500/15 text-emerald-600 border border-emerald-500/30 hover:bg-emerald-500/25 shadow-sm"
+                    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 shadow-sm"
                     : "bg-muted hover:bg-muted/80 text-foreground border border-border hover:border-emerald-500/40"
                 }`}
                 title="Toggle completion status"
@@ -1400,7 +1391,7 @@ const WatchPage = () => {
       >
         <div className="p-4 border-b border-border flex items-center justify-between text-foreground flex-shrink-0">
           <span className="font-bold text-base">Course Curriculum</span>
-          <button
+          <button aria-label="Close"
             onClick={() => setSidebarOpen(false)}
             className="p-1.5 hover:bg-muted rounded-lg text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
           >
@@ -1479,7 +1470,7 @@ const WatchPage = () => {
                           </div>
 
                           {lesson.isFreePreview && !isEnrolled && (
-                            <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded border border-emerald-200 dark:border-emerald-800 flex-shrink-0">
+                            <span className="text-2xs font-semibold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded border border-emerald-200 dark:border-emerald-800 flex-shrink-0">
                               Free Preview
                             </span>
                           )}

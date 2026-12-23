@@ -211,7 +211,7 @@ export const ArticleProductEmbed: React.FC<ArticleProductEmbedProps> = ({
             />
             <div className="min-w-0">
               {contextualLabel && (
-                <div className="text-[10px] uppercase font-bold tracking-wider text-emerald-600 dark:text-emerald-400 mb-0.5 flex items-center gap-1">
+                <div className="text-2xs uppercase font-bold tracking-wider text-emerald-600 dark:text-emerald-400 mb-0.5 flex items-center gap-1">
                   <Sparkles size={10} />
                   <span>{contextualLabel}</span>
                 </div>
@@ -271,24 +271,24 @@ export const ArticleProductEmbed: React.FC<ArticleProductEmbedProps> = ({
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2 mb-1.5">
             {typeof product.category === "object" && product.category?.name && (
-              <span className="text-[10px] font-medium text-muted-foreground bg-[var(--color-editor-elevated)] px-2 py-0.5 rounded-full">
+              <span className="text-2xs font-medium text-muted-foreground bg-[var(--color-editor-elevated)] px-2 py-0.5 rounded-full">
                 {product.category.name}
               </span>
             )}
 
             {/* Availability status badge */}
             {isOutOfStock ? (
-              <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full flex items-center gap-1">
+              <span className="text-2xs font-medium text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full flex items-center gap-1">
                 <PackageX size={10} />
                 Out of Stock
               </span>
             ) : isSupplierOrder ? (
-              <span className="text-[10px] font-medium text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-full flex items-center gap-1">
+              <span className="text-2xs font-medium text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-full flex items-center gap-1">
                 <Clock size={10} />
                 Supplier Order
               </span>
             ) : (
-              <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full flex items-center gap-1">
+              <span className="text-2xs font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full flex items-center gap-1">
                 <PackageCheck size={10} />
                 Verified & In Stock
               </span>

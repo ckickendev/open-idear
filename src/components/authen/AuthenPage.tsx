@@ -74,7 +74,7 @@ export const AuthenPage = () => {
       <DialogContent
         aria-label="Account authentication"
         showCloseButton={false}
-        className="flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col items-center justify-start overflow-y-auto border-border bg-card p-4 py-12 shadow-xl sm:rounded-xl sm:px-6 lg:px-8"
+        className="flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col items-stretch justify-start gap-0 overflow-y-auto border-border bg-card px-5 py-8 shadow-xl sm:rounded-2xl sm:px-8"
       >
         <DialogTitle className="sr-only">Account authentication</DialogTitle>
         <LoadingComponent isLoading={isLoading} />

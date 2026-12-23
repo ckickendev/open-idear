@@ -1,4 +1,5 @@
 "use client";
+import { confirmAction } from "@/components/common/ConfirmHost";
 import React, { useEffect, useState } from "react";
 import {
   Plus,
@@ -261,7 +262,7 @@ function CourseCard({
   const isPublished = course.status === "published";
 
   const handleDelete = async () => {
-    if (!confirm(`Delete "${course.title}"? It will go to trash.`)) return;
+    if (!(await confirmAction({ title: `Delete "${course.title}"?`, message: "It will go to trash.", confirmLabel: "Delete", variant: "danger" }))) return;
     setDeleting(true);
     await onDelete(course._id);
     setDeleting(false);
@@ -294,8 +295,8 @@ function CourseCard({
           <span
             className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${
               isPublished
-                ? "bg-emerald-100 text-emerald-700"
-                : "bg-yellow-100 text-yellow-700"
+                ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                : "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400"
             }`}
           >
             {isPublished ? "Live" : "Draft"}
@@ -304,7 +305,7 @@ function CourseCard({
         {/* Menu button */}
         <div className="absolute top-2 right-2">
           <div className="relative">
-            <button
+            <button aria-label="More actions"
               onClick={(e) => {
                 e.preventDefault();
                 setMenuOpen(!menuOpen);
@@ -349,7 +350,7 @@ function CourseCard({
                         handleRestore();
                       }}
                       disabled={restoring}
-                      className="w-full flex items-center gap-2 px-3 py-2 text-sm text-emerald-600 hover:bg-emerald-50 transition-colors"
+                      className="w-full flex items-center gap-2 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10 transition-colors"
                     >
                       <RefreshCw size={13} />
                       Restore

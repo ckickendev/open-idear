@@ -16,6 +16,7 @@ export interface SelectableAIModel {
 }
 
 const STORAGE_KEY = "openidear_selected_ai_model";
+const DEFAULT_MODEL = "gemini-helium";
 
 const FALLBACK_MODELS: SelectableAIModel[] = [
   {
@@ -30,23 +31,23 @@ const FALLBACK_MODELS: SelectableAIModel[] = [
     unavailableReason: "Add ANTHROPIC_API_KEY in backend .env",
   },
   {
-    id: "gemini-2.5-pro",
-    label: "Gemini 2.5 Pro",
-    shortLabel: "Gemini 2.5 Pro",
+    id: "gemini-4-carbon",
+    label: "Gemini Carbon",
+    shortLabel: "Gemini Carbon",
     provider: "gemini",
-    badge: "Deep Reasoning",
-    description: "Strong technical depth, long research context, and structured hardware/code analysis.",
+    badge: "Strongest",
+    description: "Deepest reasoning for long, technical or research-heavy articles. Slower, and needs a paid API key.",
     speed: "deep",
     available: true,
   },
   {
-    id: "gemini-3.5-flash",
-    label: "Gemini 3.5 Flash",
-    shortLabel: "Gemini 3.5 Flash",
+    id: "gemini-helium",
+    label: "Gemini Helium",
+    shortLabel: "Gemini Helium",
     provider: "gemini",
-    badge: "Balanced",
-    description: "Fast turnaround with solid structure for everyday drafts and quick iterations.",
-    speed: "fast",
+    badge: "Best Balance",
+    description: "Strong writing at good speed for everyday articles, rewrites and edits.",
+    speed: "balanced",
     available: true,
   },
   {
@@ -62,11 +63,13 @@ const FALLBACK_MODELS: SelectableAIModel[] = [
 ];
 
 function readSavedModel(): string {
-  if (typeof window === "undefined") return "gemini-2.5-pro";
+  if (typeof window === "undefined") return DEFAULT_MODEL;
   try {
-    return localStorage.getItem(STORAGE_KEY) || "gemini-2.5-pro";
+    const saved = localStorage.getItem(STORAGE_KEY);
+    // A saved model that is no longer offered moves to the default
+    return saved && FALLBACK_MODELS.some((m) => m.id === saved) ? saved : DEFAULT_MODEL;
   } catch {
-    return "gemini-2.5-pro";
+    return DEFAULT_MODEL;
   }
 }
 
@@ -82,7 +85,7 @@ interface AIModelState {
 
 export const useAIModel = create<AIModelState>((set, get) => ({
   selectedModel: readSavedModel(),
-  defaultModel: "gemini-2.5-pro",
+  defaultModel: DEFAULT_MODEL,
   models: FALLBACK_MODELS,
   isLoaded: false,
   isLoading: false,

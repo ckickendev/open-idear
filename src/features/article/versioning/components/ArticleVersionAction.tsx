@@ -13,7 +13,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { History, GitCommit, Sparkles, Clock } from "lucide-react";
+import { History, GitCommit } from "lucide-react";
 import authenticationStore from "@/store/AuthenticationStore";
 import { VersionHistoryDrawer } from "./VersionHistoryDrawer";
 import { useTranslation } from "@/app/hook/useTranslation";
@@ -66,7 +66,7 @@ export const ArticleVersionAction: React.FC<ArticleVersionActionProps> = ({
           >
             <History size={20} className="text-primary" />
           </button>
-          <span className="text-[10px] font-mono font-bold text-muted-foreground mt-1">
+          <span className="text-2xs font-mono font-bold text-muted-foreground mt-1">
             v{currentVersion}
           </span>
         </div>
@@ -80,7 +80,7 @@ export const ArticleVersionAction: React.FC<ArticleVersionActionProps> = ({
         >
           <History size={13} className="text-primary" />
           <span>{t("component.article.history", "History")}</span>
-          <span className="ml-1 px-1.5 py-0.2 rounded font-mono text-[10px] bg-background text-muted-foreground border border-border/60">
+          <span className="ml-1 px-1.5 py-0.2 rounded font-mono text-2xs bg-background text-muted-foreground border border-border/60">
             v{currentVersion}
           </span>
         </button>
@@ -94,7 +94,7 @@ export const ArticleVersionAction: React.FC<ArticleVersionActionProps> = ({
         >
           <GitCommit size={13} className="text-primary" />
           <span className="font-mono font-semibold text-primary">v{currentVersion}</span>
-          <span className="text-muted-foreground/60 text-[10px]">·</span>
+          <span className="text-muted-foreground/60 text-2xs">·</span>
           <span className="text-[11px] text-muted-foreground hover:underline">{t("component.article.history", "History")}</span>
         </button>
       )}

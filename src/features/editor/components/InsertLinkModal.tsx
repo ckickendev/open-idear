@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { X } from "lucide-react";
 
 interface InsertLinkModalProps {
@@ -43,7 +43,7 @@ export function InsertLinkModal({
           <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
             Insert Link
           </h3>
-          <button
+          <button aria-label="Close"
             type="button"
             onClick={onClose}
             className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"

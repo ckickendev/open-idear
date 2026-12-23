@@ -343,7 +343,7 @@ function CommentItem({
         {comment.level < 10 && (
           <button
             onClick={() => setShowReplyForm(!showReplyForm)}
-            className="text-blue-500 hover:text-blue-600 cursor-pointer"
+            className="text-blue-500 hover:text-primary cursor-pointer"
           >
             {t("component.comment.reply", "Reply")}
           </button>
@@ -402,7 +402,7 @@ function CommentItem({
 
           {/* Load more replies button */}
           {comment.hasMoreReplies && (
-            <button
+            <button aria-label={t("a11y.close")}
               onClick={() =>
                 // Replies just posted here are not part of the server's page order
                 onLoadMoreReplies(
@@ -410,7 +410,7 @@ function CommentItem({
                   comment.replies.filter((reply) => !reply.isNew).length,
                 )
               }
-              className="load-more-replies mt-2 text-blue-500 hover:text-blue-600 text-sm cursor-pointer"
+              className="load-more-replies mt-2 text-blue-500 hover:text-primary text-sm cursor-pointer"
             >
               {t("component.comment.viewMoreReplies", { count: comment.totalReplies - comment.replies.length }, `View ${comment.totalReplies - comment.replies.length} more replies`)}
             </button>
@@ -460,7 +460,7 @@ function CommentForm({
           value={content}
           onChange={(e) => setContent(e.target.value)}
           placeholder={effectivePlaceholder}
-          className="w-full p-3 border border-border rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-background text-foreground"
+          className="w-full p-3 border border-border rounded-lg resize-none focus:ring-2 focus:ring-primary focus:border-transparent bg-background text-foreground"
           rows={4}
           maxLength={2000}
         />

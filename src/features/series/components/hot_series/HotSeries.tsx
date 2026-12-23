@@ -4,7 +4,6 @@ import React from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
-import axios from "axios";
 import { SeriesInterface } from "@/interfaces/Interface";
 import { SeriesCardSkeleton } from "@/components/ui/Skeletons";
 import { getCachedFeed, setCachedFeed } from "@/lib/cache/feedCache";

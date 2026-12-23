@@ -18,7 +18,7 @@
 //    fully preserved in the studio so users can immediately write more articles.
 // =============================================================================
 
-import React, { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback } from "react";
 import {
   Sparkles,
   Loader2,
@@ -160,7 +160,7 @@ export function ArticleWritingProgress({
                 <div className="space-y-1">
                   <h3 className="font-bold text-base text-foreground flex items-center gap-2">
                     <span>Draft Successfully Generated!</span>
-                    <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                    <span className="text-2xs uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                       Topic Preserved
                     </span>
                   </h3>
@@ -261,7 +261,7 @@ export function ArticleWritingProgress({
           {/* Live Excerpt (during streaming) */}
           {streamChunkText && !isAllCompleted && (
             <div className="p-4 rounded-xl border border-border/60 bg-muted/30 font-mono text-xs text-muted-foreground max-h-36 overflow-y-auto space-y-1">
-              <span className="text-[10px] uppercase font-bold tracking-wider text-primary block">
+              <span className="text-2xs uppercase font-bold tracking-wider text-primary block">
                 Live Writing Stream
               </span>
               <p className="whitespace-pre-wrap leading-relaxed line-clamp-4">

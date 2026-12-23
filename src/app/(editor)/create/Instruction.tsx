@@ -1,5 +1,6 @@
 "use client";
 
+import { LucideCircleCheck, LucideCode, LucideEye, LucidePenLine, LucideSave } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import {
   ChevronRight,
@@ -11,7 +12,6 @@ import {
 } from "lucide-react";
 import { useInstructionStore } from "@/store/useInstruction";
 import authenticationStore from "@/store/AuthenticationStore";
-import Image from "next/image";
 
 const TOTAL_PAGES = 4;
 
@@ -141,7 +141,7 @@ export default function Instruction() {
             <Mascot />
           </div>
           <h2 className="text-2xl font-bold text-[var(--color-editor-text)] mb-2">
-            Welcome to OpenIdear ✨
+            Welcome to OpenIdear
           </h2>
           <p className="text-sm text-[var(--color-editor-secondary)] max-w-md mx-auto">
             A quick tour to help you get the most out of the editor. This only
@@ -220,7 +220,7 @@ export default function Instruction() {
           </div>
           <div className="bg-[var(--color-editor-elevated)] px-6 py-3">
             <p className="text-xs text-[var(--color-editor-muted)] text-center">
-              💡 Tip: You can also drag and drop images directly into the
+              Tip: You can also drag and drop images directly into the
               editor!
             </p>
           </div>
@@ -246,22 +246,22 @@ export default function Instruction() {
         <div className="bg-[var(--color-editor-surface)] rounded-xl p-6 border border-[var(--color-editor-border)] space-y-4">
           {[
             {
-              emoji: "✏️",
+              icon: LucidePenLine,
               title: "Rich Text Editing",
               desc: "Use the toolbar to format text — bold, italic, headings, lists, and more.",
             },
             {
-              emoji: "👁️",
+              icon: LucideEye,
               title: "Live Preview",
               desc: "Toggle Preview mode to see how your post will look when published.",
             },
             {
-              emoji: "💻",
+              icon: LucideCode,
               title: "HTML Mode",
               desc: "Switch to HTML mode for fine-grained control over your content.",
             },
             {
-              emoji: "💾",
+              icon: LucideSave,
               title: "Auto-Save",
               desc: "Your work is automatically saved every few seconds. No more lost drafts!",
             },
@@ -270,7 +270,7 @@ export default function Instruction() {
               key={i}
               className="flex items-start gap-3 p-3 rounded-xl hover:bg-[var(--color-editor-elevated)] transition-colors duration-200"
             >
-              <span className="text-xl flex-shrink-0 mt-0.5">{item.emoji}</span>
+              <item.icon size={20} className="mt-0.5 flex-shrink-0 text-[var(--color-editor-accent)]" aria-hidden="true" />
               <div>
                 <h4 className="text-sm font-semibold text-[var(--color-editor-text)]">
                   {item.title}
@@ -344,7 +344,7 @@ export default function Instruction() {
         </div>
 
         <div className="bg-[var(--color-editor-accent)]/5 rounded-2xl p-6 text-center border border-[var(--color-editor-border)]">
-          <p className="text-2xl mb-2">🎉</p>
+          <LucideCircleCheck size={28} className="mx-auto mb-2 text-[var(--color-editor-success)]" aria-hidden="true" />
           <h3 className="text-lg font-bold text-[var(--color-editor-text)] mb-1">
             You&apos;re all set!
           </h3>

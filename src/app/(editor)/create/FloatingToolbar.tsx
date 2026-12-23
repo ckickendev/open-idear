@@ -223,7 +223,7 @@ const BlockInsertButton: React.FC<BlockInsertButtonProps> = ({ onInsert }) => {
                 <div key={category}>
                   {/* Category header */}
                   <div className="px-3 pt-2.5 pb-1">
-                    <span className="text-[9px] uppercase tracking-widest font-bold text-[var(--color-editor-muted)]/70">
+                    <span className="text-2xs uppercase tracking-widest font-bold text-[var(--color-editor-muted)]/70">
                       {category}
                     </span>
                   </div>

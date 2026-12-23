@@ -10,7 +10,6 @@
 //  - Displays article count, visibility indicator, and title.
 // =============================================================================
 
-import React from "react";
 import Link from "next/link";
 import { Folder, Globe, Lock, Link2, Layers } from "lucide-react";
 import type { CollectionData } from "../types/collection.types";
@@ -28,7 +27,7 @@ export default function CollectionCard({ collection }: CollectionCardProps) {
   return (
     <Link
       href={`/collection/${slug || _id}`}
-      className="group relative flex flex-col rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xs hover:shadow-lg hover:border-indigo-500/40 dark:hover:border-indigo-500/40 transition-all duration-300 overflow-hidden"
+      className="group relative flex flex-col rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xs hover:shadow-lg hover:border-blue-500/40 dark:hover:border-blue-500/40 transition-all duration-300 overflow-hidden"
     >
       {/* ── Preview Collage / Cover Area ── */}
       <div className="relative aspect-16/10 w-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
@@ -74,7 +73,7 @@ export default function CollectionCard({ collection }: CollectionCardProps) {
           </div>
         ) : (
           /* Placeholder Minimal Gradient */
-          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-zinc-800 dark:to-zinc-850 text-indigo-500 dark:text-indigo-400">
+          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-blue-50 to-blue-50 dark:from-zinc-800 dark:to-zinc-850 text-blue-500 dark:text-blue-400">
             <Folder size={36} strokeWidth={1.5} className="opacity-80" />
           </div>
         )}
@@ -91,7 +90,7 @@ export default function CollectionCard({ collection }: CollectionCardProps) {
       {/* ── Collection Info ── */}
       <div className="p-4 flex flex-col flex-1 justify-between">
         <div>
-          <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-1">
+          <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors line-clamp-1">
             {title}
           </h3>
           {collection.description ? (
@@ -99,7 +98,7 @@ export default function CollectionCard({ collection }: CollectionCardProps) {
               {collection.description}
             </p>
           ) : (
-            <p className="text-xs text-zinc-400 dark:text-zinc-500 italic mt-1">
+            <p className="text-xs text-zinc-500 dark:text-zinc-500 italic mt-1">
               No description added.
             </p>
           )}
@@ -113,7 +112,7 @@ export default function CollectionCard({ collection }: CollectionCardProps) {
               {articleCount} {articleCount === 1 ? "article" : "articles"}
             </span>
           </span>
-          <span className="text-indigo-600 dark:text-indigo-400 font-semibold group-hover:underline">
+          <span className="text-blue-600 dark:text-blue-400 font-semibold group-hover:underline">
             View Collection &rarr;
           </span>
         </div>

@@ -17,20 +17,20 @@ export default function NotFoundPage() {
   return (
     <div className="min-h-screen relative flex flex-col items-center justify-center p-6 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 overflow-hidden">
       {/* Abstract Background Shapes */}
-      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-indigo-500/10 blur-[120px] pointer-events-none mix-blend-screen" />
+      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-blue-500/10 blur-[120px] pointer-events-none mix-blend-screen" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-violet-500/10 blur-[120px] pointer-events-none mix-blend-screen" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60%] h-[60%] rounded-full bg-indigo-900/10 blur-[180px] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60%] h-[60%] rounded-full bg-blue-900/10 blur-[180px] pointer-events-none" />
 
       {/* Main Content Container - Glassmorphism */}
       <div className="relative z-10 w-full max-w-xl p-10 md:p-14 bg-background/5 backdrop-blur-xl border border-white/10 shadow-2xl rounded-3xl text-center flex flex-col items-center">
         {/* Icon Container with Pulse + Spin effect */}
         <div className="relative flex items-center justify-center mb-8">
           <div
-            className="absolute w-32 h-32 bg-indigo-500/20 rounded-full animate-ping"
+            className="absolute w-32 h-32 bg-blue-500/20 rounded-full animate-ping"
             style={{ animationDuration: "3s" }}
           />
           <div className="absolute w-40 h-40 bg-violet-500/10 rounded-full animate-pulse" />
-          <div className="relative z-10 w-24 h-24 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-full flex items-center justify-center shadow-lg shadow-indigo-500/30">
+          <div className="relative z-10 w-24 h-24 bg-gradient-to-br from-blue-500 to-violet-600 rounded-full flex items-center justify-center shadow-lg shadow-blue-500/30">
             <Compass
               className="w-12 h-12 text-white animate-spin"
               strokeWidth={1.5}
@@ -63,7 +63,7 @@ export default function NotFoundPage() {
 
           <button
             onClick={() => router.push("/")}
-            className="group relative flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 text-white font-medium rounded-full transition-all duration-300 shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+            className="group relative flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-blue-500 to-violet-600 hover:from-blue-400 hover:to-violet-500 text-white font-medium rounded-full transition-all duration-300 shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
           >
             <Home className="w-4 h-4 transition-transform group-hover:scale-110" />
             <span>Return Home</span>

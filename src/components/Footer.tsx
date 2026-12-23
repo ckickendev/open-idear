@@ -10,7 +10,7 @@ export default function Footer() {
     <footer className="px-3 mx-auto pt-4 lg:px-9 border-t border-border bg-card flex justify-center items-center flex-col">
       <div className="container px-4 grid gap-10 row-gap-6 mb-8 sm:grid-cols-2 lg:grid-cols-4">
         <div className="sm:col-span-2">
-          <a href="#" className="inline-flex items-center">
+          <a href={lang === "vi" ? "/vi" : "/"} className="inline-flex items-center">
             <Logo className="w-30 mr-2" />
             <span className="text-xl font-bold tracking-wide text-foreground uppercase">
               OpenIdear
@@ -28,19 +28,19 @@ export default function Footer() {
             {t("component.footer.hotcourse")}
           </p>
           <a
-            href={lang === "vi" ? "/vi/courses" : "/courses"}
+            href={"/courses"}
             className="text-muted-foreground hover:text-foreground transition-colors"
           >
             {lang === "vi" ? "Lộ trình Docker & Kubernetes" : "Docker & Kubernetes Roadmap"}
           </a>
           <a
-            href={lang === "vi" ? "/vi/courses" : "/courses"}
+            href={"/courses"}
             className="text-muted-foreground hover:text-foreground transition-colors"
           >
             {lang === "vi" ? "Lập trình Web Hiện đại" : "Modern Web Development"}
           </a>
           <a
-            href={lang === "vi" ? "/vi/courses" : "/courses"}
+            href={"/courses"}
             className="text-muted-foreground hover:text-foreground transition-colors"
           >
             {lang === "vi" ? "Trí tuệ Nhân tạo & Machine Learning" : "Artificial Intelligence & ML"}
@@ -49,13 +49,13 @@ export default function Footer() {
             {t("component.footer.hottoppic")}
           </p>
           <a
-            href={lang === "vi" ? "/vi/category/build-pc" : "/category/build-pc"}
+            href={"/category/build-pc"}
             className="text-muted-foreground hover:text-foreground transition-colors"
           >
             {lang === "vi" ? "Build PC & Phần cứng" : "Build PC & Hardware"}
           </a>
           <a
-            href={lang === "vi" ? "/vi/category/lap-trinh" : "/category/lap-trinh"}
+            href={"/category/lap-trinh"}
             className="text-muted-foreground hover:text-foreground transition-colors"
           >
             {lang === "vi" ? "Lập trình & Thuật toán" : "Programming & Algorithms"}
@@ -73,15 +73,6 @@ export default function Footer() {
             {t("component.footer.ava")}
           </p>
           <div className="flex items-center gap-1 px-2">
-            <a href="#" className="w-full">
-              <Image
-                src="https://upload.wikimedia.org/wikipedia/commons/6/67/App_Store_%28iOS%29.svg"
-                alt="Appstore Button OpenIdear"
-                width={40}
-                height={40}
-                className="h-8 w-auto"
-              />
-            </a>
             <a
               className="w-full"
               href="https://www.youtube.com/channel/UCo8tEi6SrGFP8XG9O0ljFgA"
@@ -110,8 +101,7 @@ export default function Footer() {
           <div className="flex">
             <p className="mr-1 text-muted-foreground">Email:</p>
             <a
-              href="#"
-              title="send email"
+              href="mailto:opentrashtech@gmail.com"
               className="text-primary hover:underline"
             >
               opentrashtech@gmail.com

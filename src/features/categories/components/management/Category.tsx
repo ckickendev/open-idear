@@ -212,7 +212,7 @@ const Category = () => {
         </div>
         <button
           onClick={() => openModal("add")}
-          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition-all shadow-sm rounded-lg cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-primary-foreground bg-primary hover:bg-primary/90 active:scale-95 transition-all shadow-sm rounded-lg cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary"
         >
           <Plus size={16} />
           {t("management.category.add")}
@@ -285,26 +285,26 @@ const Category = () => {
             <div className="hidden sm:block overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="bg-muted/30/80 border-b border-border">
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider w-12">
+                  <tr className="bg-muted/50 border-b border-border">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider w-12">
                       #
                     </th>
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       {t("management.category.name")}
                     </th>
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider hidden lg:table-cell">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider hidden lg:table-cell">
                       {t("management.category.description")}
                     </th>
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       {t("management.category.background_image")}
                     </th>
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       {t("management.category.postCount")}
                     </th>
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider hidden lg:table-cell">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider hidden lg:table-cell">
                       {t("management.category.createDate")}
                     </th>
-                    <th className="px-6 py-3.5 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       {t("management.category.action")}
                     </th>
                   </tr>
@@ -313,12 +313,12 @@ const Category = () => {
                   {currentCategories.map((category, index) => (
                     <tr
                       key={category._id}
-                      className="hover:bg-muted/30/50 transition-colors duration-100"
+                      className="hover:bg-muted/50 transition-colors duration-100"
                     >
-                      <td className="px-6 py-4 text-sm text-muted-foreground font-medium">
+                      <td className="px-4 py-3.5 text-sm text-muted-foreground font-medium">
                         {startIndex + index + 1}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3.5">
                         <div className="text-sm font-medium text-foreground">
                           {category.name}
                         </div>
@@ -326,12 +326,12 @@ const Category = () => {
                           {category.description}
                         </div>
                       </td>
-                      <td className="px-6 py-4 hidden lg:table-cell">
-                        <div className="text-sm text-muted-foreground max-w-xs truncate">
+                      <td className="px-4 py-3.5 hidden lg:table-cell">
+                        <div className="text-sm text-muted-foreground max-w-[16rem] truncate">
                           {category.description}
                         </div>
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3.5">
                         <a
                           href={
                             category.background_image ||
@@ -344,22 +344,22 @@ const Category = () => {
                           <Eye size={14} /> View
                         </a>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td className="px-4 py-3.5 whitespace-nowrap">
                         <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary">
-                          {category.postCount ?? 0} articles
+                          {category.postCount ?? 0} {category.postCount === 1 ? "article" : "articles"}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-sm text-muted-foreground hidden lg:table-cell whitespace-nowrap">
+                      <td className="px-4 py-3.5 text-sm text-muted-foreground hidden lg:table-cell whitespace-nowrap">
                         {convertDate(category.createdAt)}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3.5">
                         <div className="flex items-center justify-end gap-1">
                           {listStatus === "trash" ? (
                             <button
                               onClick={() =>
                                 handleRestoreCategory(category._id)
                               }
-                              className="px-3 py-1.5 rounded-lg bg-indigo-50 text-admin-primary hover:bg-admin-primary hover:text-white transition-colors font-medium text-xs whitespace-nowrap"
+                              className="px-3 py-1.5 rounded-lg bg-primary/10 text-admin-primary hover:bg-admin-primary hover:text-white transition-colors font-medium text-xs whitespace-nowrap"
                               title="Restore"
                             >
                               Restore
@@ -368,7 +368,7 @@ const Category = () => {
                             <>
                               <button
                                 onClick={() => openModal("edit", category)}
-                                className="p-2 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 transition-colors cursor-pointer"
+                                className="p-2 rounded-lg text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/60 transition-colors cursor-pointer"
                                 title="Edit"
                               >
                                 <Edit size={16} />
@@ -395,7 +395,7 @@ const Category = () => {
               {currentCategories.map((category, index) => (
                 <div
                   key={category._id}
-                  className="p-4 hover:bg-muted/30/50 transition-colors"
+                  className="p-4 hover:bg-muted/50 transition-colors"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex-1 min-w-0">
@@ -407,7 +407,7 @@ const Category = () => {
                       </p>
                       <div className="flex items-center gap-2 mt-1.5">
                         <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-primary/10 text-primary">
-                          {category.postCount ?? 0} articles
+                          {category.postCount ?? 0} {category.postCount === 1 ? "article" : "articles"}
                         </span>
                         <span className="text-xs text-muted-foreground">
                           {convertDate(category.createdAt)}
@@ -418,7 +418,7 @@ const Category = () => {
                       {listStatus === "trash" ? (
                         <button
                           onClick={() => handleRestoreCategory(category._id)}
-                          className="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-600 hover:text-white transition-colors font-medium text-xs whitespace-nowrap cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-primary/10 text-primary hover:bg-blue-600 hover:text-white transition-colors font-medium text-xs whitespace-nowrap cursor-pointer"
                         >
                           Restore
                         </button>
@@ -426,7 +426,7 @@ const Category = () => {
                         <>
                           <button
                             onClick={() => openModal("edit", category)}
-                            className="p-2 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 transition-colors cursor-pointer"
+                            className="p-2 rounded-lg text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/60 transition-colors cursor-pointer"
                             title="Edit"
                           >
                             <Edit size={16} />
@@ -473,13 +473,13 @@ const Category = () => {
             onClick={closeModal}
           />
           <div className="relative bg-background rounded-xl shadow-xl w-full max-w-md animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-border">
+            <div className="flex items-center justify-between px-4 py-3.5 border-b border-border">
               <h3 className="text-lg font-semibold text-foreground">
                 {modalType === "add"
                   ? "Add new category"
                   : "Edit category"}
               </h3>
-              <button
+              <button aria-label={t("a11y.close")}
                 onClick={closeModal}
                 className="p-1.5 rounded-lg text-muted-foreground hover:text-muted-foreground hover:bg-muted transition-colors"
               >
@@ -529,7 +529,7 @@ const Category = () => {
                 />
               </div>
             </div>
-            <div className="flex items-center justify-end gap-3 px-6 py-4 bg-muted/30 rounded-b-xl border-t border-border">
+            <div className="flex items-center justify-end gap-3 px-4 py-3.5 bg-muted/30 rounded-b-xl border-t border-border">
               <button
                 onClick={closeModal}
                 className="px-4 py-2 text-sm font-medium text-foreground/80 bg-background border border-border rounded-lg hover:bg-muted/30 transition-colors"
@@ -540,7 +540,7 @@ const Category = () => {
                 onClick={
                   modalType === "add" ? handleAddCategory : handleEditCategory
                 }
-                className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition-all shadow-sm rounded-lg cursor-pointer"
+                className="px-4 py-2 text-sm font-semibold text-primary-foreground bg-primary hover:bg-primary/90 active:scale-95 transition-all shadow-sm rounded-lg cursor-pointer"
               >
                 {modalType === "add" ? "Add new" : "Update"}
               </button>

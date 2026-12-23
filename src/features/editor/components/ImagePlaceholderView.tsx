@@ -23,7 +23,6 @@ import {
   Check,
   RotateCw,
   ImageIcon,
-  Lightbulb,
   Box,
   Compass,
   Layers,
@@ -36,7 +35,6 @@ import {
   Split,
   Code,
   ChevronDown,
-  ArrowRight,
   Palette,
   Trash2,
 } from "lucide-react";
@@ -79,14 +77,14 @@ const VISUAL_TYPE_CONFIG: Record<
   illustration: {
     label: "AI Illustration",
     icon: Sparkles,
-    color: "text-indigo-600 dark:text-indigo-400",
-    badgeBg: "bg-indigo-50 dark:bg-indigo-950/60 border-indigo-200 dark:border-indigo-800/60",
+    color: "text-blue-600 dark:text-blue-400",
+    badgeBg: "bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800/60",
   },
   screenshot: {
     label: "Screenshot",
     icon: Monitor,
-    color: "text-sky-600 dark:text-sky-400",
-    badgeBg: "bg-sky-50 dark:bg-sky-950/60 border-sky-200 dark:border-sky-800/60",
+    color: "text-blue-600 dark:text-blue-400",
+    badgeBg: "bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800/60",
   },
   product: {
     label: "Product Photo",
@@ -445,7 +443,7 @@ export function ImagePlaceholderView({
               handleDelete();
             }}
             title="Dismiss visual placeholder"
-            className="p-1 rounded-md text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+            className="p-1 rounded-md text-muted-foreground hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -466,14 +464,14 @@ export function ImagePlaceholderView({
             {/* Progress bar */}
             <div className="h-1.5 w-full bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-violet-500 to-indigo-500 transition-all duration-700 ease-out"
+                className="h-full bg-gradient-to-r from-violet-500 to-blue-500 transition-all duration-700 ease-out"
                 style={{
                   width: loadingStep === 0 ? "35%" : loadingStep === 1 ? "75%" : "95%",
                 }}
               />
             </div>
 
-            <p className="text-center text-[11px] text-zinc-400 font-mono truncate px-4">
+            <p className="text-center text-[11px] text-muted-foreground font-mono truncate px-4">
               &ldquo;{rawBasePrompt}&rdquo; • {selectedPreset.toUpperCase()}
             </p>
 
@@ -500,7 +498,7 @@ export function ImagePlaceholderView({
                 alt={generatedAsset.alt || rawBasePrompt}
                 className="max-h-72 w-full object-contain rounded-lg shadow-sm"
               />
-              <div className="absolute top-2 left-2 flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-black/60 backdrop-blur-sm text-white border border-white/10">
+              <div className="absolute top-2 left-2 flex items-center gap-1.5 px-2 py-0.5 rounded-md text-2xs font-semibold bg-black/60 backdrop-blur-sm text-white border border-white/10">
                 <span className="uppercase tracking-wider">{selectedPreset}</span>
                 {generatedAsset.isReused && (
                   <span className="text-emerald-400 font-mono">• Reused Match</span>
@@ -634,7 +632,7 @@ export function ImagePlaceholderView({
             <div className="p-3.5 rounded-lg bg-white/90 dark:bg-[#0E1424] border border-zinc-200/80 dark:border-slate-800 shadow-xs space-y-2.5">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                  <span className="text-2xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-500">
                     Recommended:
                   </span>
                   <div
@@ -643,7 +641,7 @@ export function ImagePlaceholderView({
                     <ActiveVisualIcon className={`w-3.5 h-3.5 ${activeVisualConfig.color}`} />
                     <span className={activeVisualConfig.color}>[{activeVisualConfig.label}]</span>
                   </div>
-                  <span className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500">
+                  <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-500">
                     {Math.round((recommendation.confidence || 0.85) * 100)}% match
                   </span>
                 </div>
@@ -674,7 +672,7 @@ export function ImagePlaceholderView({
               {/* Visual Types Selector Bar (When Choose Another is open) */}
               {showTypeSelector && (
                 <div className="pt-2 border-t border-zinc-200/60 dark:border-zinc-800/60 animate-in fade-in-50 duration-150">
-                  <span className="block text-[11px] font-medium text-zinc-400 mb-1.5">
+                  <span className="block text-[11px] font-medium text-muted-foreground mb-1.5">
                     Select alternative visual type:
                   </span>
                   <div className="flex items-center gap-1.5 flex-wrap">
@@ -714,7 +712,7 @@ export function ImagePlaceholderView({
             {/* Subject preview */}
             {rawBasePrompt && (
               <div className="flex items-baseline gap-2 text-xs">
-                <span className="text-zinc-400 font-medium shrink-0">Subject:</span>
+                <span className="text-muted-foreground font-medium shrink-0">Subject:</span>
                 <span className="text-zinc-800 dark:text-zinc-200 font-medium break-words truncate">
                   &ldquo;{rawBasePrompt}&rdquo;
                 </span>
@@ -723,7 +721,7 @@ export function ImagePlaceholderView({
 
             {/* Technical Style Presets Selector */}
             <div className="pt-1">
-              <label className="block text-[11px] font-medium text-zinc-400 mb-1.5">
+              <label className="block text-[11px] font-medium text-muted-foreground mb-1.5">
                 Technical Style Preset:
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">

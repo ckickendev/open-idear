@@ -28,7 +28,7 @@ export const HTMLRenderer: React.FC<HTMLRendererProps> = ({
   const safeHtml = useMemo(() => {
     const sanitized = sanitizeArticleHtml(html);
     if (!sanitized) {
-      return "<p class='text-gray-400 italic'>No content available.</p>";
+      return "<p class='text-muted-foreground italic'>No content available.</p>";
     }
     return sanitized;
   }, [html]);

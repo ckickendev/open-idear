@@ -7,7 +7,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Cpu, ZoomIn } from "lucide-react";
+import { Cpu } from "lucide-react";
 import type { ShopProductImage } from "../../types/shop.types";
 
 interface ProductGalleryProps {

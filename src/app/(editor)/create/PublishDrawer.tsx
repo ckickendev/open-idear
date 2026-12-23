@@ -4,20 +4,12 @@ import React, { useState, useEffect } from "react";
 import {
   X,
   ChevronDown,
-  ChevronUp,
   Plus,
   Send,
-  Sparkles,
-  Wand2,
-  Loader2,
-  Image as ImageIcon,
   ChevronRight,
   Upload,
   Trash2,
   CheckCircle2,
-  Palette,
-  Eye,
-  RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
 import ImageUpload from "./ImageUpload";
@@ -251,7 +243,7 @@ const PublishDrawer: React.FC<PublishDrawerProps> = ({
                 {activeLocale === "vi" ? "🇻🇳 Tiếng Việt" : "🇺🇸 English"}
               </span>
               {isPublished && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
+                <span className="px-2 py-0.5 rounded-full text-2xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
                   {t("editor.header.published_btn")}
                 </span>
               )}
@@ -293,7 +285,7 @@ const PublishDrawer: React.FC<PublishDrawerProps> = ({
               <React.Fragment key={step.label}>
                 <div className="flex items-center gap-1.5">
                   <div
-                    className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold transition-colors duration-200 ${
+                    className={`w-5 h-5 rounded-full flex items-center justify-center text-2xs font-bold transition-colors duration-200 ${
                       step.done
                         ? "bg-[var(--color-editor-success)]/15 text-[var(--color-editor-success)]"
                         : "bg-[var(--color-editor-elevated)] text-[var(--color-editor-muted)]"
@@ -301,7 +293,7 @@ const PublishDrawer: React.FC<PublishDrawerProps> = ({
                   >
                     {step.done ? "✓" : i + 1}
                   </div>
-                  <span className={`text-[10px] font-medium ${step.done ? "text-[var(--color-editor-success)]" : "text-[var(--color-editor-muted)]"}`}>
+                  <span className={`text-2xs font-medium ${step.done ? "text-[var(--color-editor-success)]" : "text-[var(--color-editor-muted)]"}`}>
                     {step.label}
                   </span>
                 </div>
@@ -399,7 +391,7 @@ const PublishDrawer: React.FC<PublishDrawerProps> = ({
                         key={preset.id}
                         type="button"
                         onClick={() => onBackgroundChange?.(preset.value)}
-                        className={`h-8 rounded-lg text-[10px] font-medium px-2 flex items-center justify-center transition-all cursor-pointer border ${
+                        className={`h-8 rounded-lg text-2xs font-medium px-2 flex items-center justify-center transition-all cursor-pointer border ${
                           isSelected
                             ? "border-[var(--color-editor-accent)] ring-2 ring-[var(--color-editor-accent)]/30 text-white font-bold"
                             : "border-[var(--color-editor-border)] text-[var(--color-editor-text)] hover:border-[var(--color-editor-secondary)]"
@@ -460,7 +452,7 @@ const PublishDrawer: React.FC<PublishDrawerProps> = ({
                       <span className="text-xs font-semibold text-[var(--color-editor-text)]">
                         {t("editor.publish_drawer.background_upload_btn")}
                       </span>
-                      <button
+                      <button aria-label={t("a11y.close")}
                         type="button"
                         onClick={() => setShowUploadBg(false)}
                         className="text-xs text-[var(--color-editor-muted)] hover:text-[var(--color-editor-text)] cursor-pointer"
@@ -494,7 +486,7 @@ const PublishDrawer: React.FC<PublishDrawerProps> = ({
                   <span className="relative z-10 text-xs font-bold text-white drop-shadow-md truncate">
                     Preview: {initialTopic || "Post Header Title"}
                   </span>
-                  <span className="relative z-10 text-[10px] text-white/80 drop-shadow-xs line-clamp-1">
+                  <span className="relative z-10 text-2xs text-white/80 drop-shadow-xs line-clamp-1">
                     {description || "Article preview on custom background..."}
                   </span>
                 </div>
@@ -698,7 +690,7 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
           )}
         </h3>
         {subtitle && (
-          <span className="text-[10px] text-[var(--color-editor-muted)] font-medium uppercase tracking-wider">
+          <span className="text-2xs text-[var(--color-editor-muted)] font-medium uppercase tracking-wider">
             {subtitle}
           </span>
         )}

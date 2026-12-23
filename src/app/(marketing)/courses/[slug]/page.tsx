@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { Check, Star, User } from "lucide-react";
 import { serverFetch } from "@/lib/api/serverFetch";
 import { CourseCurriculum } from "./CourseCurriculum";
 import { CourseSidebarAction } from "./CourseSidebarAction";
 import { Course } from "./types";
+import T from "@/components/common/T";
 
 interface CoursePageProps {
   params: Promise<{ slug: string }>;
@@ -73,7 +74,7 @@ export async function generateMetadata({
     openGraph: {
       title: `${course.title} | OpenIdear Courses`,
       description: course.description,
-      images: course.thumbnail?.url ? [course.thumbnail.url] : ["/banner/course-default.webp"],
+      images: course.thumbnail?.url ? [course.thumbnail.url] : ["/banner/banner_standard.png"],
     },
   };
 }
@@ -88,26 +89,9 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
     notFound();
   }
 
-  const whatYouWillLearn =
-    course.whatYouWillLearn && course.whatYouWillLearn.length > 0
-      ? course.whatYouWillLearn
-      : [
-          "Xây dựng tư duy tài chính cá nhân đúng đắn và kế hoạch hưu trí độc lập",
-          "Hiểu rõ cơ chế hoạt động của thị trường chứng khoán, cổ phiếu và trái phiếu",
-          "Làm chủ chiến lược đầu tư thụ động (Passive Investing) an toàn và hiệu quả",
-          "Tận dụng tối đa sức mạnh của lãi suất kép (Compound Effect) cho danh mục dài hạn",
-          "Phân biệt chi tiết giữa Quỹ tương hỗ (Mutual Funds), Quỹ chỉ số (Index Funds) và ETFs",
-          "Thực hành phân bổ danh mục đầu tư và lựa chọn quỹ uy tín tại thị trường Việt Nam",
-        ];
-
-  const requirements =
-    course.requirements && course.requirements.length > 0
-      ? course.requirements
-      : [
-          "Không yêu cầu kiến thức kỹ thuật chuyên sâu trước đó",
-          "Tư duy cởi mở và mong muốn xây dựng lộ trình thực chiến bền vững",
-          "Thiết bị có kết nối Internet để theo dõi các bài học video",
-        ];
+  const whatYouWillLearn = course.whatYouWillLearn ?? [];
+  const requirements = course.requirements ?? [];
+  const hasRating = Boolean(course.averageRating && course.ratingCount);
 
   return (
     <div className="bg-background min-h-screen relative pb-20">
@@ -121,7 +105,7 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
                 href="/courses"
                 className="text-primary font-bold hover:underline"
               >
-                {course.category?.name || "Courses"}
+                {course.category?.name || <T k="courseDetail.courses" />}
               </Link>
               <span className="text-muted-foreground">{">"}</span>
               <span className="text-muted-foreground/70 truncate">
@@ -137,21 +121,25 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
             </p>
 
             <div className="flex flex-wrap items-center gap-6 text-sm">
-              <div className="flex items-center gap-1.5 text-yellow-500">
-                <span className="font-bold underline">
-                  {course.averageRating?.toFixed(1) || "4.9"}
-                </span>
-                <span className="tracking-widest">★★★★★</span>
-                <span className="text-primary ml-1">
-                  ({course.ratingCount || 128} ratings)
-                </span>
-              </div>
-              <div className="text-muted-foreground">
-                {(course.studentsCount || 1520).toLocaleString()} students
-              </div>
+              {hasRating && (
+                <div className="flex items-center gap-1.5">
+                  <Star size={16} aria-hidden="true" className="fill-amber-500 text-amber-500" />
+                  <span className="font-bold text-foreground">
+                    {course.averageRating?.toFixed(1)}
+                  </span>
+                  <span className="text-muted-foreground">
+                    ({course.ratingCount} <T k="courseDetail.ratings" />)
+                  </span>
+                </div>
+              )}
+              {Boolean(course.studentsCount) && (
+                <div className="text-muted-foreground">
+                  {course.studentsCount?.toLocaleString("en-US")} <T k="courseDetail.students" />
+                </div>
+              )}
               {course.instructor?.name && (
                 <div className="flex items-center gap-1.5 text-muted-foreground">
-                  <span>Instructor:</span>
+                  <span><T k="courseDetail.instructor" />:</span>
                   <span className="text-primary font-medium">
                     {course.instructor.name}
                   </span>
@@ -166,8 +154,9 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
           {/* What you'll learn */}
+          {whatYouWillLearn.length > 0 && (
           <div className="border border-border p-6 rounded-xl bg-muted/30">
-            <h2 className="text-2xl font-bold mb-4">What you'll learn</h2>
+            <h2 className="text-2xl font-bold mb-4"><T k="courseDetail.learn" /></h2>
             <div className="grid sm:grid-cols-2 gap-4">
               {whatYouWillLearn.map((item, idx) => (
                 <div key={idx} className="flex gap-3 items-start">
@@ -182,6 +171,7 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
               ))}
             </div>
           </div>
+          )}
 
           {/* Curriculum Accordion (Client Island) */}
           <CourseCurriculum
@@ -192,8 +182,9 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
           />
 
           {/* Requirements */}
+          {requirements.length > 0 && (
           <div className="mb-8">
-            <h2 className="text-2xl font-bold mb-3">Requirements</h2>
+            <h2 className="text-2xl font-bold mb-3"><T k="courseDetail.requirements" /></h2>
             <ul className="list-disc list-inside space-y-2 text-foreground/80 text-sm">
               {requirements.map((req, idx) => (
                 <li key={idx} className="leading-relaxed">
@@ -202,32 +193,38 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
               ))}
             </ul>
           </div>
+          )}
 
           {/* Instructor Bio */}
           {course.instructor && (
             <div className="border-t border-border pt-8">
-              <h2 className="text-2xl font-bold mb-4">Instructor</h2>
+              <h2 className="text-2xl font-bold mb-4"><T k="courseDetail.instructor" /></h2>
               <div className="flex gap-4 items-center mb-4">
                 <div className="w-16 h-16 bg-muted rounded-full flex-shrink-0 overflow-hidden relative">
-                  <img
-                    src={course.instructor.avatar || "/default-avatar.png"}
-                    alt={course.instructor.name || "Instructor"}
-                    className="w-full h-full rounded-full object-cover"
-                  />
+                  {course.instructor.avatar ? (
+                    <img
+                      src={course.instructor.avatar}
+                      alt=""
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <User size={28} aria-hidden="true" className="m-auto h-full text-muted-foreground" />
+                  )}
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-foreground">
                     {course.instructor.name}
                   </h3>
-                  <p className="text-sm text-muted-foreground">
-                    {course.instructor.headline || "Technical Lead & Senior Course Author"}
-                  </p>
+                  {course.instructor.headline && (
+                    <p className="text-sm text-muted-foreground">{course.instructor.headline}</p>
+                  )}
                 </div>
               </div>
-              <p className="text-foreground/80 text-sm leading-relaxed whitespace-pre-line">
-                {course.instructor.bio ||
-                  "Senior software engineer, architect, and educator with extensive industry experience building scalable production platforms."}
-              </p>
+              {course.instructor.bio && (
+                <p className="text-foreground/80 text-sm leading-relaxed whitespace-pre-line">
+                  {course.instructor.bio}
+                </p>
+              )}
             </div>
           )}
         </div>

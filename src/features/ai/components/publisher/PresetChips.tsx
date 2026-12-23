@@ -60,7 +60,7 @@ export const PresetChips: React.FC<PresetChipsProps> = ({
         <span className="text-[11px] font-medium text-muted-foreground">
           Quick Inspirations
         </span>
-        <span className="text-[10px] text-muted-foreground/60 hidden sm:inline">
+        <span className="text-2xs text-muted-foreground/60 hidden sm:inline">
           Click to auto-fill topic
         </span>
       </div>

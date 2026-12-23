@@ -4,12 +4,11 @@ import { ENV } from "@/api/const";
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useTranslation } from "@/app/hook/useTranslation";
 import { usePathname } from "next/navigation";
-import axios from "axios";
 import Image from "next/image";
 import Link from "next/link";
 import { Flame, ChevronRight } from "lucide-react";
 import { UserLinkCustom } from "@/components/common/LinkCustom";
-import { PostCardSkeleton, FeedLoadingCue } from "@/components/ui/Skeletons";
+import { PostCardSkeleton } from "@/components/ui/Skeletons";
 import { getCachedFeed, setCachedFeed } from "@/lib/cache/feedCache";
 import {
   FeedConnectionState,
@@ -157,7 +156,7 @@ const HotPost: React.FC<HotPostProps> = ({ initialArticles }) => {
   }, [fetchHotPost, initialArticles]);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6">
+    <div className="w-full py-6">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-border/40">
         <div className="flex items-center gap-2.5">
           <div className="w-7 h-7 rounded-lg bg-orange-500/10 border border-orange-500/20 flex items-center justify-center">
@@ -184,7 +183,7 @@ const HotPost: React.FC<HotPostProps> = ({ initialArticles }) => {
       </div>
 
       {articles.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
           {articles.slice(0, 4).map((article) => {
             const minutesRead = article.readtime
               ? typeof article.readtime === "string"
@@ -215,18 +214,18 @@ const HotPost: React.FC<HotPostProps> = ({ initialArticles }) => {
 
                 <div className="flex flex-1 flex-col">
                   <Link href={postUrl} className="block">
-                    <h3 className="font-bold text-xs leading-snug text-foreground hover:text-primary transition-colors line-clamp-2 mb-1.5 hover:underline tracking-tight">
+                    <h3 className="font-bold text-sm leading-snug text-foreground hover:text-primary transition-colors line-clamp-2 mb-1.5 hover:underline tracking-tight">
                       {article.title}
                     </h3>
                   </Link>
 
                   {(article.description || article.text) && (
-                    <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed mb-3">
+                    <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed mb-3">
                       {article.description || article.text}
                     </p>
                   )}
 
-                  <div className="flex items-center text-[10px] text-muted-foreground/80 mt-auto pt-2.5 border-t border-border/40 font-medium">
+                  <div className="flex items-center text-xs text-muted-foreground mt-auto pt-2.5 border-t border-border/40 font-medium">
                     <UserLinkCustom
                       className="hover:underline text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
                       username={article.author?.username}
@@ -249,7 +248,7 @@ const HotPost: React.FC<HotPostProps> = ({ initialArticles }) => {
         />
       ) : (
         <div className="relative">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
             {Array.from({ length: 4 }).map((_, idx) => (
               <PostCardSkeleton key={idx} />
             ))}

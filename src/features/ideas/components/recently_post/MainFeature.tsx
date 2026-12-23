@@ -1,10 +1,7 @@
 import { useTranslation } from "@/app/hook/useTranslation";
 import { usePathname } from "next/navigation";
-import Logo from "@/components/common/Logo";
 import { PostInterface } from "@/app/(marketing)/profile/[username]/page";
-import { calculateGapTime } from "@/common/datetime";
 import {
-  CategoryLinkCustom,
   PostLinkCustom,
   UserLinkCustom,
 } from "@/components/common/LinkCustom";
@@ -26,11 +23,8 @@ const MainFeature = ({ postData }: { postData: PostInterface }) => {
   const imageUrl = getPostImageUrl(postData);
 
   return (
-    <div className="flex flex-col md:flex-row w-full lg:w-4/5 border border-border bg-card p-4 h-auto md:h-[400px] rounded-2xl hover:border-border/80 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 ease-in-out group cursor-pointer">
-      <Link href={postUrl} className="h-48 md:h-full w-full md:w-3/5 bg-muted rounded-xl overflow-hidden relative block">
-        <div className="absolute top-2 right-2 p-1 rounded z-10">
-          <Logo />
-        </div>
+    <div className="flex flex-col md:flex-row w-full lg:col-span-2 border border-border bg-card p-4 h-auto md:min-h-[340px] rounded-2xl hover:border-border/80 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 ease-in-out group cursor-pointer">
+      <Link href={postUrl} className="h-56 md:h-auto w-full md:w-1/2 bg-muted rounded-xl overflow-hidden relative block">
         <Image
           src={imageUrl}
           alt={postData?.title || "Main feature image"}
@@ -39,24 +33,23 @@ const MainFeature = ({ postData }: { postData: PostInterface }) => {
           sizes="(max-width: 768px) 100vw, 60vw"
         />
       </Link>
-      <div className="p-4 md:py-6 md:px-8 w-full md:w-2/5 flex flex-col justify-center">
+      <div className="p-4 pb-1 md:py-4 md:pr-3 md:pl-6 w-full md:w-1/2 flex flex-col justify-center">
         <div className="flex items-center mb-3">
-          <Logo />
-          <span className="font-bold text-[10px] text-primary tracking-widest uppercase ml-1.5">
+          <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
             {t("component.lastest_feature.newest")}
           </span>
         </div>
 
         <h2 className="text-xl md:text-2xl font-bold text-foreground mb-3 leading-snug tracking-tight">
           <PostLinkCustom
-            className="hover:text-primary transition-colors line-clamp-2 hover:underline cursor-pointer block"
+            className="hover:text-primary transition-colors line-clamp-3 hover:underline cursor-pointer"
             slug={postData?.slug}
             name={postData?.title || "title"}
           />
         </h2>
 
         {(postData?.description || postData?.text) && (
-          <p className="text-xs md:text-sm text-muted-foreground line-clamp-3 leading-relaxed mb-5 font-normal">
+          <p className="text-sm text-muted-foreground line-clamp-3 leading-relaxed mb-5 font-normal">
             {postData.description || postData.text}
           </p>
         )}

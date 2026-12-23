@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState, Suspense } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -21,6 +21,7 @@ import cartStore, { CartItem } from "@/store/CartStore";
 import { paymentApi } from "@/features/series/api/payment.api";
 import authenticationStore from "@/store/AuthenticationStore";
 import { toast } from "sonner";
+import { useTranslation } from "@/app/hook/useTranslation";
 
 type PaymentGateway = "demo" | "payos" | "stripe" | "momo";
 
@@ -36,23 +37,23 @@ const ALL_GATEWAYS: {
 }[] = [
   {
     id: "payos",
-    label: "Bank Transfer",
-    desc: "QR Code VietQR — 24/7 Interbank Transfer",
+    label: "checkoutPage.bank",
+    desc: "checkoutPage.bankDesc",
     available: true,
   },
   {
     id: "demo",
-    label: "Demo Payment",
-    desc: "Test Payment Simulation (Free)",
+    label: "checkoutPage.demo",
+    desc: "checkoutPage.demoDesc",
     available: true,
   },
   {
     id: "stripe",
     label: "Stripe",
-    desc: "Visa, Mastercard, Apple Pay",
+    desc: "checkoutPage.stripeDesc",
     available: false,
   },
-  { id: "momo", label: "MoMo", desc: "MoMo E-Wallet", available: false },
+  { id: "momo", label: "MoMo", desc: "checkoutPage.momoDesc", available: false },
 ];
 
 const GATEWAYS = ALL_GATEWAYS.filter(
@@ -70,6 +71,7 @@ const CartItemRow = ({
   onRemove: (id: string) => void;
   isRemoving: boolean;
 }) => {
+  const { t } = useTranslation();
   const effectivePrice =
     item.discountPrice && item.discountPrice > 0
       ? item.discountPrice
@@ -96,12 +98,12 @@ const CartItemRow = ({
       <div className="flex-1 min-w-0">
         <Link
           href={`/courses/${item.slug}`}
-          className="font-bold text-foreground text-sm leading-tight line-clamp-1 hover:text-[var(--color-admin-primary)] transition-colors"
+          className="font-bold text-foreground text-sm leading-tight line-clamp-1 hover:text-primary transition-colors"
         >
           {item.title}
         </Link>
         <p className="text-xs text-muted-foreground mt-1">
-          {item.instructor?.name || "Instructor"}
+          {item.instructor?.name || t("checkoutPage.instructor")}
         </p>
       </div>
 
@@ -110,7 +112,7 @@ const CartItemRow = ({
         <div className="text-right">
           <div className="font-bold text-foreground">
             {effectivePrice === 0
-              ? "Free"
+              ? t("checkoutPage.free")
               : `₫${effectivePrice.toLocaleString()}`}
           </div>
           {item.discountPrice &&
@@ -124,8 +126,8 @@ const CartItemRow = ({
         <button
           onClick={() => onRemove(item._id)}
           disabled={isRemoving}
-          className="text-muted-foreground hover:text-red-500 transition-colors p-1 opacity-0 group-hover:opacity-100"
-          title="Remove from cart"
+          className="text-muted-foreground hover:text-red-500 transition-colors p-2 disabled:opacity-50"
+          aria-label={t("checkoutPage.remove")}
         >
           <Trash2 size={16} />
         </button>
@@ -137,13 +139,14 @@ const CartItemRow = ({
 // ─── Success State ──────────────────────────────────────────────────────────
 
 const PaymentSuccess = () => {
+  const { t } = useTranslation();
   const router = useRouter();
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-emerald-50 to-white dark:from-emerald-950/20 dark:to-background flex items-center justify-center p-4">
       <div className="text-center max-w-md">
         <div className="relative mb-8">
-          <div className="w-24 h-24 bg-emerald-100 rounded-full flex items-center justify-center mx-auto relative">
+          <div className="w-24 h-24 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto relative">
             <CheckCircle size={48} className="text-emerald-500" />
             <div className="absolute -top-2 -right-2">
               <Sparkles size={24} className="text-amber-400 animate-pulse" />
@@ -151,23 +154,23 @@ const PaymentSuccess = () => {
           </div>
         </div>
         <h1 className="text-3xl font-extrabold text-foreground mb-3">
-          Payment Successful!
+          {t("checkoutPage.successTitle")}
         </h1>
         <p className="text-muted-foreground mb-8 leading-relaxed">
-          Your enrolled courses have been added to your learning dashboard. Start learning now!
+          {t("checkoutPage.successDesc")}
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <button
             onClick={() => router.push("/my-learning")}
-            className="bg-[var(--color-admin-primary)] text-white font-bold px-8 py-3.5 rounded-xl hover:bg-[var(--color-admin-primary-hover)] transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 flex items-center justify-center gap-2"
+            className="bg-primary text-primary-foreground font-bold px-8 py-3.5 rounded-xl hover:bg-primary/90 transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 flex items-center justify-center gap-2"
           >
-            Go to My Learning <ChevronRight size={18} />
+            {t("checkoutPage.goLearning")} <ChevronRight size={18} />
           </button>
           <button
             onClick={() => router.push("/courses")}
             className="border border-border text-foreground/80 font-bold px-8 py-3.5 rounded-xl hover:bg-muted/30 transition-colors"
           >
-            Continue Browsing
+            {t("checkoutPage.browse")}
           </button>
         </div>
       </div>
@@ -177,23 +180,26 @@ const PaymentSuccess = () => {
 
 // ─── Empty Cart ─────────────────────────────────────────────────────────────
 
-const EmptyCart = () => (
+const EmptyCart = () => {
+  const { t } = useTranslation();
+  return (
   <div className="min-h-[60vh] flex flex-col items-center justify-center text-center px-4">
     <div className="w-20 h-20 bg-muted rounded-2xl flex items-center justify-center mb-6">
       <ShoppingCart size={36} className="text-muted-foreground" />
     </div>
-    <h2 className="text-2xl font-bold text-foreground mb-2">Your Cart is Empty</h2>
+    <h2 className="text-2xl font-bold text-foreground mb-2">{t("checkoutPage.emptyTitle")}</h2>
     <p className="text-muted-foreground mb-8 max-w-sm">
-      Explore our wide range of courses and add them to your cart to begin your learning journey.
+      {t("checkoutPage.emptyDesc")}
     </p>
     <Link
       href="/courses"
-      className="bg-[var(--color-admin-primary)] text-white font-bold px-8 py-3.5 rounded-xl hover:bg-[var(--color-admin-primary-hover)] transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5"
+      className="bg-primary text-primary-foreground font-bold px-8 py-3.5 rounded-xl hover:bg-primary/90 transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5"
     >
-      Explore Courses
+      {t("checkoutPage.browse")}
     </Link>
   </div>
-);
+  );
+};
 
 // ─── Skeleton ───────────────────────────────────────────────────────────────
 
@@ -215,34 +221,35 @@ const CartSkeleton = () => (
 // ─── Payment Cancelled State ────────────────────────────────────────────────
 
 const PaymentCancelled = () => {
+  const { t } = useTranslation();
   const router = useRouter();
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-amber-50 to-white dark:from-amber-950/20 dark:to-background flex items-center justify-center p-4">
       <div className="text-center max-w-md">
         <div className="relative mb-8">
-          <div className="w-24 h-24 bg-amber-100 rounded-full flex items-center justify-center mx-auto relative">
+          <div className="w-24 h-24 bg-amber-500/10 rounded-full flex items-center justify-center mx-auto relative">
             <XCircle size={48} className="text-amber-500" />
           </div>
         </div>
         <h1 className="text-3xl font-extrabold text-foreground mb-3">
-          Payment Cancelled
+          {t("checkoutPage.cancelTitle")}
         </h1>
         <p className="text-muted-foreground mb-8 leading-relaxed">
-          Your transaction was cancelled. Your cart items have been saved.
+          {t("checkoutPage.cancelDesc")}
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <button
             onClick={() => router.push("/checkout")}
-            className="bg-[var(--color-admin-primary)] text-white font-bold px-8 py-3.5 rounded-xl hover:bg-[var(--color-admin-primary-hover)] transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 flex items-center justify-center gap-2"
+            className="bg-primary text-primary-foreground font-bold px-8 py-3.5 rounded-xl hover:bg-primary/90 transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 flex items-center justify-center gap-2"
           >
-            Try Again <ChevronRight size={18} />
+            {t("checkoutPage.retry")} <ChevronRight size={18} />
           </button>
           <button
             onClick={() => router.push("/courses")}
             className="border border-border text-foreground/80 font-bold px-8 py-3.5 rounded-xl hover:bg-muted/30 transition-colors"
           >
-            Continue Browsing
+            {t("checkoutPage.browse")}
           </button>
         </div>
       </div>
@@ -253,6 +260,7 @@ const PaymentCancelled = () => {
 // ─── Main Checkout Page ─────────────────────────────────────────────────────
 
 const CheckoutPageInner = () => {
+  const { t } = useTranslation();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { items, isLoading, fetchCart, removeFromCart, clearLocalCart } =
@@ -301,7 +309,7 @@ const CheckoutPageInner = () => {
             }
           })
           .catch(() => {
-            toast.info("Verifying payment, please wait...");
+            toast.info(t("checkoutPage.verifyingToast"));
             clearLocalCart();
             setPaymentSuccess(true);
           })
@@ -327,9 +335,9 @@ const CheckoutPageInner = () => {
     setRemovingId(courseId);
     const result = await removeFromCart(courseId);
     if (result.success) {
-      toast.info("Removed from cart");
+      toast.info(t("checkoutPage.removed"));
     } else {
-      toast.error(result.message || "Failed to remove item");
+      toast.error(result.message || t("checkoutPage.removeFailed"));
     }
     setRemovingId(null);
   };
@@ -343,14 +351,14 @@ const CheckoutPageInner = () => {
         // payOS flow: create checkout → redirect to payOS
         const checkoutRes = await paymentApi.createCheckout("payos");
         if (!checkoutRes.success) {
-          toast.error(checkoutRes.message || "Failed to create checkout session");
+          toast.error(checkoutRes.message || t("checkoutPage.createFailed"));
           setIsProcessing(false);
           return;
         }
 
         const checkoutUrl = checkoutRes.data?.data?.checkoutUrl;
         if (!checkoutUrl) {
-          toast.error("System error: Unable to generate payment link");
+          toast.error(t("checkoutPage.createFailed"));
           setIsProcessing(false);
           return;
         }
@@ -363,14 +371,14 @@ const CheckoutPageInner = () => {
       // Free order (or demo payment in local testing): complete instantly
       const checkoutRes = await paymentApi.createCheckout("demo");
       if (!checkoutRes.success) {
-        toast.error(checkoutRes.message || "Failed to create checkout session");
+        toast.error(checkoutRes.message || t("checkoutPage.createFailed"));
         setIsProcessing(false);
         return;
       }
 
       const paymentId = checkoutRes.data?.data?._id;
       if (!paymentId) {
-        toast.error("System error: Payment ID not found");
+        toast.error(t("checkoutPage.createFailed"));
         setIsProcessing(false);
         return;
       }
@@ -380,10 +388,10 @@ const CheckoutPageInner = () => {
         clearLocalCart();
         setPaymentSuccess(true);
       } else {
-        toast.error(payRes.message || "Payment failed");
+        toast.error(payRes.message || t("checkoutPage.payFailed"));
       }
     } catch (error: any) {
-      toast.error(error?.message || "An error occurred during payment processing");
+      toast.error(error?.message || t("checkoutPage.payFailed"));
     } finally {
       setIsProcessing(false);
     }
@@ -394,8 +402,8 @@ const CheckoutPageInner = () => {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <Loader2 size={48} className="animate-spin text-[var(--color-admin-primary)] mx-auto mb-4" />
-          <p className="text-muted-foreground">Verifying payment...</p>
+          <Loader2 size={48} className="animate-spin text-primary mx-auto mb-4" />
+          <p className="text-muted-foreground">{t("checkoutPage.verifying")}</p>
         </div>
       </div>
     );
@@ -416,12 +424,22 @@ const CheckoutPageInner = () => {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center text-center px-4">
         <Lock size={48} className="text-muted-foreground mb-4" />
-        <h2 className="text-2xl font-bold text-foreground mb-2">
-          Please Sign In
-        </h2>
+        <h1 className="text-2xl font-bold text-foreground mb-2">
+          {t("checkoutPage.signInTitle")}
+        </h1>
         <p className="text-muted-foreground mb-6">
-          You must be signed in to view your cart and proceed to checkout.
+          {t("checkoutPage.signInDesc")}
         </p>
+        <button
+          type="button"
+          onClick={() => {
+            authenticationStore.getState().setState(1);
+            authenticationStore.getState().setIsAuthenFromDisplay(true);
+          }}
+          className="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+        >
+          {t("checkoutPage.signIn")}
+        </button>
       </div>
     );
   }
@@ -432,17 +450,17 @@ const CheckoutPageInner = () => {
       <div className="bg-background border-b border-border shadow-sm">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <button
+            <button aria-label={t("a11y.back")}
               onClick={() => router.back()}
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
               <ArrowLeft size={22} />
             </button>
-            <h1 className="text-xl font-bold text-foreground">Checkout</h1>
+            <h1 className="text-xl font-bold text-foreground">{t("checkoutPage.title")}</h1>
           </div>
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <ShoppingCart size={16} />
-            <span>{items.length} courses</span>
+            <span>{t("checkoutPage.count", { count: items.length })}</span>
           </div>
         </div>
       </div>
@@ -464,7 +482,7 @@ const CheckoutPageInner = () => {
             <div className="lg:col-span-2">
               <div className="bg-background rounded-2xl border border-border shadow-sm p-6">
                 <h2 className="font-bold text-lg text-foreground mb-4">
-                  Cart ({items.length} courses)
+                  {t("checkoutPage.cart")} ({items.length})
                 </h2>
                 {items.map((item) => (
                   <CartItemRow
@@ -480,7 +498,7 @@ const CheckoutPageInner = () => {
               {!isFreeOrder && (
               <div className="bg-background rounded-2xl border border-border shadow-sm p-6 mt-6">
                 <h2 className="font-bold text-lg text-foreground mb-4">
-                  Payment Methods
+                  {t("checkoutPage.methods")}
                 </h2>
                 <div className="space-y-3">
                   {GATEWAYS.map((gw) => (
@@ -490,7 +508,7 @@ const CheckoutPageInner = () => {
                         !gw.available
                           ? "border-border bg-muted/30 opacity-60 cursor-not-allowed"
                           : selectedGateway === gw.id
-                            ? "border-[var(--color-admin-primary)] bg-indigo-50/50"
+                            ? "border-primary bg-primary/5"
                             : "border-border hover:border-border"
                       }`}
                     >
@@ -503,27 +521,27 @@ const CheckoutPageInner = () => {
                           gw.available && setSelectedGateway(gw.id)
                         }
                         disabled={!gw.available}
-                        className="w-4 h-4 text-[var(--color-admin-primary)] focus:ring-[var(--color-admin-primary)]"
+                        className="w-4 h-4 text-primary focus:ring-primary"
                       />
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-sm text-foreground">
-                            {gw.label}
+                            {gw.label.startsWith("checkoutPage.") ? t(gw.label) : gw.label}
                           </span>
                           {!gw.available && (
                             <span className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded-full font-medium">
-                              Coming Soon
+                              {t("checkoutPage.soon")}
                             </span>
                           )}
                         </div>
                         <p className="text-xs text-muted-foreground mt-0.5">
-                          {gw.desc}
+                          {t(gw.desc)}
                         </p>
                       </div>
                       {gw.id === "payos" && (
                         <Landmark
                           size={20}
-                          className="text-[var(--color-admin-primary)]"
+                          className="text-primary"
                         />
                       )}
                       {gw.id === "demo" && (
@@ -543,12 +561,12 @@ const CheckoutPageInner = () => {
             <div className="lg:col-span-1">
               <div className="bg-background rounded-2xl border border-border shadow-sm p-6 sticky top-8">
                 <h2 className="font-bold text-lg text-foreground mb-5">
-                  Order Summary
+                  {t("checkoutPage.summary")}
                 </h2>
 
                 <div className="space-y-3 mb-5">
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Subtotal:</span>
+                    <span className="text-muted-foreground">{t("checkoutPage.subtotal")}:</span>
                     <span className="text-foreground">
                       ₫{subtotal.toLocaleString()}
                     </span>
@@ -556,7 +574,7 @@ const CheckoutPageInner = () => {
                   {totalDiscount > 0 && (
                     <div className="flex justify-between text-sm">
                       <span className="text-emerald-600 flex items-center gap-1">
-                        <Tag size={14} /> Discount:
+                        <Tag size={14} /> {t("checkoutPage.discount")}:
                       </span>
                       <span className="text-emerald-600 font-medium">
                         -₫{totalDiscount.toLocaleString()}
@@ -565,11 +583,11 @@ const CheckoutPageInner = () => {
                   )}
                   <div className="border-t border-border pt-3 flex justify-between">
                     <span className="font-bold text-foreground">
-                      Total:
+                      {t("checkoutPage.total")}:
                     </span>
                     <span className="font-extrabold text-xl text-foreground">
                       {finalTotal === 0
-                        ? "Free"
+                        ? t("checkoutPage.free")
                         : `₫${finalTotal.toLocaleString()}`}
                     </span>
                   </div>
@@ -578,23 +596,23 @@ const CheckoutPageInner = () => {
                 <button
                   onClick={handlePayment}
                   disabled={isProcessing || items.length === 0}
-                  className="w-full bg-[var(--color-admin-primary)] text-white font-bold py-4 rounded-xl hover:bg-[var(--color-admin-primary-hover)] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg hover:shadow-xl hover:-translate-y-0.5 text-base"
+                  className="w-full bg-primary text-primary-foreground font-bold py-4 rounded-xl hover:bg-primary/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg hover:shadow-xl hover:-translate-y-0.5 text-base"
                 >
                   {isProcessing ? (
                     <>
-                      <Loader2 size={20} className="animate-spin" /> Processing...
+                      <Loader2 size={20} className="animate-spin" /> {t("checkoutPage.processing")}
                     </>
                   ) : (
                     <>
                       <CreditCard size={20} />{" "}
-                      {isFreeOrder ? "Enroll for Free" : "Pay Now"}
+                      {isFreeOrder ? t("checkoutPage.enrollFree") : t("checkoutPage.pay")}
                     </>
                   )}
                 </button>
 
                 <div className="flex items-center justify-center gap-2 mt-4 text-xs text-muted-foreground">
                   <Shield size={14} />
-                  <span>Secure & encrypted transaction</span>
+                  <span>{t("checkoutPage.secure")}</span>
                 </div>
               </div>
             </div>

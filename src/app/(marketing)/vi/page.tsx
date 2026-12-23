@@ -100,13 +100,13 @@ export default async function ViHome() {
       <Banner />
       <div className="max-w-screen-xl mx-auto w-full px-4 py-6">
         <div className="flex gap-8 items-start">
-          <main className="flex-1 min-w-0 flex flex-col gap-6">
+          <div className="flex-1 min-w-0 flex flex-col gap-6">
             <ContinueReadingSection />
             <LastestFeature initialData={recentlyData} />
             <HotPost initialArticles={hotPosts} />
             <RecentCourses initialCourses={recentCourses} />
             <HotSeries initialSeries={hotSeries} />
-          </main>
+          </div>
           <DiscoverySidebar initialData={discoveryData} />
         </div>
       </div>

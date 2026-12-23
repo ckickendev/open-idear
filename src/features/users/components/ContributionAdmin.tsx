@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmAction } from "@/components/common/ConfirmHost";
 import { ENV } from "@/api/const";
 import axios from "axios";
 import {
@@ -133,7 +134,7 @@ function ContributionDetailModal({
               </p>
             </div>
           </div>
-          <button
+          <button aria-label="Close"
             onClick={onClose}
             className="p-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground"
           >
@@ -302,7 +303,7 @@ export default function ContributionAdmin() {
   }, [fetchContributions]);
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this contribution?")) return;
+    if (!(await confirmAction({ title: "Delete this contribution?", confirmLabel: "Delete", variant: "danger" }))) return;
     try {
       const token = localStorage.getItem("access_token");
       await axios.delete(`${ENV.ROOT_API}/contributions/admin/${id}`, {

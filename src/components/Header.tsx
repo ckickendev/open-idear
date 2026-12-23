@@ -14,7 +14,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLanguageStore } from "@/store/useLanguage";
 import Image from "next/image";
-import { ShoppingCart, BookOpen } from "lucide-react";
+import { Menu, ShoppingCart, BookOpen, Search, X } from "lucide-react";
 import { HeaderSearchDropdown } from "@/features/search/components/HeaderSearchDropdown";
 import { CommandPalette } from "@/features/search/components/CommandPalette";
 
@@ -22,6 +22,7 @@ export default function Header() {
   const router = useRouter();
   const { t } = useTranslation();
   const [headerSearch, setHeaderSearch] = useState("");
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
 
@@ -57,7 +58,6 @@ export default function Header() {
             { headers },
           );
           if (res.status === 200 && res.data?.userInfo) {
-            console.log("User info:", res.data.userInfo);
             setCurrentUser(res.data.userInfo);
           }
         } catch (error: any) {
@@ -92,8 +92,8 @@ export default function Header() {
   }, []);
 
   return (
-    <header className="flex border-b border-border py-2.5 px-4 sm:px-8 bg-background/95 backdrop-blur-md tracking-wide relative z-50">
-      <div className="flex flex-row items-center justify-between gap-4 max-w-screen-xl mx-auto w-full">
+    <header className="flex border-b border-border min-h-16 py-2 px-3 sm:px-8 bg-background/95 backdrop-blur-md tracking-wide relative z-50">
+      <div className="flex flex-row items-center justify-between gap-2 sm:gap-4 max-w-screen-xl mx-auto w-full">
         {/* Brand & Navigation */}
         <div className="flex items-center gap-4 lg:gap-8 shrink-0">
           <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
@@ -107,13 +107,13 @@ export default function Header() {
                 priority
               />
             )}
-            <h1 className="text-xl sm:text-2xl font-semibold text-foreground flex items-center tracking-tight">
-              <span className="text-2xl sm:text-3xl text-blue-600 font-bold">Open</span>
+            <span className="hidden min-[480px]:flex text-xl sm:text-2xl font-bold text-foreground items-baseline tracking-tight">
+              <span className="text-primary">Open</span>
               <span>IdeaR</span>
-            </h1>
+            </span>
           </Link>
 
-          <nav className="hidden sm:flex items-center gap-1">
+          <nav aria-label="Main" className="hidden md:flex items-center gap-1">
             <Link
               href="/courses"
               className="text-sm font-medium text-muted-foreground hover:text-foreground transition-all duration-200 px-3 py-1.5 rounded-lg hover:bg-accent/60 whitespace-nowrap"
@@ -124,13 +124,13 @@ export default function Header() {
               href="/shop"
               className="text-sm font-medium text-muted-foreground hover:text-foreground transition-all duration-200 px-3 py-1.5 rounded-lg hover:bg-accent/60 whitespace-nowrap"
             >
-              Shop
+              {t("searchUi.shop")}
             </Link>
           </nav>
         </div>
 
         {/* Search, User Controls, Language Selector */}
-        <div className="flex items-center justify-end gap-2.5 sm:gap-3.5 flex-1 min-w-0">
+        <div className="flex items-center justify-end gap-1.5 sm:gap-3 flex-1 min-w-0">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -142,11 +142,12 @@ export default function Header() {
                 router.push("/search");
               }
             }}
-            className="flex flex-row relative w-[160px] sm:w-[220px] md:w-[260px] shrink-1 min-w-[120px]"
+            className="relative hidden sm:flex flex-row w-[200px] md:w-[260px] shrink min-w-[140px]"
           >
             <input
-              className="pr-16 input w-full rounded-lg py-1.5 pl-3 border border-border bg-card text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-all text-xs"
+              className="pr-16 input h-10 w-full rounded-lg pl-3 border border-border bg-card text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-colors text-sm [&::-webkit-search-cancel-button]:hidden"
               type="search"
+              aria-label={t("component.header.search")}
               name="q"
               value={headerSearch}
               onFocus={() => setIsDropdownOpen(true)}
@@ -161,8 +162,9 @@ export default function Header() {
               <button
                 type="button"
                 onClick={() => setIsCommandPaletteOpen(true)}
-                className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-muted-foreground bg-muted hover:bg-accent hover:text-foreground border border-border rounded transition-colors cursor-pointer"
-                title="Mở Spotlight Command Palette (⌘K)"
+                className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-2xs font-mono font-semibold text-muted-foreground bg-muted hover:bg-accent hover:text-foreground border border-border rounded transition-colors cursor-pointer"
+                title={`${t("searchUi.openPalette")} (⌘K)`}
+                aria-label={t("searchUi.openPalette")}
               >
                 ⌘K
               </button>
@@ -171,13 +173,7 @@ export default function Header() {
                 className="p-1 hover:text-foreground transition-colors cursor-pointer"
               >
                 <span className="sr-only">{t("component.header.search")}</span>
-                <svg
-                  className="w-3.5 h-3.5 fill-current"
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 56.966 56.966"
-                >
-                  <path d="M55.146,51.887L41.588,37.786c3.486-4.144,5.396-9.358,5.396-14.786c0-12.682-10.318-23-23-23s-23,10.318-23,23 s10.318,23,23,23c4.761,0,9.298-1.436,13.177-4.162l13.661,14.208c0.571,0.593,1.339,0.92,2.162,0.92 c0.779,0,1.518-0.297,2.079-0.837C56.255,54.982,56.293,53.08,55.146,51.887z M23.984,6c9.374,0,17,7.626,17,17s-7.626,17-17,17 s-17-7.626-17-17S14.61,6,23.984,6z"></path>
-                </svg>
+                <Search size={16} aria-hidden="true" />
               </button>
             </div>
 
@@ -189,6 +185,16 @@ export default function Header() {
               onSelect={() => setIsDropdownOpen(false)}
             />
           </form>
+
+          {/* Phones open the full-screen palette instead of a squeezed input */}
+          <button
+            type="button"
+            onClick={() => setIsCommandPaletteOpen(true)}
+            aria-label={t("component.header.search")}
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:hidden"
+          >
+            <Search size={20} />
+          </button>
 
           {/* My Learning Link (only when logged in) */}
           {currentUser?._id && (
@@ -211,7 +217,7 @@ export default function Header() {
             >
               <ShoppingCart size={20} />
               {itemCount > 0 && (
-                <span className="absolute top-1 right-1 w-4 h-4 bg-primary text-primary-foreground text-[10px] font-bold rounded-full flex items-center justify-center leading-none">
+                <span className="absolute top-1 right-1 w-4 h-4 bg-primary text-primary-foreground text-2xs font-bold rounded-full flex items-center justify-center leading-none">
                   {itemCount > 9 ? "9+" : itemCount}
                 </span>
               )}
@@ -226,7 +232,7 @@ export default function Header() {
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
-                className="cursor-pointer text-foreground bg-accent hover:bg-accent/80 border border-border font-medium rounded-lg text-xs px-3.5 py-1.5 transition-all whitespace-nowrap"
+                className="hidden min-[400px]:inline-flex h-10 cursor-pointer items-center rounded-lg px-3 text-sm font-medium text-foreground transition-colors hover:bg-accent whitespace-nowrap"
                 onClick={() => {
                   setIsAuthenFromDisplay(true);
                   setStateAuthen(1);
@@ -236,7 +242,7 @@ export default function Header() {
               </button>
               <button
                 type="button"
-                className="cursor-pointer text-primary-foreground bg-primary hover:bg-primary/95 font-medium rounded-lg text-xs px-3.5 py-1.5 transition-all whitespace-nowrap"
+                className="inline-flex h-10 cursor-pointer items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 whitespace-nowrap"
                 onClick={() => {
                   setIsAuthenFromDisplay(true);
                   setStateAuthen(2);
@@ -250,10 +256,62 @@ export default function Header() {
           <div className="shrink-0">
             <LanguageSelector />
           </div>
+
+          <button
+            type="button"
+            onClick={() => setIsMenuOpen((open) => !open)}
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-nav"
+            aria-label={isMenuOpen ? t("a11y.close") : t("a11y.openMenu")}
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-accent md:hidden"
+          >
+            {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
         </div>
 
         {isAuthenFormDisplay && <AuthenPage />}
       </div>
+
+      {isMenuOpen && (
+        <nav
+          id="mobile-nav"
+          aria-label="Main"
+          onClick={() => setIsMenuOpen(false)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setIsMenuOpen(false);
+          }}
+          className="absolute inset-x-0 top-full border-b border-border bg-background p-3 shadow-lg animate-in fade-in-0 slide-in-from-top-1 duration-150 md:hidden"
+        >
+          {[
+            { href: "/courses", label: t("component.header.course") },
+            { href: "/shop", label: t("searchUi.shop") },
+            { href: "/recently-post", label: t("searchUi.posts") },
+            ...(currentUser?._id
+              ? [{ href: "/my-learning", label: t("component.header.myLearning") }]
+              : []),
+          ].map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="flex h-12 items-center rounded-lg px-3 text-base font-medium text-foreground transition-colors hover:bg-accent"
+            >
+              {item.label}
+            </Link>
+          ))}
+          {!currentUser?._id && (
+            <button
+              type="button"
+              onClick={() => {
+                setIsAuthenFromDisplay(true);
+                setStateAuthen(1);
+              }}
+              className="flex h-12 w-full items-center rounded-lg px-3 text-left text-base font-medium text-primary transition-colors hover:bg-accent min-[400px]:hidden"
+            >
+              {t("component.header.login")}
+            </button>
+          )}
+        </nav>
+      )}
 
       <CommandPalette
         isOpen={isCommandPaletteOpen}

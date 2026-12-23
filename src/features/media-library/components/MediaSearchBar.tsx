@@ -1,12 +1,11 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { useState } from "react";
 import {
   Search,
   X,
   LayoutGrid,
   List,
-  SortDesc,
   ArrowUpDown,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -16,7 +15,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
-import { Toggle } from "@/components/ui/toggle";
 import { MediaUploadZone } from "./MediaUploadZone";
 import type { ViewMode, SortOption } from "../types/mediaLibrary.types";
 
@@ -84,7 +82,7 @@ export function MediaSearchBar({
           className="pl-9 pr-8 h-9 text-sm"
         />
         {localQuery && (
-          <button
+          <button aria-label="Clear"
             type="button"
             onClick={() => {
               setLocalQuery("");

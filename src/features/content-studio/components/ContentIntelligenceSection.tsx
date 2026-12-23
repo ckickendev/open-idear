@@ -12,14 +12,13 @@
 //  - Compact, non-overwhelming, and expandable.
 // =============================================================================
 
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   Sparkles,
   Check,
   ArrowRight,
   ChevronDown,
   ChevronUp,
-  Layers,
   Link2,
   Database,
   Compass,
@@ -32,7 +31,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import type {
   ContentIntelligence,
-  HierarchicalCluster,
 } from "../types/contentStudio.types";
 
 interface ContentIntelligenceSectionProps {
@@ -79,13 +77,13 @@ export function ContentIntelligenceSection({
               </span>
               <Badge
                 variant="outline"
-                className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0 bg-primary/10 text-primary border-primary/20"
+                className="text-2xs font-bold uppercase tracking-wider px-1.5 py-0 bg-primary/10 text-primary border-primary/20"
               >
                 Strategy Agent
               </Badge>
               <Badge
                 variant="outline"
-                className="text-[10px] font-medium px-1.5 py-0 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 flex items-center gap-1"
+                className="text-2xs font-medium px-1.5 py-0 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 flex items-center gap-1"
               >
                 <ShieldCheck size={10} />
                 <span>Duplicate Shield Active</span>
@@ -159,7 +157,7 @@ export function ContentIntelligenceSection({
                   </span>
                   <Badge
                     variant="outline"
-                    className="text-[10px] font-semibold px-1.5 py-0 bg-primary/10 text-primary border-primary/20 capitalize"
+                    className="text-2xs font-semibold px-1.5 py-0 bg-primary/10 text-primary border-primary/20 capitalize"
                   >
                     {nextLogicalRecommendation.contentRole} Article
                   </Badge>
@@ -344,14 +342,14 @@ export function ContentIntelligenceSection({
                                 </div>
 
                                 <div className="flex items-center gap-1.5 flex-shrink-0 ml-2">
-                                  <span className="text-[10px] uppercase font-bold text-muted-foreground/70">
+                                  <span className="text-2xs uppercase font-bold text-muted-foreground/70">
                                     {art.role}
                                   </span>
                                   {isGap && (
                                     <button
                                       type="button"
                                       onClick={() => onSelectGap?.(art.title)}
-                                      className="text-[10px] font-semibold text-primary hover:underline cursor-pointer"
+                                      className="text-2xs font-semibold text-primary hover:underline cursor-pointer"
                                     >
                                       Plan
                                     </button>

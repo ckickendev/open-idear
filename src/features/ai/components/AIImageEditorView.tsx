@@ -1,12 +1,9 @@
 "use client";
 
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import {
-  Sparkles,
-  Loader2,
   X,
   ImagePlus,
-  RefreshCw,
   AlertCircle,
   Wand2,
   Undo2,
@@ -16,7 +13,6 @@ import {
   Paintbrush,
   Image as ImageIcon,
   Check,
-  ChevronRight,
 } from "lucide-react";
 
 import { useAIImageEditor } from "../hooks/useAIImageEditor";
@@ -167,7 +163,7 @@ export const AIImageEditorView: React.FC<AIImageEditorViewProps> = ({
       {/* Header */}
       <div className="flex items-center justify-between border-b border-[var(--color-editor-border)] pb-4">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center shadow-md">
+          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500 to-blue-600 flex items-center justify-center shadow-md">
             <Paintbrush className="w-3.5 h-3.5 text-white" />
           </div>
           <h2 className="text-base font-semibold">AI Image Editor</h2>
@@ -183,8 +179,8 @@ export const AIImageEditorView: React.FC<AIImageEditorViewProps> = ({
       </div>
 
       {/* Immutability Alert */}
-      <div className="p-3 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-[11px] leading-snug">
-        ⚠️ <strong>Immutability Guarantee:</strong> Editing operations never overwrite the original image. Every change generates and saves a completely new library asset.
+      <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400 text-[11px] leading-snug">
+        <strong>Immutability Guarantee:</strong> Editing operations never overwrite the original image. Every change generates and saves a completely new library asset.
       </div>
 
       {/* Error display */}
@@ -233,12 +229,12 @@ export const AIImageEditorView: React.FC<AIImageEditorViewProps> = ({
               <p className="text-xs font-semibold truncate text-[var(--color-editor-text)]">
                 {sourceAsset.originalFilename}
               </p>
-              <p className="text-[10px] text-[var(--color-editor-secondary)] mt-0.5">
+              <p className="text-2xs text-[var(--color-editor-secondary)] mt-0.5">
                 {sourceAsset.dimensions ? `${sourceAsset.dimensions.width} × ${sourceAsset.dimensions.height}px` : ""}
               </p>
               <button
                 onClick={onSelectSourceTrigger}
-                className="text-[10px] text-[var(--color-editor-accent)] hover:underline mt-1 block cursor-pointer"
+                className="text-2xs text-[var(--color-editor-accent)] hover:underline mt-1 block cursor-pointer"
               >
                 Change source image
               </button>
@@ -266,7 +262,7 @@ export const AIImageEditorView: React.FC<AIImageEditorViewProps> = ({
                   >
                     <IconComponent className={`w-4 h-4 ${isSelected ? "text-[var(--color-editor-accent)]" : ""}`} />
                     <span className="text-[11px] font-semibold mt-1">{op.label}</span>
-                    <span className="text-[9px] leading-normal opacity-85 block mt-0.5">{op.description}</span>
+                    <span className="text-2xs leading-normal opacity-85 block mt-0.5">{op.description}</span>
                   </button>
                 );
               })}
@@ -301,7 +297,7 @@ export const AIImageEditorView: React.FC<AIImageEditorViewProps> = ({
                     </button>
                   ))}
                 </div>
-                <p className="text-[10px] text-[var(--color-editor-secondary)] mt-1">
+                <p className="text-2xs text-[var(--color-editor-secondary)] mt-1">
                   Enlarges physical dimensions and applies Lanczos3 sharpening.
                 </p>
               </div>
@@ -312,7 +308,7 @@ export const AIImageEditorView: React.FC<AIImageEditorViewProps> = ({
               <div className="flex flex-col gap-3">
                 <div className="grid grid-cols-2 gap-2">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] text-[var(--color-editor-secondary)]">Left (X)</label>
+                    <label className="text-2xs text-[var(--color-editor-secondary)]">Left (X)</label>
                     <input
                       type="number"
                       value={left}
@@ -321,7 +317,7 @@ export const AIImageEditorView: React.FC<AIImageEditorViewProps> = ({
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] text-[var(--color-editor-secondary)]">Top (Y)</label>
+                    <label className="text-2xs text-[var(--color-editor-secondary)]">Top (Y)</label>
                     <input
                       type="number"
                       value={top}
@@ -330,7 +326,7 @@ export const AIImageEditorView: React.FC<AIImageEditorViewProps> = ({
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] text-[var(--color-editor-secondary)]">Width (px)</label>
+                    <label className="text-2xs text-[var(--color-editor-secondary)]">Width (px)</label>
                     <input
                       type="number"
                       value={width}
@@ -339,7 +335,7 @@ export const AIImageEditorView: React.FC<AIImageEditorViewProps> = ({
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] text-[var(--color-editor-secondary)]">Height (px)</label>
+                    <label className="text-2xs text-[var(--color-editor-secondary)]">Height (px)</label>
                     <input
                       type="number"
                       value={height}
@@ -385,7 +381,7 @@ export const AIImageEditorView: React.FC<AIImageEditorViewProps> = ({
                     onChange={(e) => setPixels(Number(e.target.value))}
                     className="w-full accent-[var(--color-editor-accent)] cursor-pointer mt-1"
                   />
-                  <div className="flex justify-between text-[9px] text-[var(--color-editor-secondary)] mt-0.5">
+                  <div className="flex justify-between text-2xs text-[var(--color-editor-secondary)] mt-0.5">
                     <span>128px</span><span>256px</span><span>384px</span><span>512px</span>
                   </div>
                 </div>
@@ -473,7 +469,7 @@ export const AIImageEditorView: React.FC<AIImageEditorViewProps> = ({
               editor.isEditing ||
               (operation === "replace-object" && (!targetDescription.trim() || !replacementDescription.trim()))
             }
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-600 text-white hover:from-violet-600 hover:to-indigo-700 transition-all cursor-pointer font-semibold disabled:opacity-50 disabled:cursor-not-allowed text-sm mt-3 shadow-lg shadow-violet-500/20 active:scale-[0.99]"
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-violet-500 to-blue-600 text-white hover:from-violet-600 hover:to-blue-700 transition-all cursor-pointer font-semibold disabled:opacity-50 disabled:cursor-not-allowed text-sm mt-3 shadow-lg shadow-violet-500/20 active:scale-[0.99]"
           >
             <Wand2 className="w-4 h-4" />
             Apply Edit with AI
@@ -485,7 +481,7 @@ export const AIImageEditorView: React.FC<AIImageEditorViewProps> = ({
       {editor.isEditing && (
         <div className="flex flex-col items-center justify-center py-16 gap-4 animate-[fade-in_0.15s_ease-out]">
           <div className="relative w-16 h-16">
-            <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-violet-500 to-indigo-600 animate-spin opacity-30" />
+            <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-violet-500 to-blue-600 animate-spin opacity-30" />
             <div className="absolute inset-1 rounded-full bg-[var(--color-editor-bg)] flex items-center justify-center">
               <Paintbrush className="w-6 h-6 text-violet-400 animate-pulse" />
             </div>
@@ -530,7 +526,7 @@ export const AIImageEditorView: React.FC<AIImageEditorViewProps> = ({
                   className="w-full h-full object-cover"
                 />
               )}
-              <div className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/60 text-[9px] text-white font-semibold">
+              <div className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/60 text-2xs text-white font-semibold">
                 Original
               </div>
             </div>
@@ -543,7 +539,7 @@ export const AIImageEditorView: React.FC<AIImageEditorViewProps> = ({
                   className="w-full h-full object-cover"
                 />
               )}
-              <div className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-gradient-to-r from-violet-500 to-indigo-600 text-[9px] text-white font-semibold">
+              <div className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-gradient-to-r from-violet-500 to-blue-600 text-2xs text-white font-semibold">
                 AI Edited
               </div>
             </div>

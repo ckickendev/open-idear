@@ -1,15 +1,12 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   BookOpen,
   Play,
   ArrowRight,
-  Clock,
   Award,
   Search,
-  Filter,
   Lock,
 } from "lucide-react";
 import { courseApi } from "@/features/series/api/course.api";
@@ -43,7 +40,7 @@ const ProgressBar = ({ progress }: { progress: number }) => (
           ? "bg-emerald-500"
           : progress > 50
             ? "bg-[var(--color-admin-primary)]"
-            : "bg-indigo-400"
+            : "bg-blue-400"
       }`}
       style={{ width: `${Math.min(progress, 100)}%` }}
     />
@@ -64,7 +61,7 @@ const EnrolledCourseCard = ({ enrollment }: { enrollment: EnrollmentItem }) => {
   return (
     <Link
       href={`/courses/${course.slug}/learn`}
-      className="group bg-background rounded-2xl border border-border overflow-hidden hover:shadow-xl hover:shadow-indigo-500/10 hover:-translate-y-1 hover:border-indigo-100 transition-all duration-300"
+      className="group bg-background rounded-2xl border border-border overflow-hidden hover:shadow-xl hover:shadow-blue-500/10 hover:-translate-y-1 hover:border-primary/30 transition-all duration-300"
     >
       {/* Thumbnail */}
       <div className="aspect-video bg-muted relative overflow-hidden">
@@ -128,7 +125,7 @@ const EnrolledCourseCard = ({ enrollment }: { enrollment: EnrollmentItem }) => {
 
       {/* CTA Footer */}
       <div className="px-5 pb-5">
-        <div className="bg-muted/30 group-hover:bg-indigo-50 rounded-xl py-3 text-center transition-colors">
+        <div className="bg-muted/30 group-hover:bg-primary/10 rounded-xl py-3 text-center transition-colors">
           <span className="text-sm font-bold text-foreground/80 group-hover:text-[var(--color-admin-primary)] flex items-center justify-center gap-2 transition-colors">
             {progress > 0 && progress < 100 ? (
               <>
@@ -175,7 +172,7 @@ const CourseSkeleton = () => (
 
 const EmptyState = () => (
   <div className="text-center py-20">
-    <div className="w-24 h-24 bg-indigo-50 rounded-2xl flex items-center justify-center mx-auto mb-6">
+    <div className="w-24 h-24 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
       <BookOpen size={40} className="text-[var(--color-admin-primary)]" />
     </div>
     <h2 className="text-2xl font-bold text-foreground mb-3">
@@ -259,12 +256,12 @@ const MyLearningPage = () => {
   return (
     <div className="min-h-screen bg-muted/30">
       {/* Hero Header */}
-      <div className="bg-gradient-to-r from-[var(--color-admin-primary)] via-indigo-600 to-blue-700 text-white">
+      <div className="bg-gradient-to-r from-[var(--color-admin-primary)] via-blue-600 to-blue-700 text-white">
         <div className="max-w-7xl mx-auto px-6 py-12">
           <h1 className="text-3xl lg:text-4xl font-extrabold mb-2">
             My Learning
           </h1>
-          <p className="text-indigo-200 font-medium">
+          <p className="text-blue-200 font-medium">
             Track your progress and continue your learning journey.
           </p>
 
@@ -275,19 +272,19 @@ const MyLearningPage = () => {
                 <div className="text-2xl font-extrabold">
                   {enrollments.length}
                 </div>
-                <div className="text-xs text-indigo-200 font-medium">
+                <div className="text-xs text-blue-200 font-medium">
                   Total Courses
                 </div>
               </div>
               <div className="bg-background/10 backdrop-blur-sm rounded-xl px-6 py-3 border border-white/10">
                 <div className="text-2xl font-extrabold">{inProgressCount}</div>
-                <div className="text-xs text-indigo-200 font-medium">
+                <div className="text-xs text-blue-200 font-medium">
                   In Progress
                 </div>
               </div>
               <div className="bg-background/10 backdrop-blur-sm rounded-xl px-6 py-3 border border-white/10">
                 <div className="text-2xl font-extrabold">{completedCount}</div>
-                <div className="text-xs text-indigo-200 font-medium">
+                <div className="text-xs text-blue-200 font-medium">
                   Completed
                 </div>
               </div>

@@ -1,4 +1,3 @@
-import React from "react";
 import { SearchResultSkeleton, SeriesCardSkeleton } from "@/components/ui/Skeletons";
 
 export default function SeriesDetailLoading() {

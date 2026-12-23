@@ -67,7 +67,7 @@ export function StorefrontHeader() {
             </div>
 
             <div className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-accent/40 border border-border/60">
-              <MessageSquare className="h-4 w-4 text-sky-600 dark:text-sky-400 shrink-0" />
+              <MessageSquare className="h-4 w-4 text-blue-600 dark:text-blue-400 shrink-0" />
               <div className="text-left">
                 <p className="text-xs font-semibold text-foreground">
                   Engineer Consultation

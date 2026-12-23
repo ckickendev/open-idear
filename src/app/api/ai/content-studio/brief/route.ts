@@ -21,6 +21,7 @@ const IdeaSchema = z.object({
 
 const RequestSchema = z.object({
   idea: IdeaSchema,
+  authorInput: z.string().max(4000).optional(),
   existingCategories: z.array(z.string().max(120)).max(100).optional(),
   language: z.enum(["en", "vi"]).optional(),
   locale: z.enum(["en", "vi"]).optional(),

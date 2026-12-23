@@ -195,7 +195,7 @@ const Courses = () => {
         </div>
         <button
           onClick={() => openModal()}
-          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-admin-primary rounded-lg hover:bg-admin-primary-hover transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-primary-foreground bg-primary rounded-lg hover:bg-primary/90 transition-colors"
         >
           <Plus size={16} /> Add Course
         </button>
@@ -252,17 +252,17 @@ const Courses = () => {
             <div className="hidden sm:block overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="bg-muted/30/80 border-b border-border">
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                  <tr className="bg-muted/50 border-b border-border">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       Course
                     </th>
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       Price
                     </th>
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       Status
                     </th>
-                    <th className="px-6 py-3.5 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       Actions
                     </th>
                   </tr>
@@ -271,9 +271,9 @@ const Courses = () => {
                   {courses.map((course) => (
                     <tr
                       key={course._id}
-                      className="hover:bg-muted/30/50 transition-colors duration-100"
+                      className="hover:bg-muted/50 transition-colors duration-100"
                     >
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3.5">
                         <Link
                           href={`/management/course/${course._id}/curriculum`}
                           className="text-sm font-medium text-foreground hover:text-admin-primary transition-colors"
@@ -284,7 +284,7 @@ const Courses = () => {
                           {course.slug}
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-sm">
+                      <td className="px-4 py-3.5 text-sm">
                         {course.discountPrice && course.discountPrice > 0 ? (
                           <div>
                             <span className="text-foreground font-semibold">
@@ -300,7 +300,7 @@ const Courses = () => {
                           </span>
                         )}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3.5">
                         <StatusBadge
                           variant={
                             course.status === "published"
@@ -314,19 +314,19 @@ const Courses = () => {
                             : "Draft"}
                         </StatusBadge>
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3.5">
                         <div className="flex items-center justify-end gap-1">
                           {listStatus === "trash" ? (
                             <button
                               onClick={() => handleRestoreCourse(course._id)}
-                              className="px-3 py-1.5 rounded-lg bg-indigo-50 text-admin-primary hover:bg-admin-primary hover:text-white transition-colors font-medium text-xs whitespace-nowrap"
+                              className="px-3 py-1.5 rounded-lg bg-primary/10 text-admin-primary hover:bg-admin-primary hover:text-white transition-colors font-medium text-xs whitespace-nowrap"
                             >
                               Restore
                             </button>
                           ) : (
                             <>
                               <HoverNote note="Edit information">
-                                <button
+                                <button aria-label={t("a11y.edit")}
                                   onClick={() => openModal(course)}
                                   className="p-2 rounded-lg text-admin-primary hover:bg-admin-primary-light transition-colors"
                                 >
@@ -336,15 +336,15 @@ const Courses = () => {
                               <HoverNote note="Manage curriculum">
                                 <Link
                                   href={`/management/course/${course._id}/curriculum`}
-                                  className="p-2 rounded-lg text-emerald-600 hover:bg-emerald-50 transition-colors inline-flex"
+                                  className="p-2 rounded-lg text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10 transition-colors inline-flex"
                                 >
                                   <BookOpen size={16} />
                                 </Link>
                               </HoverNote>
                               <HoverNote note="Delete course">
-                                <button
+                                <button aria-label={t("a11y.delete")}
                                   onClick={() => handleDeleteCourse(course._id)}
-                                  className="p-2 rounded-lg text-red-500 hover:bg-red-50 transition-colors inline-flex"
+                                  className="p-2 rounded-lg text-red-500 hover:bg-red-500/10 transition-colors inline-flex"
                                 >
                                   <Trash2 size={16} />
                                 </button>
@@ -362,7 +362,7 @@ const Courses = () => {
               {courses.map((course) => (
                 <div
                   key={course._id}
-                  className="p-4 hover:bg-muted/30/50 transition-colors"
+                  className="p-4 hover:bg-muted/50 transition-colors"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex-1 min-w-0">
@@ -394,14 +394,14 @@ const Courses = () => {
                       {listStatus === "trash" ? (
                         <button
                           onClick={() => handleRestoreCourse(course._id)}
-                          className="px-3 py-1.5 rounded-lg bg-indigo-50 text-admin-primary hover:bg-admin-primary hover:text-white transition-colors font-medium text-xs whitespace-nowrap"
+                          className="px-3 py-1.5 rounded-lg bg-primary/10 text-admin-primary hover:bg-admin-primary hover:text-white transition-colors font-medium text-xs whitespace-nowrap"
                           title="Restore"
                         >
                           Restore
                         </button>
                       ) : (
                         <>
-                          <button
+                          <button aria-label={t("a11y.edit")}
                             onClick={() => openModal(course)}
                             className="p-2 rounded-lg text-admin-primary hover:bg-admin-primary-light"
                           >
@@ -409,13 +409,13 @@ const Courses = () => {
                           </button>
                           <Link
                             href={`/management/course/${course._id}/curriculum`}
-                            className="p-2 rounded-lg text-emerald-600 hover:bg-emerald-50 inline-flex"
+                            className="p-2 rounded-lg text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10 inline-flex"
                           >
                             <BookOpen size={16} />
                           </Link>
-                          <button
+                          <button aria-label={t("a11y.delete")}
                             onClick={() => handleDeleteCourse(course._id)}
-                            className="p-2 rounded-lg text-red-500 hover:bg-red-50 inline-flex"
+                            className="p-2 rounded-lg text-red-500 hover:bg-red-500/10 inline-flex"
                           >
                             <Trash2 size={16} />
                           </button>
@@ -437,11 +437,11 @@ const Courses = () => {
             onClick={() => setShowModal(false)}
           />
           <div className="relative bg-background rounded-xl shadow-xl w-full max-w-md animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-border sticky top-0 bg-background rounded-t-xl z-10">
+            <div className="flex items-center justify-between px-4 py-3.5 border-b border-border sticky top-0 bg-background rounded-t-xl z-10">
               <h3 className="text-lg font-semibold text-foreground">
                 {selectedItem ? "Edit course" : "Add new course"}
               </h3>
-              <button
+              <button aria-label={t("a11y.close")}
                 onClick={() => setShowModal(false)}
                 className="p-1.5 rounded-lg text-muted-foreground hover:text-muted-foreground hover:bg-muted transition-colors"
               >
@@ -516,7 +516,7 @@ const Courses = () => {
                 </>
               )}
             </div>
-            <div className="flex items-center justify-end gap-3 px-6 py-4 bg-muted/30 rounded-b-xl border-t border-border sticky bottom-0">
+            <div className="flex items-center justify-end gap-3 px-4 py-3.5 bg-muted/30 rounded-b-xl border-t border-border sticky bottom-0">
               <button
                 onClick={() => setShowModal(false)}
                 className="px-4 py-2 text-sm font-medium text-foreground/80 bg-background border border-border rounded-lg hover:bg-muted/30 transition-colors"
@@ -525,7 +525,7 @@ const Courses = () => {
               </button>
               <button
                 onClick={handleSave}
-                className="px-4 py-2 text-sm font-medium text-white bg-admin-primary rounded-lg hover:bg-admin-primary-hover transition-colors"
+                className="px-4 py-2 text-sm font-medium text-primary-foreground bg-primary rounded-lg hover:bg-primary/90 transition-colors"
               >
                 {selectedItem ? "Save changes" : "Create course"}
               </button>

@@ -192,8 +192,8 @@ export const BlockActionMenu: React.FC<BlockActionMenuProps> = ({
           role="menu"
           aria-label="AI block actions"
         >
-          <p className="text-[9px] uppercase font-bold tracking-wider text-[var(--color-editor-muted)] px-1.5 pb-0.5">
-            ✨ AI
+          <p className="text-2xs uppercase font-bold tracking-wider text-[var(--color-editor-muted)] px-1.5 pb-0.5">
+            AI
           </p>
 
           <button

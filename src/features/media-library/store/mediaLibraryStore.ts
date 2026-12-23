@@ -1,9 +1,6 @@
 import { create } from "zustand";
 import type {
   MediaLibraryState,
-  MediaAsset,
-  MediaFolder,
-  MediaPagination,
   QuickFilter,
   SortOption,
   ViewMode,

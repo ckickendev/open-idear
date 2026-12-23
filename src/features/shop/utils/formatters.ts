@@ -39,8 +39,8 @@ export function getAvailabilityInfo(
       label: "Available on Order",
       subLabel: "Supplier fulfillment",
       badgeClass:
-        "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/20",
-      dotClass: "bg-sky-500",
+        "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20",
+      dotClass: "bg-blue-500",
       isAvailable: true,
       isSupplierOrder: true,
     };

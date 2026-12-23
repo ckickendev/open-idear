@@ -306,7 +306,7 @@ const UserList = () => {
         </div>
         <button
           onClick={() => openModal("add")}
-          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-admin-primary rounded-lg hover:bg-admin-primary-hover transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-primary-foreground bg-primary rounded-lg hover:bg-primary/90 transition-colors"
         >
           <Plus size={16} /> Add User
         </button>
@@ -392,26 +392,26 @@ const UserList = () => {
             <div className="hidden sm:block overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="bg-muted/30/80 border-b border-border">
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider w-12">
+                  <tr className="bg-muted/50 border-b border-border">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider w-12">
                       #
                     </th>
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       Info
                     </th>
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider hidden lg:table-cell">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider hidden lg:table-cell">
                       Email
                     </th>
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       Role
                     </th>
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       Status
                     </th>
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider hidden lg:table-cell">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider hidden lg:table-cell">
                       Joined Date
                     </th>
-                    <th className="px-6 py-3.5 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       Actions
                     </th>
                   </tr>
@@ -420,12 +420,12 @@ const UserList = () => {
                   {currentUsers.map((user, index) => (
                     <tr
                       key={user._id}
-                      className="hover:bg-muted/30/50 transition-colors duration-100"
+                      className="hover:bg-muted/50 transition-colors duration-100"
                     >
-                      <td className="px-6 py-4 text-sm text-muted-foreground font-medium">
+                      <td className="px-4 py-3.5 text-sm text-muted-foreground font-medium">
                         {startIndex + index + 1}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3.5">
                         <div className="flex items-center gap-3">
                           <div className="flex-shrink-0">
                             {user.avatar ? (
@@ -453,7 +453,7 @@ const UserList = () => {
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4 hidden lg:table-cell">
+                      <td className="px-4 py-3.5 hidden lg:table-cell">
                         <div className="text-sm text-muted-foreground">
                           {user.email}
                         </div>
@@ -463,7 +463,7 @@ const UserList = () => {
                           </div>
                         )}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3.5">
                         <StatusBadge
                           variant={user.role === 1 ? "info" : "neutral"}
                         >
@@ -477,7 +477,7 @@ const UserList = () => {
                           </span>
                         </StatusBadge>
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3.5">
                         <StatusBadge
                           variant={
                             user.activate === true ? "success" : "danger"
@@ -487,15 +487,15 @@ const UserList = () => {
                           {user.activate === true ? "Active" : "Deactivated"}
                         </StatusBadge>
                       </td>
-                      <td className="px-6 py-4 text-sm text-muted-foreground hidden lg:table-cell whitespace-nowrap">
+                      <td className="px-4 py-3.5 text-sm text-muted-foreground hidden lg:table-cell whitespace-nowrap">
                         {convertDate(user.joinDate)}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3.5">
                         <div className="flex items-center justify-end gap-1">
                           {listStatus === "trash" ? (
                             <button
                               onClick={() => handleRestoreUser(user._id)}
-                              className="px-3 py-1.5 rounded-lg bg-indigo-50 text-admin-primary hover:bg-admin-primary hover:text-white transition-colors font-medium text-xs whitespace-nowrap"
+                              className="px-3 py-1.5 rounded-lg bg-primary/10 text-admin-primary hover:bg-admin-primary hover:text-white transition-colors font-medium text-xs whitespace-nowrap"
                               title="Restore"
                             >
                               Restore
@@ -513,7 +513,7 @@ const UserList = () => {
                                 onClick={() =>
                                   toggleUserStatus(user._id, user.activate)
                                 }
-                                className={`p-2 rounded-lg transition-colors ${user.activate === true ? "text-red-500 hover:bg-red-50" : "text-emerald-600 hover:bg-emerald-50"}`}
+                                className={`p-2 rounded-lg transition-colors ${user.activate === true ? "text-red-500 hover:bg-red-500/10" : "text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10"}`}
                                 title={
                                   user.activate === true
                                     ? "Deactivate"
@@ -528,7 +528,7 @@ const UserList = () => {
                               </button>
                               <button
                                 onClick={() => setConfirmDelete(user._id)}
-                                className="p-2 rounded-lg text-red-500 hover:bg-red-50 transition-colors"
+                                className="p-2 rounded-lg text-red-500 hover:bg-red-500/10 transition-colors"
                                 title="Delete"
                               >
                                 <Trash2 size={16} />
@@ -579,21 +579,21 @@ const UserList = () => {
                           {listStatus === "trash" ? (
                             <button
                               onClick={() => handleRestoreUser(user._id)}
-                              className="px-3 py-1.5 rounded-lg bg-indigo-50 text-admin-primary hover:bg-admin-primary hover:text-white transition-colors font-medium text-xs whitespace-nowrap"
+                              className="px-3 py-1.5 rounded-lg bg-primary/10 text-admin-primary hover:bg-admin-primary hover:text-white transition-colors font-medium text-xs whitespace-nowrap"
                             >
                               Restore
                             </button>
                           ) : (
                             <>
-                              <button
+                              <button aria-label="Edit"
                                 onClick={() => openModal("edit", user)}
                                 className="p-1.5 rounded-lg text-admin-primary hover:bg-admin-primary-light"
                               >
                                 <Edit size={14} />
                               </button>
-                              <button
+                              <button aria-label="Delete"
                                 onClick={() => setConfirmDelete(user._id)}
-                                className="p-1.5 rounded-lg text-red-500 hover:bg-red-50"
+                                className="p-1.5 rounded-lg text-red-500 hover:bg-red-500/10"
                               >
                                 <Trash2 size={14} />
                               </button>
@@ -647,13 +647,13 @@ const UserList = () => {
             onClick={closeModal}
           />
           <div className="relative bg-background rounded-xl shadow-xl w-full max-w-md animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-border sticky top-0 bg-background rounded-t-xl z-10">
+            <div className="flex items-center justify-between px-4 py-3.5 border-b border-border sticky top-0 bg-background rounded-t-xl z-10">
               <h3 className="text-lg font-semibold text-foreground">
                 {modalType === "add"
                   ? "Add new user"
                   : "Edit user"}
               </h3>
-              <button
+              <button aria-label="Close"
                 onClick={closeModal}
                 className="p-1.5 rounded-lg text-muted-foreground hover:text-muted-foreground hover:bg-muted transition-colors"
               >
@@ -731,7 +731,7 @@ const UserList = () => {
                 </select>
               </div>
             </div>
-            <div className="flex items-center justify-end gap-3 px-6 py-4 bg-muted/30 rounded-b-xl border-t border-border sticky bottom-0">
+            <div className="flex items-center justify-end gap-3 px-4 py-3.5 bg-muted/30 rounded-b-xl border-t border-border sticky bottom-0">
               <button
                 onClick={closeModal}
                 className="px-4 py-2 text-sm font-medium text-foreground/80 bg-background border border-border rounded-lg hover:bg-muted/30 transition-colors"
@@ -740,7 +740,7 @@ const UserList = () => {
               </button>
               <button
                 onClick={modalType === "add" ? handleAddUser : handleEditUser}
-                className="px-4 py-2 text-sm font-medium text-white bg-admin-primary rounded-lg hover:bg-admin-primary-hover transition-colors"
+                className="px-4 py-2 text-sm font-medium text-primary-foreground bg-primary rounded-lg hover:bg-primary/90 transition-colors"
               >
                 {modalType === "add" ? "Add new" : "Update"}
               </button>

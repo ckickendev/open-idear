@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertTriangle } from "lucide-react";
 import React, { Component } from "react";
 
 interface Props {
@@ -46,7 +47,7 @@ export class EditorErrorBoundary extends Component<Props, State> {
         <div className="min-h-[60vh] flex items-center justify-center">
           <div className="max-w-md w-full text-center space-y-4 p-8">
             <div className="w-16 h-16 mx-auto rounded-2xl bg-[var(--color-editor-danger)]/10 flex items-center justify-center">
-              <span className="text-2xl">⚠️</span>
+              <AlertTriangle size={24} className="text-destructive" aria-hidden="true" />
             </div>
             <h2 className="text-lg font-bold text-[var(--color-editor-text)]">
               Editor encountered an error

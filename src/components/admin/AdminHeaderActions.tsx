@@ -16,7 +16,7 @@
 //    * Secure sign-out action with token clearance and toast confirmation
 // =============================================================================
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -36,10 +36,8 @@ import {
   Moon,
   Monitor,
   ShieldCheck,
-  Check,
   ShoppingBag,
   AlertTriangle,
-  FileText,
   Clock,
   CheckCheck,
   ExternalLink,
@@ -49,7 +47,6 @@ import {
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuGroup,
 } from "@/components/ui/dropdown-menu";
@@ -249,7 +246,7 @@ export function AdminHeaderActions({ onSelectTab, className = "" }: AdminHeaderA
             <div className="flex items-center gap-2">
               <span className="font-bold text-sm text-foreground">Notifications</span>
               {unreadCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary border border-primary/20">
+                <span className="px-1.5 py-0.5 rounded-full text-2xs font-bold bg-primary/10 text-primary border border-primary/20">
                   {unreadCount} new
                 </span>
               )}
@@ -325,7 +322,7 @@ export function AdminHeaderActions({ onSelectTab, className = "" }: AdminHeaderA
                     <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed mb-1">
                       {notif.description}
                     </p>
-                    <span className="text-[10px] text-muted-foreground/70 font-mono">
+                    <span className="text-2xs text-muted-foreground/70 font-mono">
                       {notif.time}
                     </span>
                   </div>
@@ -374,7 +371,7 @@ export function AdminHeaderActions({ onSelectTab, className = "" }: AdminHeaderA
                 <span className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
                   {displayName}
                 </span>
-                <span className="text-[10px] text-muted-foreground font-medium flex items-center gap-0.5">
+                <span className="text-2xs text-muted-foreground font-medium flex items-center gap-0.5">
                   <ShieldCheck className="w-2.5 h-2.5 text-primary" />
                   Admin
                 </span>
@@ -414,7 +411,7 @@ export function AdminHeaderActions({ onSelectTab, className = "" }: AdminHeaderA
                   {displayEmail}
                 </p>
                 <div className="mt-1.5">
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary border border-primary/20">
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-2xs font-bold bg-primary/10 text-primary border border-primary/20">
                     <ShieldCheck size={10} />
                     Administrator
                   </span>
@@ -445,7 +442,7 @@ export function AdminHeaderActions({ onSelectTab, className = "" }: AdminHeaderA
                     <Sparkles size={15} className="text-primary" />
                     <span>AI Content Studio</span>
                   </div>
-                  <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-primary/10 text-primary">
+                  <span className="px-1.5 py-0.2 rounded text-2xs font-bold bg-primary/10 text-primary">
                     AI
                   </span>
                 </Link>

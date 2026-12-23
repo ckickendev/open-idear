@@ -48,9 +48,9 @@ const ConfirmDialog = ({
   };
 
   const iconStyles = {
-    danger: "bg-red-100 text-red-600",
-    warning: "bg-amber-100 text-amber-600",
-    info: "bg-indigo-100 text-indigo-600",
+    danger: "bg-red-500/10 text-red-700 dark:text-red-400",
+    warning: "bg-amber-500/10 text-amber-700 dark:text-amber-400",
+    info: "bg-primary/10 text-primary",
   };
 
   return (
@@ -80,7 +80,7 @@ const ConfirmDialog = ({
                 {message}
               </p>
             </div>
-            <button
+            <button aria-label="Close"
               onClick={onClose}
               className="flex-shrink-0 p-1 text-muted-foreground hover:text-muted-foreground rounded-lg hover:bg-muted transition-colors"
             >

@@ -4,12 +4,14 @@ import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Settings, User, Lock, Bell, Save, X } from "lucide-react";
+import { Settings, User, Lock, Bell, Feather, Plug, Save, X } from "lucide-react";
 import authenticationStore from "@/store/AuthenticationStore";
 import { toast } from "sonner";
 import loadingStore from "@/store/LoadingStore";
 import axios from "axios";
 import convertDate from "@/common/datetime";
+import { ClaudeConnectorSettings } from "@/features/connector/components/ClaudeConnectorSettings";
+import { WritingStyleSettings } from "@/features/writing-style/components/WritingStyleSettings";
 
 // ─── Schemas ──────────────────────────────
 const profileSchema = z.object({
@@ -41,7 +43,7 @@ const SettingsSection: React.FC<{
   <div className="bg-background dark:bg-card rounded-2xl border border-border dark:border-border overflow-hidden">
     <div className="px-6 py-5 border-b border-border dark:border-border">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+        <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400">
           {icon}
         </div>
         <div>
@@ -169,7 +171,7 @@ export default function ProfileSettingsPage() {
         <h1 className="text-2xl font-bold text-foreground dark:text-white flex items-center gap-2">
           <Settings
             size={24}
-            className="text-indigo-600 dark:text-indigo-400"
+            className="text-blue-600 dark:text-blue-400"
           />
           Settings
         </h1>
@@ -275,7 +277,7 @@ export default function ProfileSettingsPage() {
                 <button
                   type="submit"
                   disabled={savingProfile}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white text-sm font-medium rounded-xl transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-primary hover:bg-primary/90 disabled:bg-blue-400 text-primary-foreground text-sm font-medium rounded-xl transition-colors cursor-pointer"
                 >
                   <Save size={14} />
                   {savingProfile ? "Saving..." : "Save Changes"}
@@ -304,7 +306,7 @@ export default function ProfileSettingsPage() {
                     bio: currentUser.bio || "",
                   });
                 }}
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-medium rounded-xl transition-colors cursor-pointer"
               >
                 Edit Profile
               </button>
@@ -360,13 +362,33 @@ export default function ProfileSettingsPage() {
             <button
               type="submit"
               disabled={savingPassword}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white text-sm font-medium rounded-xl transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-primary hover:bg-primary/90 disabled:bg-blue-400 text-primary-foreground text-sm font-medium rounded-xl transition-colors cursor-pointer"
             >
               <Lock size={14} />
               {savingPassword ? "Updating..." : "Update Password"}
             </button>
           </div>
         </form>
+      </SettingsSection>
+
+      {/* Writing Style */}
+      <div id="writing-style" className="scroll-mt-24">
+        <SettingsSection
+          icon={<Feather size={18} />}
+          title="Writing Style"
+          description="Teach the AI to write like you"
+        >
+          <WritingStyleSettings />
+        </SettingsSection>
+      </div>
+
+      {/* Claude Connector */}
+      <SettingsSection
+        icon={<Plug size={18} />}
+        title="Claude Connector"
+        description="Write in Claude and save drafts to OpenIdear"
+      >
+        <ClaudeConnectorSettings />
       </SettingsSection>
 
       {/* Notification Preferences */}
@@ -407,6 +429,9 @@ export default function ProfileSettingsPage() {
               </div>
               <button
                 type="button"
+                role="switch"
+                aria-checked={notifications[item.key]}
+                aria-label={item.label}
                 onClick={() =>
                   setNotifications((prev) => ({
                     ...prev,
@@ -414,7 +439,7 @@ export default function ProfileSettingsPage() {
                   }))
                 }
                 className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 cursor-pointer ${notifications[item.key]
-                  ? "bg-indigo-600"
+                  ? "bg-blue-600"
                   : "bg-muted dark:bg-accent"
                   }`}
               >

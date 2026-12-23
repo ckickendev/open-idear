@@ -114,7 +114,7 @@ export default function ProfilePostsPage() {
         <h1 className="text-2xl font-bold text-foreground dark:text-white flex items-center gap-2">
           <SquarePen
             size={24}
-            className="text-indigo-600 dark:text-indigo-400"
+            className="text-blue-600 dark:text-blue-400"
           />
           My Posts & Series
         </h1>
@@ -130,7 +130,7 @@ export default function ProfilePostsPage() {
             key={tab.key}
             onClick={() => handleTabChange(tab.key)}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer ${activeTab === tab.key
-              ? "bg-indigo-600 text-white shadow-sm shadow-indigo-200 dark:shadow-indigo-900/30"
+              ? "bg-primary text-primary-foreground shadow-sm shadow-blue-200 dark:"
               : "text-muted-foreground dark:text-muted-foreground hover:bg-muted/30 dark:hover:bg-accent/50 hover:text-foreground/80 dark:hover:text-muted-foreground/70"
               }`}
           >
@@ -138,7 +138,7 @@ export default function ProfilePostsPage() {
             {tab.label}
             <span
               className={`px-2 py-0.5 rounded-full text-xs ${activeTab === tab.key
-                ? "bg-indigo-500 text-white"
+                ? "bg-blue-500 text-white"
                 : "bg-muted dark:bg-accent text-muted-foreground dark:text-muted-foreground"
                 }`}
             >

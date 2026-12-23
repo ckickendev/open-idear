@@ -1,8 +1,9 @@
 "use client";
 
+import { useTranslation } from "@/app/hook/useTranslation";
 import React from "react";
 import { SearchCategoryFacet, SearchItemType } from "../types/search.types";
-import { Filter, RotateCcw, Check, Sparkles } from "lucide-react";
+import { Filter, RotateCcw, Check } from "lucide-react";
 
 interface SearchSidebarProps {
   type: SearchItemType;
@@ -27,6 +28,7 @@ export const SearchSidebar: React.FC<SearchSidebarProps> = ({
   onResetFilters,
   counts,
 }) => {
+  const { t } = useTranslation();
   const hasActiveFilters =
     selectedCategory !== "" ||
     selectedPriceRange !== "all" ||
@@ -38,7 +40,7 @@ export const SearchSidebar: React.FC<SearchSidebarProps> = ({
       <div className="flex items-center justify-between pb-3 border-b border-border">
         <div className="flex items-center gap-2 font-bold text-sm text-foreground">
           <Filter size={16} className="text-primary" />
-          <span>Bộ lọc tìm kiếm</span>
+          <span>{t("searchUi.filters")}</span>
         </div>
 
         {hasActiveFilters && (
@@ -48,7 +50,7 @@ export const SearchSidebar: React.FC<SearchSidebarProps> = ({
             className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors cursor-pointer"
           >
             <RotateCcw size={12} />
-            <span>Đặt lại</span>
+            <span>{t("searchUi.reset")}</span>
           </button>
         )}
       </div>
@@ -56,13 +58,13 @@ export const SearchSidebar: React.FC<SearchSidebarProps> = ({
       {/* 1. Content Type Filter */}
       <div>
         <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">
-          Loại nội dung
+          {t("searchUi.contentType")}
         </h4>
         <div className="flex flex-col gap-1.5">
           {[
-            { id: "all", label: "Tất cả kết quả", count: counts.all },
-            { id: "courses", label: "Khóa học", count: counts.courses },
-            { id: "posts", label: "Bài viết", count: counts.posts },
+            { id: "all", label: t("searchUi.allResults"), count: counts.all },
+            { id: "courses", label: t("searchUi.courses"), count: counts.courses },
+            { id: "posts", label: t("searchUi.posts"), count: counts.posts },
           ].map((item) => {
             const isSelected = type === item.id;
             return (
@@ -96,14 +98,14 @@ export const SearchSidebar: React.FC<SearchSidebarProps> = ({
       {type !== "posts" && (
         <div className="pt-2 border-t border-border/60">
           <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">
-            Mức học phí
+            {t("searchUi.price")}
           </h4>
           <div className="flex flex-col gap-1.5">
             {[
-              { id: "all", label: "Tất cả mức giá" },
-              { id: "free", label: "Miễn phí (Free)" },
-              { id: "under500", label: "Dưới 500.000 ₫" },
-              { id: "above500", label: "Từ 500.000 ₫ trở lên" },
+              { id: "all", label: t("searchUi.anyPrice") },
+              { id: "free", label: t("searchUi.free") },
+              { id: "under500", label: t("searchUi.under500") },
+              { id: "above500", label: t("searchUi.above500") },
             ].map((option) => {
               const isSelected = selectedPriceRange === option.id;
               return (
@@ -138,7 +140,7 @@ export const SearchSidebar: React.FC<SearchSidebarProps> = ({
       {availableCategories.length > 0 && (
         <div className="pt-2 border-t border-border/60">
           <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">
-            Danh mục chủ đề
+            {t("searchUi.topics")}
           </h4>
           <div className="flex flex-col gap-1 max-h-60 overflow-y-auto pr-1">
             <button
@@ -150,7 +152,7 @@ export const SearchSidebar: React.FC<SearchSidebarProps> = ({
                   : "text-muted-foreground hover:text-foreground hover:bg-muted/40 font-medium"
               }`}
             >
-              <span>Tất cả danh mục</span>
+              <span>{t("searchUi.allTopics")}</span>
             </button>
 
             {availableCategories.map((cat) => {
@@ -168,7 +170,7 @@ export const SearchSidebar: React.FC<SearchSidebarProps> = ({
                   }`}
                 >
                   <span className="truncate pr-2">{cat.name}</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground shrink-0">
+                  <span className="text-2xs px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground shrink-0">
                     {cat.count}
                   </span>
                 </button>

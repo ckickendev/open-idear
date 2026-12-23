@@ -10,8 +10,8 @@
 //  - Clean empty state with quick creation triggers.
 // =============================================================================
 
-import React, { useEffect, useState } from "react";
-import { Plus, Layers, Loader2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Plus, Layers } from "lucide-react";
 import authenticationStore from "@/store/AuthenticationStore";
 import {
   collectionApi,
@@ -61,7 +61,7 @@ export default function ProfileCollectionsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-100 dark:border-zinc-800">
         <div>
           <h1 className="text-2xl font-bold text-zinc-900 dark:text-white flex items-center gap-2.5">
-            <Layers size={24} className="text-indigo-600 dark:text-indigo-400" />
+            <Layers size={24} className="text-blue-600 dark:text-blue-400" />
             <span>Knowledge Collections</span>
           </h1>
           <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
@@ -72,7 +72,7 @@ export default function ProfileCollectionsPage() {
         <button
           type="button"
           onClick={() => setIsCreateOpen(true)}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors cursor-pointer shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary/90 active:bg-blue-700 text-primary-foreground text-xs font-semibold rounded-xl shadow-xs transition-colors cursor-pointer shrink-0"
         >
           <Plus size={16} />
           <span>New Collection</span>
@@ -92,7 +92,7 @@ export default function ProfileCollectionsPage() {
       ) : collections.length === 0 ? (
         /* Empty State */
         <div className="flex flex-col items-center justify-center py-16 px-4 text-center rounded-2xl border-2 border-dashed border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/30">
-          <div className="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 mb-4">
+          <div className="p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 mb-4">
             <Layers size={36} strokeWidth={1.5} />
           </div>
           <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-100 mb-1">
@@ -104,7 +104,7 @@ export default function ProfileCollectionsPage() {
           <button
             type="button"
             onClick={() => setIsCreateOpen(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold rounded-xl shadow-xs transition-colors cursor-pointer"
           >
             <Plus size={16} />
             <span>Create Your First Collection</span>

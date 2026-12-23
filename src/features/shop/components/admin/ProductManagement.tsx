@@ -582,7 +582,7 @@ export default function ProductManagement() {
                             <Edit size={11} className="opacity-0 group-hover/stock:opacity-100 text-muted-foreground" />
                           </div>
                           {prod.fulfillmentMode === "stock" && (
-                            <span className="text-[10px] text-muted-foreground whitespace-nowrap">
+                            <span className="text-2xs text-muted-foreground whitespace-nowrap">
                               {prod.reservedQuantity && prod.reservedQuantity > 0
                                 ? `(${prod.stockQuantity} on-hand, ${prod.reservedQuantity} rsv)`
                                 : `(${prod.stockQuantity} on-hand)`}
@@ -679,7 +679,7 @@ export default function ProductManagement() {
               <h3 className="font-semibold text-foreground text-base">
                 {modalMode === "create" ? "Add Hardware Product" : "Edit Hardware Product"}
               </h3>
-              <button
+              <button aria-label="Close"
                 onClick={() => setShowModal(false)}
                 className="text-muted-foreground hover:text-foreground p-1 rounded-lg hover:bg-accent"
               >

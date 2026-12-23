@@ -90,7 +90,7 @@ export async function POST(request: Request) {
 
     const base64Image = Buffer.from(imageBuffer).toString("base64");
     const genAI = new GoogleGenerativeAI(apiKey.trim());
-    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-3.5-flash-lite" });
 
     const result = await model.generateContent([
       SYSTEM_PROMPT,
@@ -131,7 +131,7 @@ export async function POST(request: Request) {
         tags: Array.isArray(metadata.tags)
           ? metadata.tags.filter((t): t is string => typeof t === "string")
           : [],
-        model: "gemini-2.0-flash",
+        model: "gemini-3.5-flash-lite",
         generatedAt: new Date().toISOString(),
       },
     });

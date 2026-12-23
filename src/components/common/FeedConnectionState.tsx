@@ -15,7 +15,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Radio, RefreshCw, AlertCircle, Sparkles, PenSquare, WifiOff } from "lucide-react";
+import { Radio, RefreshCw, Sparkles, PenSquare, WifiOff } from "lucide-react";
 
 export type FeedConnectionStatus = "timeout" | "error" | "empty" | "connecting";
 
@@ -68,7 +68,7 @@ export const FeedConnectionState: React.FC<FeedConnectionStateProps> = ({
         <p className="text-xs font-semibold text-foreground tracking-tight mb-1">
           {customTitle || (isVi ? "Đang kết nối lại..." : "Reconnecting feed...")}
         </p>
-        <p className="text-[10px] text-muted-foreground leading-snug mb-3">
+        <p className="text-2xs text-muted-foreground leading-snug mb-3">
           {customMessage || (isVi ? "Máy chủ phản hồi chậm hoặc đang khởi động" : "Server is taking longer to respond")}
         </p>
         {onRetry && (
@@ -76,7 +76,7 @@ export const FeedConnectionState: React.FC<FeedConnectionStateProps> = ({
             type="button"
             onClick={onRetry}
             disabled={isRetrying}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-semibold bg-secondary hover:bg-accent text-secondary-foreground border border-border/60 transition-colors cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-2xs font-semibold bg-secondary hover:bg-accent text-secondary-foreground border border-border/60 transition-colors cursor-pointer disabled:opacity-60"
           >
             <RefreshCw size={11} className={isRetrying ? "animate-spin text-primary" : ""} />
             <span>{isRetrying ? (isVi ? "Đang thử lại..." : "Retrying...") : (isVi ? "Thử lại ngay" : "Retry Now")}</span>

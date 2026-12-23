@@ -5,6 +5,7 @@
 
 "use client";
 
+import { pressable } from "@/lib/a11y";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   ShoppingBag,
@@ -117,7 +118,7 @@ export const InsertProductModal: React.FC<InsertProductModalProps> = ({
               </p>
             </div>
           </div>
-          <button
+          <button aria-label="Close"
             type="button"
             onClick={onClose}
             className="text-[var(--color-editor-muted)] hover:text-[var(--color-editor-text)] p-1.5 rounded-lg hover:bg-[var(--color-editor-elevated)] transition-colors cursor-pointer"
@@ -175,7 +176,7 @@ export const InsertProductModal: React.FC<InsertProductModalProps> = ({
                 return (
                   <div
                     key={p._id}
-                    onClick={() => setSelectedProduct(p)}
+                    {...pressable(() => setSelectedProduct(p))}
                     className={`relative p-3 rounded-xl border transition-all cursor-pointer flex items-center gap-3 ${
                       isSelected
                         ? "border-emerald-500 bg-emerald-500/10 ring-1 ring-emerald-500"
@@ -195,19 +196,19 @@ export const InsertProductModal: React.FC<InsertProductModalProps> = ({
                     {/* Meta */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5 mb-0.5">
-                        <span className="text-[10px] text-[var(--color-editor-muted)] font-mono">
+                        <span className="text-2xs text-[var(--color-editor-muted)] font-mono">
                           {p.sku}
                         </span>
                         {p.availabilityStatus === "in_stock" ? (
-                          <span className="text-[9px] text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.2 rounded font-medium">
+                          <span className="text-2xs text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.2 rounded font-medium">
                             In Stock
                           </span>
                         ) : p.availabilityStatus === "available_on_order" ? (
-                          <span className="text-[9px] text-blue-600 dark:text-blue-400 bg-blue-500/10 px-1.5 py-0.2 rounded font-medium">
+                          <span className="text-2xs text-blue-600 dark:text-blue-400 bg-blue-500/10 px-1.5 py-0.2 rounded font-medium">
                             On Order
                           </span>
                         ) : (
-                          <span className="text-[9px] text-amber-600 dark:text-amber-400 bg-amber-500/10 px-1.5 py-0.2 rounded font-medium">
+                          <span className="text-2xs text-amber-600 dark:text-amber-400 bg-amber-500/10 px-1.5 py-0.2 rounded font-medium">
                             Out of Stock
                           </span>
                         )}

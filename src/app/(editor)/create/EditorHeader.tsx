@@ -236,7 +236,7 @@ const EditorHeader: React.FC<EditorHeaderProps> = ({
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-400" title={t("editor.header.draft")} />
                 )
               ) : (
-                <span className="text-[10px] opacity-70 font-normal">{t("editor.header.new_badge")}</span>
+                <span className="text-2xs opacity-70 font-normal">{t("editor.header.new_badge")}</span>
               )}
             </button>
           </div>
@@ -310,7 +310,7 @@ const EditorHeader: React.FC<EditorHeaderProps> = ({
                 {t("editor.header.ai_tools", undefined, "AI Assist")}
               </span>
               {activeAiToolsCount > 0 && (
-                <span className="flex items-center justify-center min-w-[16px] h-4 px-1 text-[10px] font-semibold rounded-full bg-[var(--color-editor-accent)] text-white">
+                <span className="flex items-center justify-center min-w-[16px] h-4 px-1 text-2xs font-semibold rounded-full bg-[var(--color-editor-accent)] text-white">
                   {activeAiToolsCount}
                 </span>
               )}
@@ -321,7 +321,7 @@ const EditorHeader: React.FC<EditorHeaderProps> = ({
             align="end"
             className="w-56 p-1.5 rounded-xl border border-[var(--color-editor-border)] bg-[var(--color-editor-bg)]/95 backdrop-blur-xl shadow-xl z-50"
           >
-            <DropdownMenuLabel className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-editor-muted)]">
+            <DropdownMenuLabel className="px-2 py-1 text-2xs font-semibold uppercase tracking-wider text-[var(--color-editor-muted)]">
               Write & Plan
             </DropdownMenuLabel>
 
@@ -366,7 +366,7 @@ const EditorHeader: React.FC<EditorHeaderProps> = ({
             </DropdownMenuItem>
 
             <DropdownMenuSeparator className="my-1 bg-[var(--color-editor-border)]/60" />
-            <DropdownMenuLabel className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-editor-muted)]">
+            <DropdownMenuLabel className="px-2 py-1 text-2xs font-semibold uppercase tracking-wider text-[var(--color-editor-muted)]">
               Visuals & Media
             </DropdownMenuLabel>
 
@@ -389,15 +389,15 @@ const EditorHeader: React.FC<EditorHeaderProps> = ({
               onClick={onToggleAIImageEdit}
               className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
                 aiImageEditOpen
-                  ? "bg-indigo-500/12 text-indigo-500"
+                  ? "bg-blue-500/12 text-blue-500"
                   : "text-[var(--color-editor-text)] hover:bg-[var(--color-editor-elevated)]"
               }`}
             >
               <span className="flex items-center gap-2">
-                <Paintbrush size={14} className="text-indigo-400" />
+                <Paintbrush size={14} className="text-blue-400" />
                 <span>{t("editor.header.ai_edit")}</span>
               </span>
-              {aiImageEditOpen && <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />}
+              {aiImageEditOpen && <span className="w-1.5 h-1.5 rounded-full bg-blue-400" />}
             </DropdownMenuItem>
 
             <DropdownMenuItem
@@ -428,7 +428,7 @@ const EditorHeader: React.FC<EditorHeaderProps> = ({
             )}
 
             <DropdownMenuSeparator className="my-1 bg-[var(--color-editor-border)]/60" />
-            <DropdownMenuLabel className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-editor-muted)]">
+            <DropdownMenuLabel className="px-2 py-1 text-2xs font-semibold uppercase tracking-wider text-[var(--color-editor-muted)]">
               Optimize
             </DropdownMenuLabel>
 

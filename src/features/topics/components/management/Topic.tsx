@@ -187,7 +187,7 @@ const Topic = () => {
         </div>
         <button
           onClick={() => openModal("add")}
-          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-admin-primary rounded-lg hover:bg-admin-primary-hover transition-colors focus:outline-none focus:ring-2 focus:ring-admin-primary-ring"
+          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-primary-foreground bg-primary rounded-lg hover:bg-primary/90 transition-colors focus:outline-none focus:ring-2 focus:ring-admin-primary-ring"
         >
           <Plus size={16} /> Add Topic
         </button>
@@ -227,20 +227,20 @@ const Topic = () => {
             <div className="hidden sm:block overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="bg-muted/30/80 border-b border-border">
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider w-12">
+                  <tr className="bg-muted/50 border-b border-border">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider w-12">
                       #
                     </th>
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       Topic Name
                     </th>
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider hidden lg:table-cell">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider hidden lg:table-cell">
                       Description
                     </th>
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider hidden lg:table-cell">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider hidden lg:table-cell">
                       Created Date
                     </th>
-                    <th className="px-6 py-3.5 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       Actions
                     </th>
                   </tr>
@@ -249,12 +249,12 @@ const Topic = () => {
                   {currentTopics.map((topic, index) => (
                     <tr
                       key={topic._id}
-                      className="hover:bg-muted/30/50 transition-colors duration-100"
+                      className="hover:bg-muted/50 transition-colors duration-100"
                     >
-                      <td className="px-6 py-4 text-sm text-muted-foreground font-medium">
+                      <td className="px-4 py-3.5 text-sm text-muted-foreground font-medium">
                         {startIndex + index + 1}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3.5">
                         <div className="text-sm font-medium text-foreground">
                           {topic.name}
                         </div>
@@ -262,25 +262,25 @@ const Topic = () => {
                           {topic.description}
                         </div>
                       </td>
-                      <td className="px-6 py-4 hidden lg:table-cell">
-                        <div className="text-sm text-muted-foreground max-w-xs truncate">
+                      <td className="px-4 py-3.5 hidden lg:table-cell">
+                        <div className="text-sm text-muted-foreground max-w-[16rem] truncate">
                           {topic.description}
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-sm text-muted-foreground hidden lg:table-cell whitespace-nowrap">
+                      <td className="px-4 py-3.5 text-sm text-muted-foreground hidden lg:table-cell whitespace-nowrap">
                         {convertDate(topic.createdAt)}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3.5">
                         <div className="flex items-center justify-end gap-1">
-                          <button
+                          <button aria-label={t("a11y.edit")}
                             onClick={() => openModal("edit", topic)}
                             className="p-2 rounded-lg text-admin-primary hover:bg-admin-primary-light transition-colors"
                           >
                             <Edit size={16} />
                           </button>
-                          <button
+                          <button aria-label={t("a11y.delete")}
                             onClick={() => setConfirmDelete(topic._id)}
-                            className="p-2 rounded-lg text-red-500 hover:bg-red-50 transition-colors"
+                            className="p-2 rounded-lg text-red-500 hover:bg-red-500/10 transition-colors"
                           >
                             <Trash2 size={16} />
                           </button>
@@ -295,7 +295,7 @@ const Topic = () => {
               {currentTopics.map((topic, index) => (
                 <div
                   key={topic._id}
-                  className="p-4 hover:bg-muted/30/50 transition-colors"
+                  className="p-4 hover:bg-muted/50 transition-colors"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex-1 min-w-0">
@@ -310,15 +310,15 @@ const Topic = () => {
                       </p>
                     </div>
                     <div className="flex items-center gap-1 flex-shrink-0">
-                      <button
+                      <button aria-label={t("a11y.edit")}
                         onClick={() => openModal("edit", topic)}
                         className="p-2 rounded-lg text-admin-primary hover:bg-admin-primary-light"
                       >
                         <Edit size={16} />
                       </button>
-                      <button
+                      <button aria-label={t("a11y.delete")}
                         onClick={() => setConfirmDelete(topic._id)}
-                        className="p-2 rounded-lg text-red-500 hover:bg-red-50"
+                        className="p-2 rounded-lg text-red-500 hover:bg-red-500/10"
                       >
                         <Trash2 size={16} />
                       </button>
@@ -353,11 +353,11 @@ const Topic = () => {
             onClick={closeModal}
           />
           <div className="relative bg-background rounded-xl shadow-xl w-full max-w-md animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-border">
+            <div className="flex items-center justify-between px-4 py-3.5 border-b border-border">
               <h3 className="text-lg font-semibold text-foreground">
                 {modalType === "add" ? "Add new topic" : "Edit topic"}
               </h3>
-              <button
+              <button aria-label={t("a11y.close")}
                 onClick={closeModal}
                 className="p-1.5 rounded-lg text-muted-foreground hover:text-muted-foreground hover:bg-muted transition-colors"
               >
@@ -394,7 +394,7 @@ const Topic = () => {
                 />
               </div>
             </div>
-            <div className="flex items-center justify-end gap-3 px-6 py-4 bg-muted/30 rounded-b-xl border-t border-border">
+            <div className="flex items-center justify-end gap-3 px-4 py-3.5 bg-muted/30 rounded-b-xl border-t border-border">
               <button
                 onClick={closeModal}
                 className="px-4 py-2 text-sm font-medium text-foreground/80 bg-background border border-border rounded-lg hover:bg-muted/30 transition-colors"
@@ -403,7 +403,7 @@ const Topic = () => {
               </button>
               <button
                 onClick={modalType === "add" ? handleAddTopic : handleEditTopic}
-                className="px-4 py-2 text-sm font-medium text-white bg-admin-primary rounded-lg hover:bg-admin-primary-hover transition-colors"
+                className="px-4 py-2 text-sm font-medium text-primary-foreground bg-primary rounded-lg hover:bg-primary/90 transition-colors"
               >
                 {modalType === "add" ? "Add new" : "Update"}
               </button>

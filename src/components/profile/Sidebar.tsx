@@ -127,7 +127,7 @@ const Sidebar: React.FC = () => {
                   onClick={() => setMobileOpen(false)}
                   className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition-all duration-300 overflow-hidden relative ${
                     active
-                      ? "bg-[var(--color-admin-primary-light)] dark:bg-indigo-900/30 text-[var(--color-admin-primary)] dark:text-indigo-300 shadow-[inset_0px_2px_4px_rgba(0,0,0,0.02)]"
+                      ? "bg-[var(--color-admin-primary-light)] dark:bg-blue-900/30 text-[var(--color-admin-primary)] dark:text-blue-300 shadow-[inset_0px_2px_4px_rgba(0,0,0,0.02)]"
                       : "text-muted-foreground dark:text-muted-foreground hover:bg-muted/30 dark:hover:bg-accent/50 hover:text-foreground dark:hover:text-white hover:pl-4"
                   }`}
                   title={collapsed ? item.label : undefined}
@@ -138,7 +138,7 @@ const Sidebar: React.FC = () => {
                   <span
                     className={`relative z-10 flex-shrink-0 transition-all duration-300 ${
                       active
-                        ? "text-[var(--color-admin-primary)] dark:text-indigo-400 scale-110"
+                        ? "text-[var(--color-admin-primary)] dark:text-blue-400 scale-110"
                         : "text-muted-foreground dark:text-muted-foreground group-hover:text-muted-foreground dark:group-hover:text-muted-foreground/70"
                     }`}
                   >
@@ -156,12 +156,12 @@ const Sidebar: React.FC = () => {
 
       {/* Gamification Widget */}
       {!collapsed && isOwner && (
-        <div className="px-4 py-4 mx-2 mb-2 bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-indigo-900/20 dark:to-blue-900/20 rounded-xl border border-indigo-100/50 dark:border-indigo-800/50">
+        <div className="px-4 py-4 mx-2 mb-2 bg-gradient-to-br from-blue-50 to-blue-50 dark:from-blue-900/20 dark:to-blue-900/20 rounded-xl border border-blue-100/50 dark:border-blue-800/50">
           <div className="flex justify-between items-end mb-2">
             <span className="text-xs font-bold text-foreground/80 dark:text-muted-foreground/70">
               Level 5
             </span>
-            <span className="text-[10px] text-muted-foreground font-semibold">
+            <span className="text-2xs text-muted-foreground font-semibold">
               120/500 XP
             </span>
           </div>
@@ -190,9 +190,9 @@ const Sidebar: React.FC = () => {
   return (
     <>
       {/* Mobile hamburger */}
-      <button
+      <button aria-label="Open menu"
         onClick={() => setMobileOpen(true)}
-        className="lg:hidden fixed bottom-6 right-6 z-50 w-12 h-12 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl shadow-lg shadow-indigo-200 dark:shadow-indigo-900/50 flex items-center justify-center transition-colors cursor-pointer"
+        className="lg:hidden fixed bottom-6 right-6 z-50 w-12 h-12 bg-primary hover:bg-primary/90 text-primary-foreground rounded-2xl shadow-lg shadow-blue-200 flex items-center justify-center transition-colors cursor-pointer"
       >
         <Menu size={20} />
       </button>
@@ -209,7 +209,7 @@ const Sidebar: React.FC = () => {
               <span className="text-sm font-bold text-foreground dark:text-white">
                 Navigation
               </span>
-              <button
+              <button aria-label="Close"
                 onClick={() => setMobileOpen(false)}
                 className="p-1 hover:bg-muted dark:hover:bg-accent rounded-lg transition-colors cursor-pointer"
               >

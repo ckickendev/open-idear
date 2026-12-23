@@ -10,7 +10,7 @@
 //  - Uses responsive transition effects for device-width changes.
 // =============================================================================
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import PreviewToolbar from "./PreviewToolbar";
 import HtmlRenderer from "./HtmlRenderer";
@@ -118,7 +118,7 @@ export default function LivePreviewSystem({ html, title }: LivePreviewSystemProp
         >
           {/* Simulated Mobile Status Bar / Speaker Notch */}
           {viewport === "mobile" && (
-            <div className="w-full bg-zinc-800 text-zinc-400 flex items-center justify-between px-6 py-2 text-[10px] select-none shrink-0 font-medium font-mono">
+            <div className="w-full bg-zinc-800 text-muted-foreground flex items-center justify-between px-6 py-2 text-2xs select-none shrink-0 font-medium font-mono">
               <span>9:41</span>
               <div className="w-24 h-4 bg-black rounded-b-xl absolute left-1/2 -translate-x-1/2 top-0" />
               <div className="flex items-center gap-1.5">

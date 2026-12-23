@@ -33,7 +33,7 @@ const quickActions: QuickAction[] = [
     description: "Share your ideas",
     href: "/create",
     icon: <SquarePen size={20} />,
-    color: "from-indigo-500 to-blue-500",
+    color: "from-blue-500 to-blue-500",
   },
   {
     label: "Browse Courses",
@@ -118,7 +118,7 @@ export default function ProfileOverviewPage() {
       <div>
         <h1 className="text-2xl font-bold text-foreground dark:text-white flex items-center gap-2">
           {greeting},{" "}
-          {currentUser.name || String(currentUser.username) || "there"}! 👋
+          {currentUser.name || String(currentUser.username) || "there"}!
         </h1>
         <p className="text-sm text-muted-foreground dark:text-muted-foreground mt-1">
           Here&apos;s what&apos;s happening with your account today.
@@ -138,7 +138,7 @@ export default function ProfileOverviewPage() {
             icon={<SquarePen size={20} />}
             value={stats.totalPosts}
             label="Total Posts"
-            accentColor="from-indigo-500 to-blue-500"
+            accentColor="from-blue-500 to-blue-500"
           />
           <StatCard
             icon={<BookOpen size={20} />}
@@ -164,33 +164,6 @@ export default function ProfileOverviewPage() {
       {/* Reading Insights & Activity */}
       <ReadingStatsCard />
 
-      {/* Activity Heatmap */}
-      <div className="bg-background dark:bg-card rounded-2xl border border-border dark:border-border p-6 shadow-sm">
-        <h2 className="text-lg font-bold text-foreground dark:text-white mb-4">
-          Activity Heatmap
-        </h2>
-        <div className="flex gap-2 overflow-x-auto pb-2">
-          {/* Mock 30-day heatmap data */}
-          {Array.from({ length: 30 }).map((_, i) => {
-            // Mock random intensity
-            const intensity = [
-              "bg-muted dark:bg-accent",
-              "bg-indigo-200 dark:bg-indigo-900/40",
-              "bg-indigo-400 dark:bg-indigo-700",
-              "bg-indigo-600 dark:bg-indigo-500",
-            ][Math.floor(Math.random() * 4)];
-
-            return (
-              <div
-                key={i}
-                className={`w-6 h-6 rounded-md flex-shrink-0 transition-all hover:scale-110 cursor-pointer ${intensity}`}
-                title={`Day ${i + 1}`}
-              />
-            );
-          })}
-        </div>
-      </div>
-
       {/* Recent Enrolled Courses */}
       <div className="bg-background dark:bg-card rounded-2xl border border-border dark:border-border p-6">
         <div className="flex items-center justify-between mb-5">
@@ -204,7 +177,7 @@ export default function ProfileOverviewPage() {
           </div>
           <Link
             href="/profile/courses"
-            className="inline-flex items-center gap-1 text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors"
+            className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
           >
             View all <ArrowRight size={14} />
           </Link>
@@ -221,10 +194,10 @@ export default function ProfileOverviewPage() {
               <Link
                 key={course._id}
                 href={`/courses/${course._id}`}
-                className="relative group flex gap-4 p-4 rounded-xl border border-border dark:border-border bg-background dark:bg-card hover:bg-muted/30/50 dark:hover:bg-card/80 backdrop-blur-sm transition-all duration-300 hover:shadow-xl hover:shadow-indigo-500/10 hover:border-indigo-200 dark:hover:border-indigo-800 overflow-hidden"
+                className="relative group flex gap-4 p-4 rounded-xl border border-border dark:border-border bg-background dark:bg-card hover:bg-muted/50 dark:hover:bg-card/80 backdrop-blur-sm transition-all duration-300 hover:shadow-xl hover:shadow-blue-500/10 hover:border-blue-200 dark:hover:border-blue-800 overflow-hidden"
               >
                 {/* Ambient Glass Glow */}
-                <div className="absolute inset-0 bg-gradient-to-r from-indigo-50 to-blue-50 dark:from-indigo-900/10 dark:to-blue-900/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-10" />
+                <div className="absolute inset-0 bg-gradient-to-r from-blue-50 to-blue-50 dark:from-blue-900/10 dark:to-blue-900/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-10" />
 
                 <div className="w-24 h-16 rounded-xl overflow-hidden bg-muted dark:bg-accent flex-shrink-0 shadow-inner">
                   {course.thumbnail?.url ? (
@@ -243,13 +216,13 @@ export default function ProfileOverviewPage() {
                   )}
                 </div>
                 <div className="flex-1 min-w-0 flex flex-col justify-center">
-                  <h3 className="text-sm font-semibold text-foreground dark:text-white truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                  <h3 className="text-sm font-semibold text-foreground dark:text-white truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                     {course.title}
                   </h3>
                   <div className="flex items-center gap-3 mt-1.5">
                     <div className="flex items-center gap-1.5 bg-muted dark:bg-accent px-2 py-0.5 rounded-md">
                       <Clock size={12} className="text-muted-foreground" />
-                      <span className="text-[10px] font-medium text-muted-foreground dark:text-muted-foreground/70 uppercase tracking-wider">
+                      <span className="text-2xs font-medium text-muted-foreground dark:text-muted-foreground/70 uppercase tracking-wider">
                         In Progress
                       </span>
                     </div>
@@ -263,7 +236,7 @@ export default function ProfileOverviewPage() {
                       >
                         <div className="w-3 h-3 bg-background dark:bg-card rounded-full" />
                       </div>
-                      <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                      <span className="text-xs font-bold text-blue-600 dark:text-blue-400">
                         60%
                       </span>
                     </div>
@@ -282,7 +255,7 @@ export default function ProfileOverviewPage() {
               No enrolled courses yet.{" "}
               <Link
                 href="/courses"
-                className="text-indigo-600 dark:text-indigo-400 font-medium hover:underline"
+                className="text-blue-600 dark:text-blue-400 font-medium hover:underline"
               >
                 Explore courses
               </Link>
@@ -301,7 +274,7 @@ export default function ProfileOverviewPage() {
             <Link
               key={action.label}
               href={action.href}
-              className="group relative flex items-center gap-4 p-5 bg-background dark:bg-card rounded-2xl border border-border dark:border-border hover:border-indigo-100 dark:hover:border-indigo-900/50 hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] dark:hover:shadow-indigo-900/20 hover:-translate-y-1 transition-all duration-300 overflow-hidden"
+              className="group relative flex items-center gap-4 p-5 bg-background dark:bg-card rounded-2xl border border-border dark:border-border hover:border-blue-100 dark:hover:border-blue-900/50 hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] dark:hover:shadow-blue-900/20 hover:-translate-y-1 transition-all duration-300 overflow-hidden"
             >
               {/* Subtle background glow on hover */}
               <div
@@ -314,7 +287,7 @@ export default function ProfileOverviewPage() {
                 {action.icon}
               </div>
               <div className="relative z-10">
-                <p className="text-sm font-bold text-foreground dark:text-white group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-indigo-600 group-hover:to-blue-600 dark:group-hover:from-indigo-400 dark:group-hover:to-blue-400 transition-all duration-300">
+                <p className="text-sm font-bold text-foreground dark:text-white group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-blue-600 group-hover:to-blue-600 dark:group-hover:from-blue-400 dark:group-hover:to-blue-400 transition-all duration-300">
                   {action.label}
                 </p>
                 <p className="text-xs text-muted-foreground dark:text-muted-foreground">

@@ -11,7 +11,7 @@
 //  - Auto-dismisses after 12 seconds or when reader manually closes it.
 // =============================================================================
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Bookmark, ArrowRight, X } from "lucide-react";
 import type { ReadingProgressData } from "../types/reading.types";
 
@@ -111,13 +111,13 @@ export default function ResumeReadingToast({
         rounded-2xl p-4 transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 ${className}`}
     >
       <div className="flex items-start gap-3">
-        <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5">
+        <div className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5">
           <Bookmark size={18} />
         </div>
 
         <div className="flex-1 min-w-0 pr-1">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+            <span className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
               Resume Reading
             </span>
             <span className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">
@@ -128,7 +128,7 @@ export default function ResumeReadingToast({
           <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100 mt-0.5 truncate">
             {targetHeadingTitle ? (
               <>
-                Continue from &ldquo;<span className="text-indigo-600 dark:text-indigo-400">{targetHeadingTitle}</span>&rdquo;
+                Continue from &ldquo;<span className="text-blue-600 dark:text-blue-400">{targetHeadingTitle}</span>&rdquo;
               </>
             ) : (
               "Jump back to where you left off"
@@ -139,7 +139,7 @@ export default function ResumeReadingToast({
             <button
               type="button"
               onClick={handleResume}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 rounded-lg transition-colors shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-primary-foreground bg-primary hover:bg-primary/90 active:bg-blue-700 rounded-lg transition-colors shadow-sm cursor-pointer"
             >
               <span>Resume</span>
               <ArrowRight size={13} />

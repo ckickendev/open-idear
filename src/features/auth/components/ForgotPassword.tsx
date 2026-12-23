@@ -1,12 +1,11 @@
 "use client";
 
+import { pressable } from "@/lib/a11y";
 import { ENV } from "@/api/const";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   forgotPasswordSchema,
-  REACT_APP_ROOT_BACKEND,
-  signUpSchema,
 } from "./authentication";
 import axios from "axios";
 import { useState } from "react";
@@ -60,7 +59,7 @@ export const ForgotPassword = ({
     <>
       <button
         type="button"
-        className="text-muted-foreground bg-transparent hover:bg-muted hover:text-foreground rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center cursor-pointer dark:hover:bg-accent dark:hover:text-white"
+        className="absolute top-3 right-3 inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         data-modal-hide="static-modal"
         onClick={() => setIsAuthenFromDisplay(0)}
       >
@@ -89,8 +88,8 @@ export const ForgotPassword = ({
             <Image
               src="/logo.png"
               alt="open-idear logo image"
-              width={152}
-              height={100}
+              width={106}
+              height={70}
             />
           </div>
           <p className="text-muted-foreground text-sm mt-1">
@@ -98,25 +97,25 @@ export const ForgotPassword = ({
           </p>
         </div>
 
-        <h2 className="mt-6 text-center text-3xl font-extrabold text-foreground">
+        <h2 className="mt-3 text-center text-2xl font-bold tracking-tight text-foreground">
           {t("component.authen.forgotPass.title")}
         </h2>
       </div>
 
       {!emailSent ? (
         <>
-          <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-            <div className="bg-background py-8 px-4 shadow sm:rounded-lg sm:px-10">
+          <div className="mt-6 w-full sm:mx-auto sm:w-full sm:max-w-md">
+            <div>
               <form
                 onSubmit={handleSubmit(onSubmit)}
-                className="space-y-6"
+                className="space-y-4"
                 action="#"
                 method="POST"
               >
                 <div>
                   <label
-                    htmlFor="email"
-                    className="block text-sm font-medium text-foreground/80 text-lg"
+                    htmlFor="account"
+                    className="block text-sm font-medium text-foreground/80"
                   >
                     {t("component.authen.forgotPass.content")}
                   </label>
@@ -124,24 +123,24 @@ export const ForgotPassword = ({
                     <input
                       id="account"
                       required
-                      className="appearance-none rounded-md relative block w-full px-3 py-2 border border-border placeholder-gray-500 text-foreground focus:outline-none focus:ring-ring focus:border-primary focus:z-10 sm:text-sm"
+                      className="block w-full h-11 rounded-lg border border-input bg-background px-3 text-base text-foreground placeholder:text-muted-foreground transition-colors focus:outline-none focus:border-ring focus:ring-[3px] focus:ring-ring/30 sm:text-sm"
                       placeholder={t(
                         "component.authen.forgotPass.content_placeholder",
                       )}
                       {...register("account")}
                     />
                     {errors.account && (
-                      <p className="text-red-500 text-xs">
+                      <p role="alert" className="mt-1.5 text-xs text-destructive">
                         {errors.account.message}
                       </p>
                     )}
                   </div>
                 </div>
-                {errorSv && <p className="text-red-500 text-xs">{errorSv}</p>}
+                {errorSv && <p role="alert" className="mt-1.5 text-xs text-destructive">{errorSv}</p>}
                 <div>
                   <button
                     type="submit"
-                    className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring"
+                    className="flex h-11 w-full items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
                   >
                     {t("component.authen.forgotPass.sendEmail")}
                   </button>
@@ -152,8 +151,8 @@ export const ForgotPassword = ({
                   <p className="text-muted-foreground text-sm">
                     {t("component.authen.forgotPass.have")}
                     <span
-                      onClick={() => setAuthenState(1)}
-                      className="text-blue-500 font-medium hover:underline cursor-pointer"
+                      {...pressable(() => setAuthenState(1))}
+                      className="ml-1 text-primary font-medium hover:underline cursor-pointer"
                     >
                       {t("component.authen.forgotPass.login_now")}
                     </span>
@@ -165,10 +164,10 @@ export const ForgotPassword = ({
         </>
       ) : (
         <>
-          <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-            <div className="bg-background py-8 px-4 shadow sm:rounded-lg sm:px-10">
+          <div className="mt-6 w-full sm:mx-auto sm:w-full sm:max-w-md">
+            <div>
               <div className="flex-shrink-0 flex items-center justify-center">
-                <div className="flex items-center justify-center h-14 w-14 rounded-full bg-indigo-500 text-white">
+                <div className="flex items-center justify-center h-14 w-14 rounded-full bg-blue-500 text-white">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
@@ -186,15 +185,15 @@ export const ForgotPassword = ({
                 </div>
               </div>
               <p className="text-muted-foreground text-center my-4">
-                {"We have send email to" + emailSent}{" "}
+                We sent an email to {emailSent}.
               </p>
               <p className="text-muted-foreground text-center my-4">
-                {"Please check your email"}{" "}
+                Open it to continue resetting your password.
               </p>
               <div>
                 <button
                   onClick={() => setAuthenState(1)}
-                  className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring"
+                  className="flex h-11 w-full items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
                 >
                   {t("component.authen.forgotPass.login_now")}
                 </button>

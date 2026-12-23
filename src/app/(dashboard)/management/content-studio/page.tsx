@@ -10,7 +10,7 @@
 //  - Fully manages empty, generating, success, error, and regeneration states.
 // =============================================================================
 
-import React, { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Menu,
@@ -18,9 +18,6 @@ import {
   Folder,
   AlertTriangle,
   Settings,
-  Bell,
-  User,
-  ChevronDown,
   Users,
   BookText,
   BookOpen,
@@ -50,6 +47,11 @@ import { FixedAIModelDock } from "@/features/ai/components/FixedAIModelDock";
 
 export default function ContentStudioPage() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
+
+  // On phones the sidebar is an overlay, so it starts closed.
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 767px)").matches) setSidebarOpen(false);
+  }, []);
 
   const {
     step,
@@ -91,6 +93,7 @@ export default function ContentStudioPage() {
     isGeneratingOutline,
     regenerateOutline,
     updateOutlineTitle,
+    updateOutlineOpening,
     updateOutlineIntroduction,
     updateOutlineConclusion,
     updateSectionHeading,
@@ -116,6 +119,8 @@ export default function ContentStudioPage() {
     setEnableFactCheck,
     enableAEO,
     setEnableAEO,
+    enableEditorPass,
+    setEnableEditorPass,
     openInNewTab,
     setOpenInNewTab,
     completedArticle,
@@ -169,10 +174,10 @@ export default function ContentStudioPage() {
           {sidebarOpen && (
             <div className="min-w-0">
               <div className="flex items-center tracking-tight leading-none">
-                <span className="font-bold text-[17px] text-blue-600">Open</span>
+                <span className="font-bold text-[17px] text-primary">Open</span>
                 <span className="font-bold text-[17px] text-foreground">Idear</span>
               </div>
-              <p className="text-[10.5px] uppercase font-semibold text-muted-foreground/80 tracking-wider mt-1">
+              <p className="text-2xs uppercase font-semibold text-muted-foreground/80 tracking-wider mt-1">
                 Admin Panel
               </p>
             </div>
@@ -217,7 +222,7 @@ export default function ContentStudioPage() {
                     )}
                   </div>
                   {sidebarOpen && item.badge && (
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-primary/20 text-primary uppercase">
+                    <span className="text-2xs font-bold px-1.5 py-0.5 rounded bg-primary/20 text-primary uppercase">
                       {item.badge}
                     </span>
                   )}
@@ -248,7 +253,7 @@ export default function ContentStudioPage() {
       {/* Mobile Backdrop */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-background/30 backdrop-blur-xs z-30 md:hidden"
+          className="fixed inset-0 bg-black/50 backdrop-blur-xs z-30 md:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
@@ -269,7 +274,7 @@ export default function ContentStudioPage() {
             <div>
               <h2 className="text-lg font-semibold text-foreground leading-tight flex items-center gap-2">
                 <span>AI Content Studio</span>
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                <span className="text-2xs font-bold px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
                   Strategy Agent
                 </span>
               </h2>
@@ -377,6 +382,7 @@ export default function ContentStudioPage() {
                 activeIdeaIndex={activeIdeaIndex}
                 onSelectIdeaIndex={setActiveIdeaIndex}
                 availableCategories={availableCategories}
+                language={language}
               />
             )}
 
@@ -392,6 +398,7 @@ export default function ContentStudioPage() {
                 onRegenerateOutline={regenerateOutline}
                 onCreateCustomIdea={createCustomIdea}
                 onUpdateTitle={updateOutlineTitle}
+                onUpdateOpening={updateOutlineOpening}
                 onUpdateIntroduction={updateOutlineIntroduction}
                 onUpdateConclusion={updateOutlineConclusion}
                 onUpdateSectionHeading={updateSectionHeading}
@@ -413,6 +420,8 @@ export default function ContentStudioPage() {
                 onToggleFactCheck={setEnableFactCheck}
                 enableAEO={enableAEO}
                 onToggleAEO={setEnableAEO}
+                enableEditorPass={enableEditorPass}
+                onToggleEditorPass={setEnableEditorPass}
               />
             )}
 

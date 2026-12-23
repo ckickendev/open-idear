@@ -102,7 +102,7 @@ export default function Profile() {
     <div className="relative">
       {/* Avatar trigger */}
       <div className="relative cursor-pointer">
-        <button
+        <button aria-label="Account menu"
           onClick={() => {
             setIsOpen(!isOpen);
             setPanel("main");
@@ -117,7 +117,7 @@ export default function Profile() {
             className="cursor-pointer w-full h-full object-cover"
           />
         </button>
-        <div className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white font-bold rounded-full flex items-center justify-center text-[10px] leading-none z-10">
+        <div className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white font-bold rounded-full flex items-center justify-center text-2xs leading-none z-10">
           1
         </div>
       </div>

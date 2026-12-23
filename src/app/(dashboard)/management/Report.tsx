@@ -51,20 +51,20 @@ const Report = () => {
             <div className="hidden sm:block overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="bg-muted/30/80 border-b border-border">
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                  <tr className="bg-muted/50 border-b border-border">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       Post Title
                     </th>
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       Report Reason
                     </th>
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       Report Count
                     </th>
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       Report Date
                     </th>
-                    <th className="px-6 py-3.5 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       Actions
                     </th>
                   </tr>
@@ -73,35 +73,35 @@ const Report = () => {
                   {reports.map((report) => (
                     <tr
                       key={report.id}
-                      className="hover:bg-muted/30/50 transition-colors duration-100"
+                      className="hover:bg-muted/50 transition-colors duration-100"
                     >
-                      <td className="px-6 py-4">
-                        <div className="text-sm font-medium text-foreground max-w-xs truncate">
+                      <td className="px-4 py-3.5">
+                        <div className="text-sm font-medium text-foreground max-w-[16rem] truncate">
                           {report.postTitle}
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-sm text-muted-foreground">
+                      <td className="px-4 py-3.5 text-sm text-muted-foreground">
                         {report.reason}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3.5">
                         <StatusBadge variant="danger">
                           {report.reportCount} reports
                         </StatusBadge>
                       </td>
-                      <td className="px-6 py-4 text-sm text-muted-foreground whitespace-nowrap">
+                      <td className="px-4 py-3.5 text-sm text-muted-foreground whitespace-nowrap">
                         {report.createdAt}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3.5">
                         <div className="flex items-center justify-end gap-1">
                           <button
-                            className="p-2 rounded-lg text-emerald-600 hover:bg-emerald-50 transition-colors"
+                            className="p-2 rounded-lg text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10 transition-colors"
                             title="Mark as resolved"
                           >
                             <Check size={16} />
                           </button>
                           <button
                             onClick={() => setConfirmDelete(report.id)}
-                            className="p-2 rounded-lg text-red-500 hover:bg-red-50 transition-colors"
+                            className="p-2 rounded-lg text-red-500 hover:bg-red-500/10 transition-colors"
                             title="Delete"
                           >
                             <Trash2 size={16} />
@@ -124,7 +124,7 @@ const Report = () => {
               {reports.map((report) => (
                 <div
                   key={report.id}
-                  className="p-4 hover:bg-muted/30/50 transition-colors"
+                  className="p-4 hover:bg-muted/50 transition-colors"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex-1 min-w-0">
@@ -144,12 +144,12 @@ const Report = () => {
                       </div>
                     </div>
                     <div className="flex items-center gap-1 flex-shrink-0">
-                      <button className="p-2 rounded-lg text-emerald-600 hover:bg-emerald-50">
+                      <button aria-label="Confirm" className="p-2 rounded-lg text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10">
                         <Check size={16} />
                       </button>
-                      <button
+                      <button aria-label="Delete"
                         onClick={() => setConfirmDelete(report.id)}
-                        className="p-2 rounded-lg text-red-500 hover:bg-red-50"
+                        className="p-2 rounded-lg text-red-500 hover:bg-red-500/10"
                       >
                         <Trash2 size={16} />
                       </button>

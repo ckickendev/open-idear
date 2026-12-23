@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Menu,
@@ -7,9 +7,6 @@ import {
   Folder,
   AlertTriangle,
   Settings,
-  Bell,
-  User,
-  ChevronDown,
   Users,
   BookText,
   BookOpen,
@@ -53,6 +50,11 @@ interface MenuItem {
 const AdminDashboard = () => {
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(true);
+
+  // On phones the sidebar is an overlay, so it starts closed.
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 767px)").matches) setSidebarOpen(false);
+  }, []);
   const [activeTab, setActiveTab] = useState("categories");
   const isLoading = loadingStore((state) => state.isLoading);
 
@@ -148,10 +150,10 @@ const AdminDashboard = () => {
           {sidebarOpen && (
             <div className="min-w-0">
               <div className="flex items-center tracking-tight leading-none">
-                <span className="font-bold text-[17px] text-blue-600">Open</span>
+                <span className="font-bold text-[17px] text-primary">Open</span>
                 <span className="font-bold text-[17px] text-foreground">Idear</span>
               </div>
-              <p className="text-[10.5px] uppercase font-semibold text-muted-foreground/80 tracking-wider mt-1">
+              <p className="text-2xs uppercase font-semibold text-muted-foreground/80 tracking-wider mt-1">
                 Admin Panel
               </p>
             </div>
@@ -171,6 +173,9 @@ const AdminDashboard = () => {
                       router.push(item.href);
                     } else {
                       setActiveTab(item.id);
+                      if (window.matchMedia("(max-width: 767px)").matches) {
+                        setSidebarOpen(false);
+                      }
                     }
                   }}
                   className={`
@@ -196,7 +201,7 @@ const AdminDashboard = () => {
                     )}
                   </div>
                   {sidebarOpen && item.badge && (
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-primary/20 text-primary uppercase">
+                    <span className="text-2xs font-bold px-1.5 py-0.5 rounded bg-primary/20 text-primary uppercase">
                       {item.badge}
                     </span>
                   )}
@@ -226,7 +231,7 @@ const AdminDashboard = () => {
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-background/30 z-30 md:hidden"
+          className="fixed inset-0 bg-black/50 z-30 md:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}

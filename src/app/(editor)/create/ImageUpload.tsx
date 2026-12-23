@@ -1,7 +1,8 @@
 "use client";
 
+import { pressable } from "@/lib/a11y";
 import { ENV } from "@/api/const";
-import React, { useState, useRef } from "react";
+import { useState, useRef } from "react";
 import {
   Upload,
   X,
@@ -60,10 +61,10 @@ const ImageUpload = ({
     : "hover:bg-blue-600";
   const accentText = darkMode
     ? "text-[var(--color-editor-accent)]"
-    : "text-blue-600";
+    : "text-primary";
   const ring = darkMode
     ? "focus:ring-[var(--color-editor-accent)]/40"
-    : "focus:ring-blue-500";
+    : "focus:ring-primary";
 
   const handleFileSelect = (event: any) => {
     const file = event.target.files?.[0];
@@ -175,7 +176,7 @@ const ImageUpload = ({
       {isTitleDisplay && (
         <div className="flex justify-between items-center mb-6">
           <h2 className={`text-xl font-bold ${text}`}>Upload Image</h2>
-          <button
+          <button aria-label="Close"
             onClick={onClose}
             className={`${textMuted} hover:${text} transition-colors cursor-pointer p-1 rounded-lg hover:${bgElevated}`}
           >
@@ -194,7 +195,7 @@ const ImageUpload = ({
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        onClick={() => fileInputRef.current?.click()}
+        {...pressable(() => fileInputRef.current?.click())}
       >
         <input
           ref={fileInputRef}
@@ -211,7 +212,7 @@ const ImageUpload = ({
               alt="Preview"
               className="max-w-full max-h-64 mx-auto rounded-xl shadow-lg ring-1 ring-[var(--color-editor-border)]"
             />
-            <button
+            <button aria-label="Clear"
               onClick={(e) => {
                 e.stopPropagation();
                 handleClearSelection();

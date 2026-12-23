@@ -5,7 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive cursor-pointer",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-[color,background-color,border-color,box-shadow] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive cursor-pointer",
   {
     variants: {
       variant: {
@@ -20,19 +20,19 @@ const buttonVariants = cva(
         ghost:
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 hover:underline",
-        // Gradient variants — replacements for ButtonCustom.tsx
+        // Names kept for existing callers; all use solid colours for contrast
         "gradient-primary":
-          "text-white bg-gradient-to-br from-purple-600 to-blue-500 hover:bg-gradient-to-bl focus-visible:ring-blue-300 dark:focus-visible:ring-blue-800 shadow-xs",
+          "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
         "gradient-accent":
-          "text-white bg-gradient-to-r from-cyan-500 to-blue-500 hover:bg-gradient-to-bl focus-visible:ring-cyan-300 dark:focus-visible:ring-cyan-800 shadow-xs",
+          "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
         "gradient-success":
-          "text-white bg-gradient-to-br from-green-400 to-blue-600 hover:bg-gradient-to-bl focus-visible:ring-green-200 dark:focus-visible:ring-green-800 shadow-xs",
+          "bg-emerald-700 text-white shadow-xs hover:bg-emerald-800",
         "gradient-danger":
-          "text-white bg-gradient-to-br from-pink-500 to-orange-400 hover:bg-gradient-to-bl focus-visible:ring-pink-200 dark:focus-visible:ring-pink-800 shadow-xs",
+          "bg-red-600 text-white shadow-xs hover:bg-red-700",
         "gradient-cta":
-          "text-white bg-gradient-to-r from-purple-500 to-pink-500 hover:bg-gradient-to-l focus-visible:ring-purple-200 dark:focus-visible:ring-purple-800 shadow-xs",
+          "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
         "gradient-subtle":
-          "text-foreground bg-gradient-to-r from-gray-100 via-gray-200 to-gray-100 hover:bg-gradient-to-bl focus-visible:ring-ring dark:from-gray-800 dark:via-gray-700 dark:to-gray-800 dark:text-foreground shadow-xs",
+          "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",

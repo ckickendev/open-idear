@@ -90,7 +90,7 @@ export function FilterSidebar({
       {/* ─── Header / Reset ──────────────────────────────────────────────── */}
       <div className="flex items-center justify-between pb-3 border-b border-border/60">
         <div className="flex items-center gap-2 text-foreground font-bold text-sm">
-          <SlidersHorizontal className="h-4 w-4 text-blue-600" />
+          <SlidersHorizontal className="h-4 w-4 text-primary" />
           <span>Catalog Filters</span>
         </div>
         {hasActiveFilters && (
@@ -117,7 +117,7 @@ export function FilterSidebar({
             onClick={() => onFilterChange({ category: undefined, page: 1 })}
             className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-left transition-all cursor-pointer ${
               !filters.category
-                ? "bg-blue-600 text-white font-semibold shadow-2xs"
+                ? "bg-primary text-primary-foreground font-semibold shadow-2xs"
                 : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
             }`}
           >
@@ -138,14 +138,14 @@ export function FilterSidebar({
                 }
                 className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-left transition-all cursor-pointer ${
                   isSelected
-                    ? "bg-blue-600 text-white font-semibold shadow-2xs"
+                    ? "bg-primary text-primary-foreground font-semibold shadow-2xs"
                     : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
                 }`}
               >
                 <span className="truncate pr-2">{cat.name}</span>
                 {cat.productCount !== undefined && (
                   <span
-                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+                    className={`text-2xs px-1.5 py-0.2 rounded-full font-mono ${
                       isSelected
                         ? "bg-white/20 text-white"
                         : "bg-muted text-muted-foreground"
@@ -244,25 +244,25 @@ export function FilterSidebar({
         <form onSubmit={handleApplyCustomPrice} className="space-y-2 pt-2 border-t border-border/40">
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <span className="text-[10px] text-muted-foreground block mb-1">Min VND</span>
+              <span className="text-2xs text-muted-foreground block mb-1">Min VND</span>
               <input
                 type="number"
                 placeholder="0 ₫"
                 value={minPriceInput}
                 onChange={(e) => setMinPriceInput(e.target.value)}
                 min={0}
-                className="w-full px-2.5 py-1.5 text-xs bg-card border border-border rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+                className="w-full px-2.5 py-1.5 text-xs bg-card border border-border rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-1 focus:ring-primary"
               />
             </div>
             <div>
-              <span className="text-[10px] text-muted-foreground block mb-1">Max VND</span>
+              <span className="text-2xs text-muted-foreground block mb-1">Max VND</span>
               <input
                 type="number"
                 placeholder="Max ₫"
                 value={maxPriceInput}
                 onChange={(e) => setMaxPriceInput(e.target.value)}
                 min={0}
-                className="w-full px-2.5 py-1.5 text-xs bg-card border border-border rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+                className="w-full px-2.5 py-1.5 text-xs bg-card border border-border rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-1 focus:ring-primary"
               />
             </div>
           </div>
@@ -270,7 +270,7 @@ export function FilterSidebar({
             type="submit"
             variant="outline"
             size="sm"
-            className="w-full text-xs h-8 cursor-pointer hover:border-blue-500/50 hover:text-blue-600 transition-colors"
+            className="w-full text-xs h-8 cursor-pointer hover:border-blue-500/50 hover:text-primary transition-colors"
           >
             Apply Price Filter
           </Button>
@@ -319,7 +319,7 @@ export function FilterSidebar({
             <div className="pt-6 border-t border-border mt-6">
               <Button
                 variant="default"
-                className="w-full cursor-pointer bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+                className="w-full cursor-pointer bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
                 onClick={onMobileClose}
               >
                 Apply & View Results

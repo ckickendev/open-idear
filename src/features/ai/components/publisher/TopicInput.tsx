@@ -92,7 +92,7 @@ export const TopicInput: React.FC<TopicInputProps> = ({
         )}
 
         {/* Bottom subtle hint */}
-        <div className="px-4 pb-2.5 pt-0 text-[10px] text-muted-foreground/70 flex items-center justify-between pointer-events-none">
+        <div className="px-4 pb-2.5 pt-0 text-2xs text-muted-foreground/70 flex items-center justify-between pointer-events-none">
           <span>Be specific about your audience's pain point for best results.</span>
         </div>
       </div>

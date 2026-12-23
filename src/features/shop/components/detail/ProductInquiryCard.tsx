@@ -178,7 +178,7 @@ export function ProductInquiryCard({ product }: ProductInquiryCardProps) {
         >
           <div className="flex items-center gap-2 font-bold text-xs sm:text-sm">
             {availability.isSupplierOrder ? (
-              <Package className="h-4 w-4 text-blue-600 shrink-0" />
+              <Package className="h-4 w-4 text-primary shrink-0" />
             ) : availability.isAvailable ? (
               <Box className="h-4 w-4 text-emerald-600 shrink-0" />
             ) : (
@@ -263,7 +263,7 @@ export function ProductInquiryCard({ product }: ProductInquiryCardProps) {
             <Button
               size="lg"
               onClick={() => setShowInquiryModal(true)}
-              className="w-full gap-2 text-sm font-bold h-12 shadow-md cursor-pointer bg-blue-600 hover:bg-blue-700 text-white transition-all"
+              className="w-full gap-2 text-sm font-bold h-12 shadow-md cursor-pointer bg-primary hover:bg-primary/90 text-primary-foreground transition-all"
             >
               <MessageSquare className="h-4 w-4" />
               {product.fulfillmentMode === "supplier_order"
@@ -299,7 +299,7 @@ export function ProductInquiryCard({ product }: ProductInquiryCardProps) {
             <span>100% genuine hardware from verified distributor channels</span>
           </div>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <PhoneCall className="h-4 w-4 text-blue-600 shrink-0" />
+            <PhoneCall className="h-4 w-4 text-primary shrink-0" />
             <span>Direct engineering consultation for component compatibility</span>
           </div>
         </div>
@@ -308,7 +308,7 @@ export function ProductInquiryCard({ product }: ProductInquiryCardProps) {
       {/* ─── Mobile Sticky Bar (Appears on small screens for quick action) ── */}
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-card/95 backdrop-blur-md border-t border-border p-3.5 flex items-center justify-between gap-3 shadow-lg">
         <div className="min-w-0">
-          <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider block">
+          <span className="text-2xs uppercase font-bold text-muted-foreground tracking-wider block">
             Authoritative Price
           </span>
           <span className="text-base font-extrabold text-foreground truncate block">
@@ -317,7 +317,7 @@ export function ProductInquiryCard({ product }: ProductInquiryCardProps) {
         </div>
         <Button
           onClick={() => setShowInquiryModal(true)}
-          className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs h-10 px-4 shrink-0 shadow-xs cursor-pointer"
+          className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs h-10 px-4 shrink-0 shadow-xs cursor-pointer"
         >
           <MessageSquare className="h-3.5 w-3.5 mr-1.5" />
           <span>Inquire Now</span>
@@ -401,7 +401,7 @@ export function ProductInquiryCard({ product }: ProductInquiryCardProps) {
                       <p className="font-bold text-sm text-foreground">
                         {formatVND(confirmation.subtotal)}
                       </p>
-                      <span className="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">
+                      <span className="inline-block mt-1 px-2 py-0.5 rounded-full text-2xs font-medium bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">
                         {confirmation.items[0]?.fulfillmentMode === "supplier_order"
                           ? "Supplier Order"
                           : "Stock Item"}
@@ -424,7 +424,7 @@ export function ProductInquiryCard({ product }: ProductInquiryCardProps) {
                 {/* Next Steps Notice */}
                 <div className="p-3.5 rounded-xl bg-muted/40 border border-border/60 text-xs text-muted-foreground space-y-2 leading-relaxed">
                   <div className="flex items-center gap-1.5 font-semibold text-foreground">
-                    <Clock className="h-4 w-4 text-blue-600" />
+                    <Clock className="h-4 w-4 text-primary" />
                     <span>What happens next?</span>
                   </div>
                   <ul className="list-disc pl-4 space-y-1 text-[11px]">
@@ -437,7 +437,7 @@ export function ProductInquiryCard({ product }: ProductInquiryCardProps) {
                 <div className="pt-2 flex justify-end">
                   <Button
                     onClick={handleCloseModal}
-                    className="w-full cursor-pointer font-bold bg-blue-600 hover:bg-blue-700 text-white"
+                    className="w-full cursor-pointer font-bold bg-primary hover:bg-primary/90 text-primary-foreground"
                   >
                     Done
                   </Button>
@@ -476,7 +476,7 @@ export function ProductInquiryCard({ product }: ProductInquiryCardProps) {
                     </p>
                   </div>
                   <div className="text-right">
-                    <span className="text-[10px] text-muted-foreground uppercase block font-semibold">
+                    <span className="text-2xs text-muted-foreground uppercase block font-semibold">
                       Subtotal
                     </span>
                     <span className="font-extrabold text-foreground text-sm">
@@ -503,7 +503,7 @@ export function ProductInquiryCard({ product }: ProductInquiryCardProps) {
                       placeholder="e.g. Nguyen Van A"
                       value={inquiryName}
                       onChange={(e) => setInquiryName(e.target.value)}
-                      className="w-full px-3 py-2 text-xs bg-card border border-border rounded-xl text-foreground focus:ring-2 focus:ring-blue-500/40 focus:border-blue-600 focus:outline-hidden"
+                      className="w-full px-3 py-2 text-xs bg-card border border-border rounded-xl text-foreground focus:ring-2 focus:ring-blue-500/40 focus:border-primary focus:outline-hidden"
                     />
                   </div>
 
@@ -517,9 +517,9 @@ export function ProductInquiryCard({ product }: ProductInquiryCardProps) {
                       placeholder="e.g. 0901234567 or user@example.com"
                       value={inquiryContact}
                       onChange={(e) => setInquiryContact(e.target.value)}
-                      className="w-full px-3 py-2 text-xs bg-card border border-border rounded-xl text-foreground focus:ring-2 focus:ring-blue-500/40 focus:border-blue-600 focus:outline-hidden"
+                      className="w-full px-3 py-2 text-xs bg-card border border-border rounded-xl text-foreground focus:ring-2 focus:ring-blue-500/40 focus:border-primary focus:outline-hidden"
                     />
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="text-2xs text-muted-foreground">
                       We will contact you via this channel to confirm availability and logistics.
                     </p>
                   </div>
@@ -533,7 +533,7 @@ export function ProductInquiryCard({ product }: ProductInquiryCardProps) {
                       placeholder="e.g. Quan 1, TP. Ho Chi Minh or Cau Giay, Ha Noi"
                       value={inquiryArea}
                       onChange={(e) => setInquiryArea(e.target.value)}
-                      className="w-full px-3 py-2 text-xs bg-card border border-border rounded-xl text-foreground focus:ring-2 focus:ring-blue-500/40 focus:border-blue-600 focus:outline-hidden"
+                      className="w-full px-3 py-2 text-xs bg-card border border-border rounded-xl text-foreground focus:ring-2 focus:ring-blue-500/40 focus:border-primary focus:outline-hidden"
                     />
                   </div>
 
@@ -546,7 +546,7 @@ export function ProductInquiryCard({ product }: ProductInquiryCardProps) {
                       placeholder="e.g. Verifying compatibility with Lian Li O11 Dynamic EVO case..."
                       value={inquiryNote}
                       onChange={(e) => setInquiryNote(e.target.value)}
-                      className="w-full px-3 py-2 text-xs bg-card border border-border rounded-xl text-foreground focus:ring-2 focus:ring-blue-500/40 focus:border-blue-600 focus:outline-hidden resize-none"
+                      className="w-full px-3 py-2 text-xs bg-card border border-border rounded-xl text-foreground focus:ring-2 focus:ring-blue-500/40 focus:border-primary focus:outline-hidden resize-none"
                     />
                   </div>
 
@@ -565,7 +565,7 @@ export function ProductInquiryCard({ product }: ProductInquiryCardProps) {
                       type="submit"
                       size="sm"
                       disabled={isSubmitting}
-                      className="gap-1.5 cursor-pointer font-bold bg-blue-600 hover:bg-blue-700 text-white"
+                      className="gap-1.5 cursor-pointer font-bold bg-primary hover:bg-primary/90 text-primary-foreground"
                     >
                       {isSubmitting ? (
                         <>

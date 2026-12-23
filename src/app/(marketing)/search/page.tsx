@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "@/app/hook/useTranslation";
 import React, { useEffect, useState, useTransition, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
@@ -8,7 +9,6 @@ import {
   Filter,
   Grid,
   List,
-  ArrowUpDown,
   SearchX,
   Sparkles,
   Loader2,
@@ -37,6 +37,7 @@ const SUGGESTED_KEYWORDS = [
 ];
 
 function SearchPageContent() {
+  const { t } = useTranslation();
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -231,11 +232,11 @@ function SearchPageContent() {
         <div className="max-w-7xl mx-auto flex flex-col items-center text-center">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary mb-3">
             <Sparkles size={13} />
-            <span>Tìm kiếm hợp nhất • OpenIdear Unified Search</span>
+            <span>{t("searchUi.badge")}</span>
           </div>
 
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mb-4">
-            Khám Phá Khóa Học & Bài Viết
+            {t("searchUi.title")}
           </h1>
 
           {/* Search Form */}
@@ -248,7 +249,8 @@ function SearchPageContent() {
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Nhập từ khóa tìm kiếm khóa học, bài viết, công nghệ..."
+                aria-label={t("searchUi.title")}
+                placeholder={t("searchUi.placeholder")}
                 className="w-full h-12 pl-12 pr-12 rounded-2xl bg-background border border-border focus:border-primary focus:ring-2 focus:ring-primary/20 text-sm font-medium transition-all shadow-sm placeholder:text-muted-foreground"
               />
               <Search
@@ -256,7 +258,7 @@ function SearchPageContent() {
                 className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
               />
               {searchInput && (
-                <button
+                <button aria-label={t("a11y.clear")}
                   type="button"
                   onClick={() => {
                     setSearchInput("");
@@ -273,13 +275,13 @@ function SearchPageContent() {
               type="submit"
               className="ml-2.5 h-12 px-6 rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-bold shadow-md transition-all shrink-0 cursor-pointer"
             >
-              Tìm kiếm
+              {t("searchUi.submit")}
             </button>
           </form>
 
           {/* Quick Keyword Pills */}
           <div className="flex items-center justify-center gap-2 mt-4 flex-wrap text-xs text-muted-foreground">
-            <span className="font-medium">Gợi ý tìm kiếm:</span>
+            <span className="font-medium">{t("searchUi.suggested")}</span>
             {SUGGESTED_KEYWORDS.map((kw) => (
               <button
                 key={kw}
@@ -313,7 +315,7 @@ function SearchPageContent() {
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
               }`}
             >
-              Tất cả ({counts.all})
+              {t("searchUi.all")} ({counts.all})
             </button>
 
             <button
@@ -326,7 +328,7 @@ function SearchPageContent() {
               }`}
             >
               <BookOpen size={13} />
-              <span>Khóa học ({counts.courses})</span>
+              <span>{t("searchUi.courses")} ({counts.courses})</span>
             </button>
 
             <button
@@ -339,7 +341,7 @@ function SearchPageContent() {
               }`}
             >
               <FileText size={13} />
-              <span>Bài viết ({counts.posts})</span>
+              <span>{t("searchUi.posts")} ({counts.posts})</span>
             </button>
           </div>
 
@@ -352,7 +354,7 @@ function SearchPageContent() {
               className="lg:hidden flex items-center gap-1.5 px-3 py-2 rounded-xl bg-card border border-border text-xs font-semibold text-foreground hover:bg-muted transition-colors cursor-pointer"
             >
               <Filter size={14} className="text-primary" />
-              <span>Bộ lọc</span>
+              <span>{t("searchUi.filters")}</span>
               {(category || priceRange !== "all") && (
                 <span className="w-2 h-2 rounded-full bg-primary" />
               )}
@@ -361,18 +363,19 @@ function SearchPageContent() {
             {/* Sort Selector */}
             <div className="flex items-center gap-2">
               <span className="text-xs text-muted-foreground font-medium hidden sm:inline">
-                Sắp xếp:
+                {t("searchUi.sort")}
               </span>
               <select
+                aria-label={t("searchUi.sort")}
                 value={sort}
                 onChange={(e) => handleSortChange(e.target.value as SearchSort)}
                 className="h-9 px-3 rounded-xl bg-card border border-border text-xs font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
               >
-                <option value="relevance">Liên quan nhất</option>
-                <option value="newest">Mới nhất</option>
-                <option value="popular">Phổ biến nhất</option>
-                <option value="price_asc">Giá: Thấp đến cao</option>
-                <option value="price_desc">Giá: Cao đến thấp</option>
+                <option value="relevance">{t("searchUi.relevance")}</option>
+                <option value="newest">{t("searchUi.newest")}</option>
+                <option value="popular">{t("searchUi.popular")}</option>
+                <option value="price_asc">{t("searchUi.priceAsc")}</option>
+                <option value="price_desc">{t("searchUi.priceDesc")}</option>
               </select>
             </div>
 
@@ -381,7 +384,8 @@ function SearchPageContent() {
               <button
                 type="button"
                 onClick={() => setViewMode("grid")}
-                title="Lưới"
+                title={t("a11y.gridView")}
+                aria-pressed={viewMode === "grid"}
                 className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                   viewMode === "grid"
                     ? "bg-muted text-primary"
@@ -393,7 +397,8 @@ function SearchPageContent() {
               <button
                 type="button"
                 onClick={() => setViewMode("list")}
-                title="Danh sách"
+                title={t("a11y.listView")}
+                aria-pressed={viewMode === "list"}
                 className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                   viewMode === "list"
                     ? "bg-muted text-primary"
@@ -432,11 +437,11 @@ function SearchPageContent() {
             {/* Status bar */}
             {searchInput && (
               <p className="text-xs text-muted-foreground mb-4">
-                Tìm thấy{" "}
+                {t("searchUi.found")}{" "}
                 <span className="font-bold text-foreground">
                   {pagination.totalItems}
                 </span>{" "}
-                kết quả cho từ khóa &ldquo;
+                {t("searchUi.resultsFor")} &ldquo;
                 <span className="font-semibold text-primary">{searchInput}</span>
                 &rdquo;
               </p>
@@ -470,12 +475,10 @@ function SearchPageContent() {
                   <SearchX size={32} />
                 </div>
                 <h3 className="text-lg font-bold text-foreground mb-1.5">
-                  Không Tìm Thấy Kết Quả Phù Hợp
+                  {t("searchUi.emptyTitle")}
                 </h3>
                 <p className="text-xs text-muted-foreground max-w-md mb-6 leading-relaxed">
-                  Chúng tôi không tìm thấy khóa học hay bài viết nào khớp với từ
-                  khóa hoặc bộ lọc của bạn. Bạn hãy thử kiểm tra lại chính tả hoặc
-                  chọn từ khóa gợi ý bên dưới.
+                  {t("searchUi.emptyHint")}
                 </p>
 
                 <div className="flex flex-wrap items-center justify-center gap-2 mb-6">
@@ -500,7 +503,7 @@ function SearchPageContent() {
                   onClick={handleResetFilters}
                   className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-md hover:bg-primary/90 transition-all cursor-pointer"
                 >
-                  Xóa toàn bộ bộ lọc
+                  {t("searchUi.clearFilters")}
                 </button>
               </div>
             ) : (
@@ -549,11 +552,11 @@ function SearchPageContent() {
                       className="flex items-center gap-1 px-3.5 py-2 rounded-xl bg-card border border-border text-xs font-semibold text-foreground hover:bg-muted transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                     >
                       <ChevronLeft size={14} />
-                      <span>Trang trước</span>
+                      <span>{t("searchUi.prev")}</span>
                     </button>
 
                     <span className="px-4 py-2 text-xs font-bold text-muted-foreground">
-                      Trang {pagination.currentPage} / {pagination.totalPages}
+                      {t("searchUi.page")} {pagination.currentPage} / {pagination.totalPages}
                     </span>
 
                     <button
@@ -566,7 +569,7 @@ function SearchPageContent() {
                       disabled={!pagination.hasNextPage}
                       className="flex items-center gap-1 px-3.5 py-2 rounded-xl bg-card border border-border text-xs font-semibold text-foreground hover:bg-muted transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                     >
-                      <span>Trang sau</span>
+                      <span>{t("searchUi.next")}</span>
                       <ChevronRight size={14} />
                     </button>
                   </div>
@@ -586,7 +589,6 @@ export default function SearchPage() {
       fallback={
         <div className="min-h-screen bg-background flex flex-col items-center justify-center">
           <Loader2 className="w-8 h-8 text-primary animate-spin mb-3" />
-          <p className="text-xs text-muted-foreground">Đang tải trang tìm kiếm…</p>
         </div>
       }
     >

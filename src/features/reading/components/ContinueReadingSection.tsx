@@ -11,9 +11,8 @@
 //  - Gracefully hides when user is unauthenticated or has no in-progress articles.
 // =============================================================================
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { BookOpen, Clock, ArrowRight } from "lucide-react";
 import authenticationStore from "@/store/AuthenticationStore";
@@ -68,7 +67,7 @@ export default function ContinueReadingSection() {
       {/* ── Section Header ── */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400">
+          <div className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400">
             <BookOpen size={18} />
           </div>
           <div>
@@ -101,7 +100,7 @@ export default function ContinueReadingSection() {
             <Link
               key={item.id}
               href={item.locale === "vi" ? `/vi/post/${item.slug}` : `/post/${item.slug}`}
-              className="group relative flex flex-col p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm hover:shadow-md hover:border-indigo-500/50 dark:hover:border-indigo-500/40 transition-all duration-200 overflow-hidden"
+              className="group relative flex flex-col p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm hover:shadow-md hover:border-blue-500/50 dark:hover:border-blue-500/40 transition-all duration-200 overflow-hidden"
             >
               <div className="flex gap-4 items-start">
                 {/* Thumbnail */}
@@ -124,11 +123,11 @@ export default function ContinueReadingSection() {
                 <div className="flex-1 min-w-0 flex flex-col justify-between">
                   <div>
                     {item.category && (
-                      <span className="inline-block text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider mb-1">
+                      <span className="inline-block text-[11px] font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider mb-1">
                         {item.category.name}
                       </span>
                     )}
-                    <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 line-clamp-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                    <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 line-clamp-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                       {item.title}
                     </h3>
                   </div>
@@ -151,14 +150,14 @@ export default function ContinueReadingSection() {
                   <span className="font-medium text-zinc-600 dark:text-zinc-400">
                     {isVi ? `Đã đọc ${item.progress}%` : `${item.progress}% completed`}
                   </span>
-                  <span className="inline-flex items-center gap-1 font-semibold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-0.5 transition-transform">
+                  <span className="inline-flex items-center gap-1 font-semibold text-blue-600 dark:text-blue-400 group-hover:translate-x-0.5 transition-transform">
                     <span>{isVi ? "Đọc tiếp" : "Resume"}</span>
                     <ArrowRight size={11} />
                   </span>
                 </div>
                 <div className="h-1.5 w-full bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-blue-500 transition-all duration-300"
+                    className="h-full rounded-full bg-gradient-to-r from-blue-500 to-blue-500 transition-all duration-300"
                     style={{ width: `${item.progress}%` }}
                   />
                 </div>

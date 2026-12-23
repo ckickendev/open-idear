@@ -5,7 +5,6 @@
 //  src/features/shop/components/catalog/ActiveFilterChips.tsx
 // =============================================================================
 
-import React from "react";
 import type { PublicProductFilterParams, ShopCategory } from "../../types/shop.types";
 import { formatVND } from "../../utils/formatters";
 import { X, RotateCcw } from "lucide-react";

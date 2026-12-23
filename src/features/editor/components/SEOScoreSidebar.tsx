@@ -273,7 +273,7 @@ function ScoreGauge({
           >
             {score}
           </span>
-          <span className="text-[9px] font-semibold uppercase tracking-wider text-[var(--color-editor-muted)]">
+          <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--color-editor-muted)]">
             /100
           </span>
         </div>
@@ -315,7 +315,7 @@ function CheckRow({ check }: { check: SEOCheck }) {
           </span>
           {statusIcon}
         </div>
-        <p className="text-[10px] text-[var(--color-editor-muted)] leading-snug mt-0.5 truncate">
+        <p className="text-2xs text-[var(--color-editor-muted)] leading-snug mt-0.5 truncate">
           {check.message}
         </p>
       </div>
@@ -348,7 +348,7 @@ export const SEOScoreSidebar: React.FC<SEOScoreSidebarProps> = ({
           <TrendingUp size={16} className="text-[var(--color-editor-accent)] shrink-0" />
           <div>
             <h2 className="text-sm font-bold text-[var(--color-editor-text)]">{t("editor.seo_sidebar.title")}</h2>
-            <p className="text-[10px] text-[var(--color-editor-muted)]">{t("editor.seo_sidebar.subtitle")}</p>
+            <p className="text-2xs text-[var(--color-editor-muted)]">{t("editor.seo_sidebar.subtitle")}</p>
           </div>
         </div>
         {onClose && (
@@ -372,13 +372,13 @@ export const SEOScoreSidebar: React.FC<SEOScoreSidebarProps> = ({
         <div className="flex gap-3 mb-4 text-center">
           <div className="flex-1 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
             <div className="text-lg font-extrabold text-emerald-500">{passCount}</div>
-            <div className="text-[9px] uppercase tracking-wider text-emerald-600 font-semibold">
+            <div className="text-2xs uppercase tracking-wider text-emerald-600 font-semibold">
               {t("editor.seo_sidebar.passed")}
             </div>
           </div>
           <div className="flex-1 py-2 rounded-xl bg-red-500/10 border border-red-500/20">
             <div className="text-lg font-extrabold text-red-500">{failCount}</div>
-            <div className="text-[9px] uppercase tracking-wider text-red-600 font-semibold">
+            <div className="text-2xs uppercase tracking-wider text-red-600 font-semibold">
               {t("editor.seo_sidebar.issues")}
             </div>
           </div>
@@ -386,7 +386,7 @@ export const SEOScoreSidebar: React.FC<SEOScoreSidebarProps> = ({
 
         {/* Checks list */}
         <div className="flex flex-col gap-0.5">
-          <p className="text-[9px] uppercase font-bold tracking-wider text-[var(--color-editor-muted)] mb-1 px-1">
+          <p className="text-2xs uppercase font-bold tracking-wider text-[var(--color-editor-muted)] mb-1 px-1">
             {t("editor.seo_sidebar.content_checks")}
           </p>
           {checks.map((check) => (
@@ -414,7 +414,7 @@ function StatTile({ label, value }: { label: string; value: string }) {
       <span className="text-sm font-extrabold tabular-nums text-[var(--color-editor-text)]">
         {value}
       </span>
-      <span className="text-[9px] uppercase tracking-wider text-[var(--color-editor-muted)] font-semibold">
+      <span className="text-2xs uppercase tracking-wider text-[var(--color-editor-muted)] font-semibold">
         {label}
       </span>
     </div>

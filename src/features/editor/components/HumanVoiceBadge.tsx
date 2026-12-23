@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useRef, useEffect } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import type { Editor } from "@tiptap/core";
 import {
   CheckCircle2,
@@ -11,11 +11,21 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { api } from "@/lib/api/axios";
+import { runEditorAction } from "@/features/editor/api/editorAction.api";
 import {
   analyzeHumanVoice,
   type HumanVoiceIssue,
+  type HumanVoiceIssueKind,
 } from "../utils/humanVoiceAnalyzer";
+
+const KEEP_FACTS = "Keep every fact, number and name. Do not add facts, numbers or personal experiences.";
+
+const HUMANIZE_INSTRUCTIONS: Partial<Record<HumanVoiceIssueKind, string>> = {
+  ai_cliche: `Rewrite this paragraph so it sounds naturally human and direct. Remove stock phrases and use active voice. ${KEEP_FACTS}`,
+  wall_of_text: `Tighten this dense paragraph into 2-3 short, natural sentences. ${KEEP_FACTS}`,
+  weak_opening: `This paragraph opens the article. Rewrite it so the first sentence is short and names a situation, decision, cost or question the reader recognises. Do not start with the state of the industry or with what the article will do. ${KEEP_FACTS}`,
+  repeated_pattern: `Several paragraphs in this article start with the same words as this one. Rewrite it so it starts and flows differently. ${KEEP_FACTS}`,
+};
 
 interface HumanVoiceBadgeProps {
   editor: Editor | null;
@@ -26,8 +36,8 @@ interface HumanVoiceBadgeProps {
 
 /**
  * Compact Human-Voice Quality Gate pill rendered inside WriterMetricsBar.
- * Flags AI clichés, ASCII-art boxes, and dense walls of text with 1-click
- * Locate and 1-click Humanize actions.
+ * Flags AI phrasing, weak openings, repeated patterns, sections without an
+ * example, ASCII-art boxes and dense paragraphs, with Locate and Humanize.
  */
 export function HumanVoiceBadge({
   editor,
@@ -90,15 +100,12 @@ export function HumanVoiceBadge({
 
     setHumanizingId(issue.id);
     try {
-      const res = await api.post("/api/editor/action", {
+      const res = await runEditorAction({
         action: "improve",
         locale: editorLocale,
         context: {
           selectedText: currentText,
-          instruction:
-            issue.kind === "wall_of_text"
-              ? "Tighten this dense paragraph into crisp, natural human prose (2–3 short sentences max) while keeping all key facts."
-              : "Rewrite this paragraph to sound naturally human and direct. Remove robotic AI clichés (like 'landscape', 'transitioned from X to Y', 'fork in the road', 'delve into'), use active voice, and keep every factual detail accurate.",
+          instruction: HUMANIZE_INSTRUCTIONS[issue.kind] ?? HUMANIZE_INSTRUCTIONS.ai_cliche,
           audience: category || "Developers",
           tone: "conversational and human",
           locale: editorLocale,
@@ -115,7 +122,7 @@ export function HumanVoiceBadge({
           .run();
         toast.success("Paragraph humanized!");
       } else {
-        toast.error("Could not humanize this paragraph.");
+        toast.error(res.message || "Could not humanize this paragraph.");
       }
     } catch (err: any) {
       toast.error(err?.message || "Failed to humanize paragraph.");
@@ -137,7 +144,7 @@ export function HumanVoiceBadge({
         type="button"
         onClick={() => setIsOpen((v) => !v)}
         className={`flex items-center gap-1.5 text-[11px] font-medium transition-opacity hover:opacity-80 cursor-pointer ${badgeTone}`}
-        title="Human Voice Check — flags AI clichés, ASCII boxes, and walls of text"
+        title="Human Voice Check: AI phrasing, weak openings, repeated patterns and sections without an example"
       >
         {report.grade === "natural" ? (
           <CheckCircle2 size={12} />
@@ -172,7 +179,7 @@ export function HumanVoiceBadge({
             </button>
           </div>
 
-          <div className="max-h-72 overflow-y-auto p-2.5 space-y-2 custom-scrollbar">
+          <div className="max-h-72 overflow-y-auto p-3 space-y-2 custom-scrollbar">
             {report.issues.length === 0 ? (
               <div className="py-6 text-center space-y-1">
                 <CheckCircle2 size={20} className="mx-auto text-emerald-500" />
@@ -180,21 +187,21 @@ export function HumanVoiceBadge({
                   Reads naturally human
                 </p>
                 <p className="text-[11px] text-[var(--color-editor-muted)]">
-                  No AI clichés, ASCII-art boxes, or dense walls of text detected.
+                  No AI phrasing, weak opening, repeated patterns or abstract sections found.
                 </p>
               </div>
             ) : (
               report.issues.map((issue) => (
                 <div
                   key={issue.id}
-                  className="p-2.5 rounded-lg border border-[var(--color-editor-border)]/70 bg-[var(--color-editor-bg)]/60 space-y-1.5"
+                  className="p-3 rounded-lg border border-[var(--color-editor-border)]/70 bg-[var(--color-editor-bg)]/60 space-y-1.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-[11px] font-semibold text-[var(--color-editor-text)]">
                         {issue.label}
                       </p>
-                      <p className="text-[10px] text-[var(--color-editor-muted)]">
+                      <p className="text-2xs text-[var(--color-editor-muted)]">
                         {issue.detail}
                       </p>
                     </div>
@@ -212,7 +219,7 @@ export function HumanVoiceBadge({
                           type="button"
                           onClick={() => handleHumanizeIssue(issue)}
                           disabled={humanizingId === issue.id}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-semibold bg-[var(--color-editor-accent)] text-white hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-2xs font-semibold bg-[var(--color-editor-accent)] text-white hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer"
                         >
                           {humanizingId === issue.id ? (
                             <Loader2 size={11} className="animate-spin" />
@@ -224,7 +231,7 @@ export function HumanVoiceBadge({
                       )}
                     </div>
                   </div>
-                  <p className="text-[10px] text-[var(--color-editor-secondary)] line-clamp-2 italic bg-[var(--color-editor-elevated)]/60 px-2 py-1 rounded">
+                  <p className="text-2xs text-[var(--color-editor-secondary)] line-clamp-2 italic bg-[var(--color-editor-elevated)]/60 px-2 py-1 rounded">
                     “{issue.excerpt}…”
                   </p>
                 </div>

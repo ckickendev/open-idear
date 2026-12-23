@@ -1,7 +1,6 @@
 "use client";
 
 import { ENV } from "@/api/const";
-import Category from "@/features/categories/components/management/Category";
 import {
   CategoryLinkCustom,
   PostLinkCustom,

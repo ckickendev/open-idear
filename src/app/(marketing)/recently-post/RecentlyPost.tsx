@@ -54,9 +54,9 @@ const RecentlyPost: React.FC<RecentlyPostProps> = ({ locale }) => {
 
   if (isLoading) {
     return (
-      <div className="max-w-7xl mx-auto px-4">
-        <h2 className="text-3xl font-bold text-center mb-10">{heading}</h2>
-        <div className="w-full md:w-4/5 space-y-4">
+      <div className="px-4 sm:px-6">
+        <h2 className="text-xl font-bold tracking-tight mb-5">{heading}</h2>
+        <div className="w-full space-y-4">
           {Array.from({ length: 6 }).map((_, idx) => (
             <SearchResultSkeleton key={idx} />
           ))}
@@ -66,8 +66,8 @@ const RecentlyPost: React.FC<RecentlyPostProps> = ({ locale }) => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4">
-      <h2 className="text-3xl font-bold text-center mb-10">{heading}</h2>
+    <div className="px-4 sm:px-6">
+      <h2 className="text-xl font-bold tracking-tight mb-5">{heading}</h2>
       <PostDisplayPageElement data={data} totalPage={totalPage} locale={activeLocale} />
     </div>
   );

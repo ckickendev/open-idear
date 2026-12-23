@@ -13,7 +13,7 @@
 //    preventing navigation away from the workspace.
 // =============================================================================
 
-import React, { useMemo, useState, useRef, useEffect } from "react";
+import { useMemo, useState, useRef, useEffect } from "react";
 import { X } from "lucide-react";
 import { slugifyHeading } from "@/features/editor/hooks/useHeadingOutline";
 import { ArticleProductEmbed } from "@/features/shop/components/embed/ArticleProductEmbed";
@@ -223,10 +223,10 @@ export default function HtmlRenderer({ html, isDark }: HtmlRendererProps) {
           style={{ left: hoverLink.x, top: hoverLink.y }}
         >
           <div className="font-semibold text-cyan-500 flex items-center gap-1">
-            <span>🔗 Internal Link</span>
+            <span>Internal Link</span>
           </div>
           <p className="text-[var(--color-editor-muted)] mt-1 truncate">{hoverLink.url}</p>
-          <p className="italic text-[10px] text-gray-500 mt-1">Hovers show routes. Normal clicks are blocked in Editor preview.</p>
+          <p className="italic text-2xs text-gray-500 mt-1">Hovers show routes. Normal clicks are blocked in Editor preview.</p>
         </div>
       )}
 
@@ -236,7 +236,7 @@ export default function HtmlRenderer({ html, isDark }: HtmlRendererProps) {
           className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4 animate-[fade-in_0.2s_ease-out]"
           onClick={() => setLightboxImage(null)}
         >
-          <button
+          <button aria-label="Close"
             type="button"
             className="absolute top-4 right-4 text-white/70 hover:text-white transition-colors cursor-pointer"
             onClick={() => setLightboxImage(null)}

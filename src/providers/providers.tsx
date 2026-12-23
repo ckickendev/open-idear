@@ -1,3 +1,4 @@
+import { ConfirmHost } from "@/components/common/ConfirmHost";
 import { ThemeProvider } from "./theme-provider";
 import { QueryProvider } from "./query-provider";
 import { Toaster } from "sonner";
@@ -16,6 +17,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <ThemeProvider>
       <QueryProvider>
         {children}
+        <ConfirmHost />
         <Toaster
           richColors
           position="top-right"

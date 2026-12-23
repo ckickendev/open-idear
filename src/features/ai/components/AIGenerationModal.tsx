@@ -110,13 +110,13 @@ export const AIGenerationModal: React.FC<AIGenerationModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--color-editor-border)] bg-[var(--color-editor-bg)]/80">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-gradient-to-tr from-violet-600 to-indigo-500 text-white shadow-lg shadow-indigo-500/20">
+            <div className="p-2.5 rounded-xl bg-gradient-to-tr from-violet-600 to-blue-500 text-white shadow-lg shadow-blue-500/20">
               <Sparkles className="w-5 h-5 animate-pulse" />
             </div>
             <div>
               <h2 className="text-lg font-bold tracking-tight text-[var(--color-editor-text)] flex items-center gap-2">
                 1-Click AI Publisher
-                <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-400 border border-violet-500/30">
+                <span className="text-2xs font-extrabold uppercase px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-400 border border-violet-500/30">
                   Sprint 5 Pipeline
                 </span>
               </h2>
@@ -126,7 +126,7 @@ export const AIGenerationModal: React.FC<AIGenerationModalProps> = ({
             </div>
           </div>
 
-          <button
+          <button aria-label="Close"
             onClick={onClose}
             disabled={isRunning}
             className="p-1.5 rounded-lg text-[var(--color-editor-muted)] hover:text-[var(--color-editor-text)] hover:bg-[var(--color-editor-elevated)] transition-colors disabled:opacity-30 cursor-pointer"
@@ -157,7 +157,7 @@ export const AIGenerationModal: React.FC<AIGenerationModalProps> = ({
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[var(--color-editor-muted)] mb-1">
+                  <label className="block text-2xs font-bold uppercase tracking-wider text-[var(--color-editor-muted)] mb-1">
                     Audience
                   </label>
                   <select
@@ -173,7 +173,7 @@ export const AIGenerationModal: React.FC<AIGenerationModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[var(--color-editor-muted)] mb-1">
+                  <label className="block text-2xs font-bold uppercase tracking-wider text-[var(--color-editor-muted)] mb-1">
                     Tone
                   </label>
                   <select
@@ -189,7 +189,7 @@ export const AIGenerationModal: React.FC<AIGenerationModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[var(--color-editor-muted)] mb-1">
+                  <label className="block text-2xs font-bold uppercase tracking-wider text-[var(--color-editor-muted)] mb-1">
                     Length
                   </label>
                   <select
@@ -205,7 +205,7 @@ export const AIGenerationModal: React.FC<AIGenerationModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-[var(--color-editor-muted)] mb-1">
+                <label className="block text-2xs font-bold uppercase tracking-wider text-[var(--color-editor-muted)] mb-1">
                   Primary Objective / Goal
                 </label>
                 <input
@@ -218,7 +218,7 @@ export const AIGenerationModal: React.FC<AIGenerationModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-[var(--color-editor-muted)] mb-1">
+                <label className="block text-2xs font-bold uppercase tracking-wider text-[var(--color-editor-muted)] mb-1">
                   Additional Guidance (Optional)
                 </label>
                 <input
@@ -234,7 +234,7 @@ export const AIGenerationModal: React.FC<AIGenerationModalProps> = ({
                 <button
                   type="submit"
                   disabled={!topic.trim()}
-                  className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[var(--color-editor-accent)] hover:bg-[var(--color-editor-accent-hover)] text-white font-semibold text-xs tracking-wide shadow-lg shadow-indigo-500/25 transition-all cursor-pointer disabled:opacity-50"
+                  className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[var(--color-editor-accent)] hover:bg-[var(--color-editor-accent-hover)] text-white font-semibold text-xs tracking-wide shadow-lg shadow-blue-500/25 transition-all cursor-pointer disabled:opacity-50"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
                   Start 1-Click Generation
@@ -251,7 +251,7 @@ export const AIGenerationModal: React.FC<AIGenerationModalProps> = ({
                   Pipeline Execution Progress
                 </p>
                 {isRunning && (
-                  <span className="flex items-center gap-1.5 text-xs text-indigo-400 animate-pulse font-medium">
+                  <span className="flex items-center gap-1.5 text-xs text-blue-400 animate-pulse font-medium">
                     <Loader2 className="w-3.5 h-3.5 animate-spin" /> Executing pipeline...
                   </span>
                 )}
@@ -352,7 +352,7 @@ function StageCard({
     <div
       className={`p-3.5 rounded-xl border transition-all ${
         isCurrent
-          ? "bg-indigo-500/10 border-indigo-500/40 shadow-sm"
+          ? "bg-blue-500/10 border-blue-500/40 shadow-sm"
           : stage.status === "completed"
           ? "bg-emerald-500/5 border-emerald-500/20"
           : stage.status === "error"
@@ -365,7 +365,7 @@ function StageCard({
           {/* Status Icon */}
           <div>
             {stage.status === "running" && (
-              <Loader2 className="w-4 h-4 text-indigo-400 animate-spin" />
+              <Loader2 className="w-4 h-4 text-blue-400 animate-spin" />
             )}
             {stage.status === "completed" && (
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
@@ -382,12 +382,12 @@ function StageCard({
             <h4 className="text-xs font-bold text-[var(--color-editor-text)] flex items-center gap-2">
               {stage.name}
               {stage.status === "completed" && (
-                <span className="text-[9px] font-semibold text-emerald-400 uppercase tracking-wider bg-emerald-500/10 px-1.5 py-0.2 rounded">
+                <span className="text-2xs font-semibold text-emerald-400 uppercase tracking-wider bg-emerald-500/10 px-1.5 py-0.2 rounded">
                   Done
                 </span>
               )}
               {stage.status === "error" && (
-                <span className="text-[9px] font-semibold text-red-400 uppercase tracking-wider bg-red-500/10 px-1.5 py-0.2 rounded">
+                <span className="text-2xs font-semibold text-red-400 uppercase tracking-wider bg-red-500/10 px-1.5 py-0.2 rounded">
                   Failed
                 </span>
               )}
@@ -410,7 +410,7 @@ function StageCard({
             <button
               type="button"
               onClick={onRetry}
-              className="px-2.5 py-1 text-[10px] font-semibold bg-red-500/20 hover:bg-red-500/30 text-red-300 rounded-lg transition-colors cursor-pointer flex items-center gap-1"
+              className="px-2.5 py-1 text-2xs font-semibold bg-red-500/20 hover:bg-red-500/30 text-red-300 rounded-lg transition-colors cursor-pointer flex items-center gap-1"
             >
               <RotateCcw className="w-2.5 h-2.5" /> Retry
             </button>
@@ -427,7 +427,7 @@ function StageCard({
 
       {stage.error && stage.status === "error" && (
         <div className="mt-2 pt-2 border-t border-red-500/20 text-[11px] font-mono text-red-300 leading-relaxed bg-red-500/10 p-2 rounded-lg">
-          ⚠️ {stage.error}
+          {stage.error}
         </div>
       )}
     </div>

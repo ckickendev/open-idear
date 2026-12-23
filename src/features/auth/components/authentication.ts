@@ -1,6 +1,5 @@
 import { ENV } from "@/api/const";
-import { ForgotPassword } from "./ForgotPassword";
-import { boolean, z } from "zod";
+import { z } from "zod";
 
 const password = new RegExp(
   /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@.#$!%*?&])[A-Za-z\d@.#$!%*?&]{8,25}$/,

@@ -33,7 +33,7 @@ const AdminPagination = ({
 
   const baseBtn =
     "flex items-center justify-center h-9 min-w-[36px] px-3 text-sm font-medium rounded-lg transition-all duration-150";
-  const activeBtn = "bg-admin-primary text-white shadow-sm cursor-pointer";
+  const activeBtn = "bg-primary text-primary-foreground shadow-sm cursor-pointer";
   const inactiveBtn =
     "text-muted-foreground bg-background border border-border hover:bg-muted/30 hover:border-border cursor-pointer";
   const disabledBtn =

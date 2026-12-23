@@ -26,7 +26,6 @@ import { categoryApi } from "@/features/categories/api/category.api";
 import { toEditorHtml } from "@/features/ai/utils/contentTransformer";
 import { buildStudioDraftPayload } from "@/features/editor/utils/studioHandoff";
 import { aiVisualApi } from "@/features/ai-visual";
-import { useLanguageStore } from "@/store/useLanguage";
 import {
   useContentStudioStore,
   type ContentStudioStep,
@@ -112,6 +111,7 @@ export interface UseContentStudioReturn {
   generateOutlineForIdea: (idea: ContentIdea, brief: ContentBrief, force?: boolean) => Promise<ContentOutline | null>;
   regenerateOutline: () => Promise<void>;
   updateOutlineTitle: (title: string) => void;
+  updateOutlineOpening: (opening: string) => void;
   updateOutlineIntroduction: (intro: string) => void;
   updateOutlineConclusion: (conclusion: string) => void;
   updateSectionHeading: (sectionId: string, heading: string) => void;
@@ -139,6 +139,8 @@ export interface UseContentStudioReturn {
   setEnableFactCheck: (enabled: boolean) => void;
   enableAEO: boolean;
   setEnableAEO: (enabled: boolean) => void;
+  enableEditorPass: boolean;
+  setEnableEditorPass: (enabled: boolean) => void;
 
   // New Tab Navigation & State Preservation
   openInNewTab: boolean;
@@ -313,8 +315,10 @@ export function useContentStudio(): UseContentStudioReturn {
       store.setBriefError(null);
 
       try {
+        const authorInput = useContentStudioStore.getState().briefs[idea.id]?.authorInput?.trim();
         const brief = await contentStudioApi.generateBrief({
           idea,
+          ...(authorInput ? { authorInput } : {}),
           existingCategories:
             store.categories.length > 0 ? store.categories : undefined,
           language: store.language,
@@ -384,13 +388,20 @@ export function useContentStudio(): UseContentStudioReturn {
       store.setOutlineError(null);
 
       try {
+        // Ideas after the first, and custom ideas, only have a placeholder brief until now
+        let planningBrief = brief;
+        if (!planningBrief.angle) {
+          await generateBriefForIdea(idea, false);
+          planningBrief = useContentStudioStore.getState().briefs[idea.id] || brief;
+        }
+
         const outline = await contentStudioApi.generateOutline({
           idea,
-          contentBrief: brief,
+          contentBrief: planningBrief,
           language: store.language,
         });
 
-        store.setOutline(idea.id, outline);
+        store.setOutline(idea.id, outline, planningBrief);
         return outline;
       } catch (err: unknown) {
         const msg =
@@ -404,7 +415,7 @@ export function useContentStudio(): UseContentStudioReturn {
         store.setIsGeneratingOutline(false);
       }
     },
-    [store]
+    [store, generateBriefForIdea]
   );
 
   const setActiveIdeaIndex = useCallback(
@@ -429,6 +440,8 @@ export function useContentStudio(): UseContentStudioReturn {
                 : "Explain",
           };
           store.setBrief(idea.id, brief);
+        }
+        if (store.step === "brief" && !brief.angle) {
           await generateBriefForIdea(idea, false);
         }
         if (store.step === "outline" && !store.outlines[idea.id]) {
@@ -472,8 +485,10 @@ export function useContentStudio(): UseContentStudioReturn {
     store.setStep("outline");
 
     const brief = store.briefs[currentIdea.id] || currentBrief;
-    if (brief && !store.outlines[currentIdea.id]) {
-      await generateOutlineForIdea(currentIdea, brief);
+    const madeFrom = store.outlineBriefs[currentIdea.id];
+    const briefChanged = Boolean(madeFrom) && JSON.stringify(madeFrom) !== JSON.stringify(brief);
+    if (brief && (!store.outlines[currentIdea.id] || briefChanged)) {
+      await generateOutlineForIdea(currentIdea, brief, true);
     }
 
     // Auto-generate outlines for other selected ideas in parallel/background so switching tabs is instant
@@ -560,6 +575,14 @@ export function useContentStudio(): UseContentStudioReturn {
     (title: string) => {
       if (!currentIdea) return;
       store.updateOutlineTitle(currentIdea.id, title);
+    },
+    [currentIdea, store]
+  );
+
+  const updateOutlineOpening = useCallback(
+    (opening: string) => {
+      if (!currentIdea) return;
+      store.updateOutlineOpening(currentIdea.id, opening);
     },
     [currentIdea, store]
   );
@@ -697,7 +720,7 @@ export function useContentStudio(): UseContentStudioReturn {
       const langLabel = store.language === "vi" ? "Vietnamese (Tiếng Việt)" : "English";
       const additionalInstructions = [
         `Search Intent: ${currentIdea.searchIntent}`,
-        `Editorial Angle: ${currentIdea.hook || currentIdea.title}`,
+        `Idea Summary: ${currentIdea.hook || currentIdea.title}`,
         `Target Language: ${langLabel} (Write 100% of the article strictly in ${langLabel}. Do NOT mix languages).`,
       ].join("\n");
 
@@ -732,6 +755,7 @@ export function useContentStudio(): UseContentStudioReturn {
             researchQuery: (store.topic || currentIdea.title).trim(),
             enableFactCheck: store.enableFactCheck,
             enableAEO: store.enableAEO,
+            enableEditorPass: store.enableEditorPass,
             language: store.language,
             ...(selectedModel ? { model: selectedModel } : {}),
           },
@@ -763,6 +787,7 @@ export function useContentStudio(): UseContentStudioReturn {
         }
 
         store.updateWritingStage("writing", { status: "completed" });
+        store.updateWritingStage("editing", { status: "completed" });
         store.updateWritingStage("blocks", { status: "running" });
         if (articleBlocks.length === 0) {
           try {
@@ -784,6 +809,8 @@ export function useContentStudio(): UseContentStudioReturn {
         }
         store.updateWritingStage("blocks", { status: "completed" });
       } else {
+        // True once the whole draft has arrived and only the optional edit is left
+        let draftIsComplete = false;
         try {
           // Send canonical ContentOutline + ContentBrief directly (no lossy PlannerResponse flattening)
           const stream = await aiApi.runWriterStream(
@@ -792,6 +819,7 @@ export function useContentStudio(): UseContentStudioReturn {
               brief: currentBrief,
               additionalInstructions,
               language: store.language,
+              enableEditorPass: store.enableEditorPass,
               ...(selectedModel ? { model: selectedModel } : {}),
             },
             controller.signal
@@ -825,6 +853,17 @@ export function useContentStudio(): UseContentStudioReturn {
                   articleMarkdown += parsed.chunk;
                   setStreamChunkText((prev) => (prev + parsed.chunk).slice(-400));
                 }
+                if (parsed.stage === "editing") {
+                  draftIsComplete = true;
+                  store.updateWritingStage("writing", { status: "completed" });
+                  store.updateWritingStage("editing", { status: "running" });
+                }
+                if (parsed.edit?.applied && parsed.edit.markdown) {
+                  articleMarkdown = parsed.edit.markdown;
+                  setStreamChunkText(articleMarkdown.slice(-400));
+                } else if (parsed.edit && parsed.edit.reason !== "unchanged") {
+                  toast.info("The AI edit was skipped, so you get the original draft.");
+                }
               } catch (pErr: any) {
                 if (pErr?.message && !pErr.message.includes("JSON")) {
                   throw pErr;
@@ -838,11 +877,15 @@ export function useContentStudio(): UseContentStudioReturn {
             console.info("[useContentStudio] Article generation aborted by user.");
             return;
           }
-          const safeErrMessage = sanitizeContentStudioErrorMessage(
-            streamErr instanceof Error ? streamErr.message : "",
-            "Failed to generate article content. Please try again."
-          );
-          throw new Error(safeErrMessage);
+          if (draftIsComplete) {
+            toast.info("The AI edit was skipped, so you get the original draft.");
+          } else {
+            const safeErrMessage = sanitizeContentStudioErrorMessage(
+              streamErr instanceof Error ? streamErr.message : "",
+              "Failed to generate article content. Please try again."
+            );
+            throw new Error(safeErrMessage);
+          }
         }
 
         // Check if user navigated away or cancelled
@@ -859,6 +902,7 @@ export function useContentStudio(): UseContentStudioReturn {
         }
 
         store.updateWritingStage("writing", { status: "completed" });
+        store.updateWritingStage("editing", { status: "completed" });
 
         // ── Stage 4: Structuring into blocks-v1 format ────────────────────────
         store.updateWritingStage("blocks", { status: "running" });
@@ -1153,6 +1197,7 @@ export function useContentStudio(): UseContentStudioReturn {
     generateOutlineForIdea,
     regenerateOutline,
     updateOutlineTitle,
+    updateOutlineOpening,
     updateOutlineIntroduction,
     updateOutlineConclusion,
     updateSectionHeading,
@@ -1179,6 +1224,8 @@ export function useContentStudio(): UseContentStudioReturn {
     setEnableFactCheck: store.setEnableFactCheck,
     enableAEO: store.enableAEO,
     setEnableAEO: store.setEnableAEO,
+    enableEditorPass: store.enableEditorPass,
+    setEnableEditorPass: store.setEnableEditorPass,
 
     openInNewTab: store.openInNewTab,
     setOpenInNewTab: store.setOpenInNewTab,

@@ -40,6 +40,11 @@ export const INITIAL_WRITING_STAGES: WritingStageStatus[] = [
     status: "idle",
   },
   {
+    id: "editing",
+    label: "Editing: cutting filler, repetition and unsupported claims",
+    status: "idle",
+  },
+  {
     id: "blocks",
     label: "Structuring into blocks-v1 format",
     status: "idle",
@@ -111,7 +116,10 @@ interface ContentStudioState {
 
   // Step 3: Content Outlines (keyed by idea.id)
   outlines: Record<string, ContentOutline>;
-  setOutline: (ideaId: string, outline: ContentOutline) => void;
+  setOutline: (ideaId: string, outline: ContentOutline, fromBrief?: ContentBrief) => void;
+  /** The brief each outline was made from, to notice when the brief has changed since */
+  outlineBriefs: Record<string, ContentBrief>;
+  updateOutlineOpening: (ideaId: string, opening: string) => void;
   updateOutlineTitle: (ideaId: string, title: string) => void;
   updateOutlineIntroduction: (ideaId: string, intro: string) => void;
   updateOutlineConclusion: (ideaId: string, conclusion: string) => void;
@@ -146,6 +154,9 @@ interface ContentStudioState {
   setEnableFactCheck: (enabled: boolean) => void;
   enableAEO: boolean;
   setEnableAEO: (enabled: boolean) => void;
+  /** A second AI edits the finished draft */
+  enableEditorPass: boolean;
+  setEnableEditorPass: (enabled: boolean) => void;
 
   // New Tab / Window Mechanism & Completion
   openInNewTab: boolean;
@@ -220,7 +231,11 @@ export const useContentStudioStore = create<ContentStudioState>()(
       const existing = state.briefs[ideaId];
       if (!existing || overwrite) {
         return {
-          briefs: { ...state.briefs, [ideaId]: brief },
+          briefs: {
+            ...state.briefs,
+            // New suggestions must never erase what the author wrote
+            [ideaId]: { ...brief, authorInput: existing?.authorInput ?? brief.authorInput },
+          },
         };
       }
       return {
@@ -228,6 +243,10 @@ export const useContentStudioStore = create<ContentStudioState>()(
           ...state.briefs,
           [ideaId]: {
             ...brief,
+            // Keep an angle the author may have edited
+            format: existing.format ?? brief.format,
+            angle: existing.angle ?? brief.angle,
+            authorInput: existing.authorInput ?? brief.authorInput,
             targetAudience: Array.from(
               new Set([
                 ...(existing.targetAudience || []),
@@ -268,10 +287,26 @@ export const useContentStudioStore = create<ContentStudioState>()(
   setBriefError: (briefError) => set({ briefError }),
 
   outlines: {},
-  setOutline: (ideaId, outline) =>
+  outlineBriefs: {},
+  setOutline: (ideaId, outline, fromBrief) =>
     set((state) => ({
       outlines: { ...state.outlines, [ideaId]: outline },
+      ...(fromBrief
+        ? { outlineBriefs: { ...state.outlineBriefs, [ideaId]: fromBrief } }
+        : {}),
     })),
+
+  updateOutlineOpening: (ideaId, opening) =>
+    set((state) => {
+      const outline = state.outlines[ideaId];
+      if (!outline) return state;
+      return {
+        outlines: {
+          ...state.outlines,
+          [ideaId]: { ...outline, opening },
+        },
+      };
+    }),
 
   updateOutlineTitle: (ideaId, title) =>
     set((state) => {
@@ -526,7 +561,10 @@ export const useContentStudioStore = create<ContentStudioState>()(
         stage.id === id ? { ...stage, ...update } : stage
       ),
     })),
-  resetWritingStages: () => set({ writingStages: INITIAL_WRITING_STAGES }),
+  resetWritingStages: () =>
+    set((state) => ({
+      writingStages: INITIAL_WRITING_STAGES.filter((stage) => stage.id !== "editing" || state.enableEditorPass),
+    })),
 
   openInNewTab: true,
   setOpenInNewTab: (openInNewTab) => set({ openInNewTab }),
@@ -536,6 +574,8 @@ export const useContentStudioStore = create<ContentStudioState>()(
   setEnableFactCheck: (enableFactCheck) => set({ enableFactCheck }),
   enableAEO: false,
   setEnableAEO: (enableAEO) => set({ enableAEO }),
+  enableEditorPass: true,
+  setEnableEditorPass: (enableEditorPass) => set({ enableEditorPass }),
   completedArticle: null,
   setCompletedArticle: (completedArticle) => set({ completedArticle }),
 
@@ -555,6 +595,7 @@ export const useContentStudioStore = create<ContentStudioState>()(
       hasGeneratedIdeas: false,
       briefs: {},
       outlines: {},
+      outlineBriefs: {},
       activeIdeaIndex: 0,
       isGeneratingBrief: false,
       briefError: null,
@@ -567,6 +608,7 @@ export const useContentStudioStore = create<ContentStudioState>()(
       enableResearch: false,
       enableFactCheck: false,
       enableAEO: false,
+      enableEditorPass: true,
     }),
   }),
   {
@@ -582,12 +624,14 @@ export const useContentStudioStore = create<ContentStudioState>()(
         selectedIdeaIds: state.selectedIdeaIds,
         briefs: state.briefs,
         outlines: state.outlines,
+        outlineBriefs: state.outlineBriefs,
         activeIdeaIndex: state.activeIdeaIndex,
         categories: state.categories,
         openInNewTab: state.openInNewTab,
         enableResearch: state.enableResearch,
         enableFactCheck: state.enableFactCheck,
         enableAEO: state.enableAEO,
+        enableEditorPass: state.enableEditorPass,
         completedArticle: state.completedArticle,
       }),
     }

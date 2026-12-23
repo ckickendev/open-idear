@@ -85,6 +85,7 @@ Frontend paths are relative to `src/`. Backend paths are relative to `../open-id
 | Translation | `features/editor/hooks/useEditorTranslation.ts` | `ai/workflow/translation.workflow.ts` |
 | AI prompt wording | none | `src/ai/prompts/*.md` |
 | AI model choice | `store/useAIModel.ts`, `features/ai/components/FixedAIModelDock.tsx` | `ai/config/models.ts` |
+| Claude connector (MCP) | `features/connector/`, shown in `profile/settings` | `controllers/connector.controller.js`, `services/connector*.services.js` |
 | Media library | `features/media-library/` | `controllers/mediaAsset.controller.js` (`/media/v2`) |
 | Login and session | `features/auth/`, `lib/api/axios.ts`, `store/AuthenticationStore.ts` | `controllers/auth.controller.js`, `middlewares/auth.middleware.js` |
 | Course builder | `app/(dashboard)/management/course/[id]/curriculum/page.tsx` | `services/course.services.js` |
@@ -152,7 +153,6 @@ Shared helpers are in `lib/ai/serverAuth.ts`: token check, proxy, safe image URL
 - Put calls in `features/<domain>/api/*.api.ts`, not inside components.
 - A `try/catch` around `api.*` will not catch HTTP errors.
 - Only the prefixes in `NEXT_INTERNAL_API_PREFIXES` (`lib/api/axios.ts`) go to Next.js. Other `/api/...` paths, such as `/api/editor/action`, go to Express. Add new Next.js API routes to that list.
-- Do not import `common/apiClient.ts`. It is unused and sends every `/api/` POST to Next.js.
 
 ### 4.4 Feature modules
 
@@ -183,10 +183,19 @@ Shared helpers are in `lib/ai/serverAuth.ts`: token check, proxy, safe image URL
 |---|---|
 | `components/ui/` | Base controls: button, dialog, dropdown-menu, input, card, table, tooltip, skeleton |
 | `components/admin/` | Admin tables: `AdminPagination`, `AdminSearchInput`, `ConfirmDialog`, `StatusBadge`, `TableSkeleton`, `EmptyState` |
-| `components/common/` | `Logo`, `Loading`, `LinkCustom`, `PaginationComponent`, `Dialog` |
+| `components/common/` | `Logo`, `Loading`, `LinkCustom`, `PaginationComponent`, `Dialog`, `ConfirmHost` |
 | `components/profile/` | Profile layout, stat cards, skeletons |
 | `components/video/` | `BunnyPlayer`, `VideoUploadDock` |
 | `components/` root | `Header`, `Footer`, `Banner`, `DiscoverySidebar`, `LanguageSelector`, `ArticleLocaleSync` |
+
+**UI rules**
+
+- Never show invented numbers, ratings or promises. When the backend has no value, hide the element.
+- Server components show translated text with `<T k="..." />` from `components/common/T`. Client components use `useTranslation()`.
+- Colours: `primary` (blue) is the only brand colour; violet marks AI features. Pair `bg-primary` with `text-primary-foreground`, never `text-white`, because dark mode uses a light blue. Use `text-muted-foreground` for secondary text.
+- Smallest text size is `text-2xs` (11px).
+- Ask before destructive actions with `await confirmAction({ ... })` from `components/common/ConfirmHost`, not `window.confirm`.
+- Icon-only buttons need an `aria-label` (shared strings are under `a11y` in `en.ts` and `vi.ts`). If a `div` must be clickable, spread `pressable(handler)` from `lib/a11y.ts`.
 
 ### 4.6 Global state
 
@@ -249,6 +258,7 @@ There are 325 registered routes, counting aliases. Each controller lists its own
 | `/cart`, `/checkout`, `/payment` | `cart`, `payment` | Course purchase |
 | `/ai/v1` | `ai` | Planner, writer, translate, publisher, images, visuals, Content Studio, jobs, models |
 | `/api/editor/action` | `editor` | Editor copilot actions |
+| `/mcp`, `/connector/key` | `connector` | Claude connector and its personal keys |
 | `/api/growth/task`, `/api/publishing/task`, `/api/smart-publish/fill` | `growth`, `publishing`, `smartPublish` | FAQ, comparison, metadata helpers |
 | `/api/ai/usage` | `aiUsage` | Usage and cost |
 | `/media` | `media` | Image upload, Bunny video, webhook |
@@ -272,7 +282,7 @@ Response shapes are not uniform. Some return `{ status, data }`, some `{ success
 | Learning AI | `lesson_intelligence`, `knowledge_check`, `knowledge_check_attempt`, `tutor_session`, `tutor_message`, `learning_evidence`, `objective_mastery` | |
 | Media | `media` (uploads and video), `media_asset` and `media_folder` (library), `asset` (AI and stock images) | Three separate collections. Check which id you hold |
 | Shop | `shop_product`, `shop_category`, `ShopOrder`, `ShopAnalyticsEvent` | |
-| AI and operations | `ai_job`, `AIUsage`, `brand_voice`, `VisualAnalytics`, `distributed_lock` | |
+| AI and operations | `connector_key`, `ai_job`, `AIUsage`, `brand_voice`, `VisualAnalytics`, `distributed_lock` | |
 | Help | `support_ticket`, `contribution` | |
 
 - Most models use soft delete through `del_flag`. Filter it in new queries.
@@ -299,7 +309,7 @@ flowchart LR
 | `workflow/` | Multi-step runs. `contentGeneration.orchestrator.ts` is the main article path; `workflowJobProcessor.ts` runs it as a background job with checkpoints |
 | `execution/` | `facade.ts`: the single entry for model calls. Applies limits, retries, fallback and telemetry |
 | `provider/` | Provider clients and registry |
-| `config/models.ts` | Aliases `fast`, `quality`, `writer`, `vision`, `default`, and fallback chains |
+| `config/models.ts` | Aliases `fast`, `quality`, `writer`, `vision`, `default`, the model menu, fallback chains, and `RETIRED_MODELS` (old ids mapped to replacements) |
 | `prompt/` | Loads `src/ai/prompts/<name>.<version>.md` |
 | `feature/ai-feature.registry.ts` | Known AI features. `/api/editor/action` rejects unregistered actions |
 | `content-studio/` | Ideas, brief and outline generators, with Zod schemas |
@@ -314,7 +324,9 @@ flowchart LR
 - AI output is always a draft (`published: false`). A person publishes.
 - Visuals below 0.70 confidence become `NO_VISUAL`. Batch runs reuse an image at similarity 0.75 or higher.
 
-**Add an editor AI action:** write `src/ai/prompts/<name>.v1.md`, register the id in `ai/feature/ai-feature.registry.ts`, handle it in `ai/workflow/editing.workflow.ts`, then call `POST /api/editor/action` with `{ action, context }` from `useBlockActions.ts` or `EditorBubbleCopilot.tsx`.
+**Change the AI models:** edit `ai/config/models.ts`, add the rate in `ai/telemetry/costCalculator.ts`, and update the offline list in the frontend's `store/useAIModel.ts`. When Google retires a model, add it to `RETIRED_MODELS`. The menu applies to Content Studio, the article writer and editor actions. Gemini Carbon needs billing on the API key; without it, authors see a message saying so.
+
+**Add an editor AI action:** write `src/ai/prompts/<name>.v1.md`, register the id in `ai/feature/ai-feature.registry.ts`, handle it in `ai/workflow/editing.workflow.ts`, then call `runEditorAction` (`features/editor/api/editorAction.api.ts`) from `useBlockActions.ts` or `EditorBubbleCopilot.tsx`. It adds the chosen model.
 
 ---
 
@@ -338,6 +350,17 @@ flowchart LR
 ### 7.2 Content Studio
 
 Topic → ideas → brief → outline → writing → open in editor. The first three steps go through the Next.js proxy. Writing calls the backend, which can run as a job that the frontend polls at `/ai/v1/jobs/:jobId`. The finished draft reaches the editor through `studioHandoff.ts` and `content_studio_draft*` keys in browser storage.
+
+- **Two writing prompts, one voice.** `writer.v2.md` is the normal streaming path. `writer.v1.md` is used when research, fact-check or AEO is on. Section "2b. HUMAN VOICE" must be the same text in both; `tests/writerVoice.test.js` checks this.
+- **No template ideas.** If the AI returns no usable ideas, the backend retries once, then returns an error that the page shows with a "Try again" button.
+- **Planning uses Helium.** Ideas, briefs and outlines go through `ai/content-studio/planning-execution.ts`, which switches to Flash Lite when Helium's daily quota runs out. On Google's free tier that quota is only 20 requests a day, shared with article writing.
+- **Angle and format.** The brief holds an `angle` (reader, question, opinion, surprise) and a `format`. The structure for each format is in `content-studio-outline.v1.md`. To add a format, change that prompt, `content-studio-brief.v1.md`, `ARTICLE_FORMATS` (backend) and `FORMAT_OPTIONS` (frontend).
+- **Your Input.** `brief.authorInput` is the author's own experience, results or prices. It goes to the brief, outline and writer prompts, which must use it and add nothing to it. The AI never writes this field, and regenerating the brief keeps it.
+- **Writing style.** Authors save up to three example articles per language in Profile Settings (`features/writing-style/`, backend `/writing-style`, collection `writing_styles`). `writingStyle.services.js` adds excerpts to the writer and outline prompts for articles in the same language. The examples pass on style only, never facts or stories.
+- **Editor pass.** With "Edit the draft after writing" on (the default), a second AI edits the finished draft: `ai/content-studio/article-editor.ts` and `content-studio-editor.v1.md`. It uses the author's selected model, or Helium, and falls back to Flash Lite without quota. Code and images are taken out first, and each edited section is checked for lost or invented numbers, links, tables and first-person claims. A section that fails keeps its draft text, so the pass can never lose an article. The stream sends `stage: "editing"` and then `edit`.
+- **Broken streams.** Gemini stops in the middle of an article when it is overloaded (the SDK used to report this as "Failed to parse stream"). With `resumeOnBreak`, `executeStream` sends only finished blocks and continues after the last one (`ai/execution/streamResume.ts`). Use it only for Markdown text.
+- **Human Voice score.** `humanVoiceAnalyzer.ts` runs in the browser without AI. It flags stock phrases (English and Vietnamese), weak openings, repeated patterns, sections without an example, dense paragraphs and ASCII art.
+- **Choices before writing.** The outline returns `titleOptions` and `openingOptions`. The author's choice is saved in `title` and `opening`, and the article starts with that opening word for word. A new field in the brief or outline must also be added to the schemas, `utils/aiInputValidation.js` and the Next.js proxy, or it is dropped.
 
 ### 7.3 Images in articles
 
@@ -372,6 +395,16 @@ Paid courses are bought through payOS. `POST /course/enroll` and demo checkout o
 - UI text: `useTranslation()` and `t("key")`. Edit `app/locales/en.ts` and `vi.ts`. The `.json` files beside them are not loaded by the app.
 - Content language: the URL (`/vi/...`) in pages, and the `x-locale` header or `locale` parameter in API calls.
 
+### 7.10 Claude connector
+
+Authors can write in their own Claude account (claude.ai) and save drafts here. Claude calls `POST /mcp` on the backend with a personal key from `/profile/settings`. No Claude API key is involved.
+
+- **Tools:** `search_articles`, `get_article`, `create_draft`, `update_draft`. Do not add a publish or delete tool: a person publishes.
+- **Limits:** a key reaches published articles and its owner's drafts only. `update_draft` refuses an article that is published in any language, and refuses an edit made from an old version.
+- **Keys:** one per user, stored as a hash in `connector_keys`. Creating a new key replaces the old one.
+- **Setup:** the backend must be on public HTTPS, because claude.ai cannot reach `localhost`. The URL shown in settings comes from `BACKEND_URL`. In Claude, add a custom connector, choose the **API key** sign-in method, and paste the key.
+- **Test:** `tests/connector.test.js` runs offline.
+
 ---
 
 ## 8. Known problems and traps
@@ -398,16 +431,8 @@ An AI model selector: `GET /ai/v1/models`, an Anthropic provider, `useAIModel.ts
 
 ### Code that no page uses
 
-Check for importers before you edit these, because changes will have no visible effect:
+Unused files, imports and npm packages were removed on 2026-12-23. One file is kept on purpose: no page imports `features/editor/api/publishing.api.ts`, but `wp43StudioEditorHandoff.test.ts` reads its source.
 
-- `features/publish/`: everything except `usePublishPost` and its types. The live publish UI is `app/(editor)/create/PublishDrawer.tsx`
-- `features/media/`: everything except `useImageUpload`
-- `features/autosave/`: `useDraftRecovery`, `DraftRecoveryBanner`, `DraftStatusIndicator`, `SaveStatusIndicator`. The live indicator is in `app/(editor)/create/`
-- `features/ai/`: `OneClickPublisherModal`, and the frontend copy of the feature registry
-- `features/editor/api/publishing.api.ts`, `features/series/api/cart.api.ts`, `features/users/components/ProfileInfo.tsx`
-- `app/(marketing)/profile/`: `AllPost`, `MarkedList`, `ProfileInformation`, `YourCourse`, `Setting`, `AskQuestion`, `YourHistory`, `YourRating`
-- `components/composed/` except `loading-overlay`; `components/ui/` `command`, `context-menu`, `sheet`, `tabs`
-- `common/apiClient.ts`, `common/uploadimage.js`, `store/ContentStore.ts`, `config/`
 
 ---
 

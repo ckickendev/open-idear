@@ -1,13 +1,12 @@
 "use client";
 
 import { ENV } from "@/api/const";
-import axios from "axios";
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useLanguageStore } from "@/store/useLanguage";
-import { Flame, BookOpen, Trophy, GraduationCap, Star, ArrowRight, RefreshCw } from "lucide-react";
+import { Flame, BookOpen, Trophy, GraduationCap, Star, ArrowRight } from "lucide-react";
 import { getCachedFeed, setCachedFeed } from "@/lib/cache/feedCache";
 import {
   FeedConnectionState,
@@ -74,7 +73,7 @@ function SectionHeader({ icon, label }: { icon: React.ReactNode; label: string }
   return (
     <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border/40">
       <span className="text-sm leading-none">{icon}</span>
-      <h3 className="font-extrabold text-[10px] text-foreground tracking-wider uppercase">{label}</h3>
+      <h3 className="text-sm font-semibold text-foreground">{label}</h3>
     </div>
   );
 }
@@ -120,10 +119,10 @@ function MiniPostCard({ post, activeLocale }: { post: SidebarPost; activeLocale?
 
       {/* Text */}
       <div className="flex-1 min-w-0">
-        <p className="text-[11px] font-bold text-foreground line-clamp-2 group-hover:text-primary transition-colors leading-snug tracking-tight">
+        <p className="text-[13px] font-semibold text-foreground line-clamp-2 group-hover:text-primary transition-colors leading-snug tracking-tight">
           {post.title}
         </p>
-        <p className="text-[9px] text-muted-foreground mt-1">
+        <p className="text-xs text-muted-foreground mt-1">
           {post.author?.name || post.author?.username || "Anonymous"} · {timeAgo(post.createdAt)}
         </p>
       </div>
@@ -141,16 +140,16 @@ function MiniSeriesCard({ series }: { series: SidebarSeries }) {
         {series.image?.url ? (
           <Image src={series.image.url} alt={series.title} fill className="object-cover" sizes="40px" />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-[#161B22] to-[#242B38] flex items-center justify-center">
+          <div className="w-full h-full bg-gradient-to-br from-primary/10 to-primary/20 flex items-center justify-center">
             <Trophy size={14} className="text-primary" />
           </div>
         )}
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-[11px] font-bold text-foreground line-clamp-1 group-hover:text-primary transition-colors tracking-tight">
+        <p className="text-[13px] font-semibold text-foreground line-clamp-1 group-hover:text-primary transition-colors tracking-tight">
           {series.title}
         </p>
-        <p className="text-[9px] text-muted-foreground mt-1">
+        <p className="text-xs text-muted-foreground mt-1">
           by {series.user?.name || series.user?.username || "Unknown"}
         </p>
       </div>
@@ -169,22 +168,22 @@ function MiniCourseCard({ course }: { course: SidebarCourse }) {
           {course.thumbnail?.url ? (
             <Image src={course.thumbnail.url} alt={course.title} fill className="object-cover" sizes="48px" />
           ) : (
-            <div className="w-full h-full bg-gradient-to-br from-[#161B22] to-[#242B38] flex items-center justify-center">
+            <div className="w-full h-full bg-gradient-to-br from-primary/10 to-primary/20 flex items-center justify-center">
               <GraduationCap size={16} className="text-primary" />
             </div>
           )}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-[11px] font-bold text-foreground line-clamp-2 group-hover:text-primary transition-colors leading-snug tracking-tight">
+          <p className="text-[13px] font-semibold text-foreground line-clamp-2 group-hover:text-primary transition-colors leading-snug tracking-tight">
             {course.title}
           </p>
           <div className="flex items-center gap-1.5 mt-1">
             {course.averageRating ? (
-              <span className="flex items-center gap-0.5 text-[9px] text-amber-500 font-semibold">
+              <span className="flex items-center gap-0.5 text-2xs text-amber-500 font-semibold">
                 <Star size={9} fill="currentColor" /> {course.averageRating.toFixed(1)}
               </span>
             ) : null}
-            <span className="text-[9px] font-bold text-primary">
+            <span className="text-2xs font-bold text-primary">
               {course.price ? `${course.price.toLocaleString()}₫` : "Free"}
             </span>
           </div>
@@ -201,18 +200,18 @@ function AffiliateCard() {
       <div className="absolute -top-10 -right-10 w-24 h-24 rounded-full bg-primary/5 blur-xl pointer-events-none" />
 
       <div className="relative z-10">
-        <p className="text-[9px] font-extrabold uppercase tracking-widest text-primary mb-1.5">
-          💰 Affiliate Program
+        <p className="text-xs font-semibold text-primary mb-1.5">
+          Affiliate Program
         </p>
-        <p className="text-xs font-bold leading-snug text-foreground mb-1.5 tracking-tight">
+        <p className="text-sm font-semibold leading-snug text-foreground mb-1.5 tracking-tight">
           Earn up to 30% commission sharing ideas!
         </p>
-        <p className="text-[10px] text-muted-foreground mb-3.5 leading-relaxed">
+        <p className="text-xs text-muted-foreground mb-3.5 leading-relaxed">
           Share OpenIdear with your audience and earn passive income on every referral.
         </p>
         <a
           href="mailto:opentrashtech@gmail.com?subject=Affiliate Program Inquiry"
-          className="inline-flex items-center gap-1 bg-[#161B22] border border-border text-foreground hover:bg-[#242B38] text-[10px] font-semibold px-3 py-1.5 rounded-lg transition-colors duration-200 cursor-pointer"
+          className="inline-flex items-center gap-1 bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold px-3.5 py-2 rounded-lg transition-colors duration-200 cursor-pointer"
         >
           Join now <ArrowRight size={10} className="ml-0.5" />
         </a>
@@ -340,7 +339,7 @@ export default function DiscoverySidebar({ initialData }: DiscoverySidebarProps 
     <aside className="hidden lg:block w-72 xl:w-80 flex-shrink-0">
       <div className="sticky top-24 space-y-5">
 
-        {/* ─── 🔥 Trending ─────────────────────────────── */}
+        {/* ─── Trending ─────────────────────────────── */}
         <div className="bg-card border border-border rounded-2xl p-4 shadow-sm">
           <SectionHeader
             icon={<Flame size={16} className="text-orange-500" />}
@@ -369,10 +368,10 @@ export default function DiscoverySidebar({ initialData }: DiscoverySidebarProps 
           )}
         </div>
 
-        {/* ─── 📚 Latest Posts ─────────────────────────── */}
+        {/* ─── Latest Posts ─────────────────────────── */}
         <div className="bg-card border border-border rounded-2xl p-4 shadow-sm">
           <SectionHeader
-            icon={<BookOpen size={16} className="text-blue-500" />}
+            icon={<BookOpen size={16} className="text-primary" />}
             label={isVi ? "Bài viết mới" : "Latest Posts"}
           />
           {isLoading && !data ? (
@@ -384,7 +383,7 @@ export default function DiscoverySidebar({ initialData }: DiscoverySidebarProps 
               ))}
               <Link
                 href={activeLocale === "vi" ? "/vi/recently-post" : "/recently-post"}
-                className="flex items-center gap-1 mt-2 text-[11px] font-semibold text-primary hover:underline"
+                className="flex items-center gap-1 mt-2 text-xs font-semibold text-primary hover:underline"
               >
                 {activeLocale === "vi" ? "Xem tất cả bài viết" : "See all posts"}{" "}
                 <ArrowRight size={11} />
@@ -405,11 +404,11 @@ export default function DiscoverySidebar({ initialData }: DiscoverySidebarProps 
           )}
         </div>
 
-        {/* ─── 🏆 Popular Series ───────────────────────── */}
+        {/* ─── Popular Series ───────────────────────── */}
         <div className="bg-card border border-border rounded-2xl p-4 shadow-sm">
           <SectionHeader
-            icon={<Trophy size={16} className="text-purple-500" />}
-            label="Popular Series"
+            icon={<Trophy size={16} className="text-primary" />}
+            label={isVi ? "Series nổi bật" : "Popular Series"}
           />
           {isLoading && !data ? (
             <PostSkeletons count={4} />
@@ -428,18 +427,18 @@ export default function DiscoverySidebar({ initialData }: DiscoverySidebarProps 
               activeLocale={activeLocale}
             />
           ) : (
-            <p className="text-xs text-muted-foreground">No series yet.</p>
+            <p className="text-xs text-muted-foreground">{isVi ? "Chưa có series." : "No series yet."}</p>
           )}
         </div>
 
-        {/* ─── 💰 Affiliate Deals ──────────────────────── */}
+        {/* ─── Affiliate Deals ──────────────────────── */}
         <AffiliateCard />
 
-        {/* ─── 🎓 Courses ──────────────────────────────── */}
+        {/* ─── Courses ──────────────────────────────── */}
         <div className="bg-card border border-border rounded-2xl p-4 shadow-sm">
           <SectionHeader
-            icon={<GraduationCap size={16} className="text-emerald-500" />}
-            label="Courses"
+            icon={<GraduationCap size={16} className="text-primary" />}
+            label={isVi ? "Khóa học" : "Courses"}
           />
           {isLoading && !data ? (
             <PostSkeletons count={3} />
@@ -450,9 +449,9 @@ export default function DiscoverySidebar({ initialData }: DiscoverySidebarProps 
               ))}
               <Link
                 href="/courses"
-                className="flex items-center gap-1 mt-2 text-[11px] font-semibold text-primary hover:underline"
+                className="flex items-center gap-1 mt-2 text-xs font-semibold text-primary hover:underline"
               >
-                Browse all courses <ArrowRight size={11} />
+                {isVi ? "Xem tất cả khóa học" : "Browse all courses"} <ArrowRight size={11} />
               </Link>
             </div>
           ) : !data ? (
@@ -464,7 +463,7 @@ export default function DiscoverySidebar({ initialData }: DiscoverySidebarProps 
               activeLocale={activeLocale}
             />
           ) : (
-            <p className="text-xs text-muted-foreground">No courses available yet.</p>
+            <p className="text-xs text-muted-foreground">{isVi ? "Chưa có khóa học." : "No courses available yet."}</p>
           )}
         </div>
 

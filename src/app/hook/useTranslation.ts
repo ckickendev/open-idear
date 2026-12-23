@@ -1,3 +1,4 @@
+import { usePathname } from "next/navigation";
 import vi from "../locales/vi";
 import en from "../locales/en";
 import { useLanguageStore } from "@/store/useLanguage";
@@ -12,9 +13,11 @@ type Language = keyof typeof translations;
 const warnedMissingKeys = new Set<string>();
 
 export function useTranslation() {
+  const pathname = usePathname();
   const storeLang = useLanguageStore((state) => state.lang);
   let detectedLocale: Language = (storeLang || "en") as Language;
-  if (typeof window !== "undefined" && window.location?.pathname?.startsWith("/vi")) {
+  // The URL decides on both server and client, so /vi pages hydrate cleanly.
+  if (/^\/vi(\/|$)/.test(pathname || "")) {
     detectedLocale = "vi";
   }
   const lang = detectedLocale;

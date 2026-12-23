@@ -8,8 +8,9 @@
    import "@/styles/editor.css";
    ========================================================== */
 
-/* ---- Editor Canvas (TipTap) ---- */
-.editor-canvas .ProseMirror {
+/* ---- Editor Canvas (TipTap) ----
+   TipTap puts both classes on the same element, so there is no space between them. */
+.editor-canvas.ProseMirror {
   outline: none;
   min-height: 60vh;
   color: var(--color-editor-text);
@@ -19,14 +20,16 @@
   letter-spacing: -0.004em;
 }
 
-.editor-canvas .ProseMirror p {
+/* Not every p: block views such as image placeholders have their own spacing */
+.editor-canvas.ProseMirror > p,
+.editor-canvas.ProseMirror blockquote > p {
   margin-bottom: 1.05rem;
   margin-top: 0;
   padding: 0.0625rem 0;
 }
 
 /* ---- Placeholder ---- */
-.editor-canvas .ProseMirror p.is-editor-empty:first-child::before {
+.editor-canvas.ProseMirror p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
   color: var(--color-editor-muted);
   float: left;
@@ -35,7 +38,7 @@
   transition: opacity 0.2s ease;
 }
 
-.editor-canvas .ProseMirror:focus p.is-editor-empty:first-child::before {
+.editor-canvas.ProseMirror:focus p.is-editor-empty:first-child::before {
   opacity: 0.6;
 }
 
@@ -96,7 +99,7 @@
   line-height: 1.75;
 }
 
-.editor-canvas blockquote p:last-child,
+.editor-canvas.ProseMirror blockquote > p:last-child,
 .preview-pane blockquote p:last-child {
   margin-bottom: 0;
 }
@@ -187,7 +190,7 @@
 }
 
 /* ---- Selection ---- */
-.editor-canvas .ProseMirror ::selection {
+.editor-canvas.ProseMirror ::selection {
   background: oklch(0.55 0.22 290 / 25%);
 }
 

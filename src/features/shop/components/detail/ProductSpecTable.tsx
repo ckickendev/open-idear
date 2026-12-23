@@ -50,12 +50,12 @@ export function ProductSpecTable({ specifications }: ProductSpecTableProps) {
           {/* Group Header */}
           <div className="bg-zinc-50 dark:bg-zinc-900/60 px-5 py-3 border-b border-border flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Layers className="h-4 w-4 text-blue-600" />
+              <Layers className="h-4 w-4 text-primary" />
               <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
                 {groupTitle}
               </h4>
             </div>
-            <span className="text-[10px] text-muted-foreground font-mono">
+            <span className="text-2xs text-muted-foreground font-mono">
               {items.length} {items.length === 1 ? "spec" : "specs"}
             </span>
           </div>

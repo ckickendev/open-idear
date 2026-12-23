@@ -6,7 +6,6 @@ import {
   BookOpen,
   Users,
   DollarSign,
-  TrendingUp,
   Eye,
 } from "lucide-react";
 import authenticationStore from "@/store/AuthenticationStore";
@@ -101,7 +100,7 @@ export default function ProfileAnalyticsPage() {
                 minHeight: d.value > 0 ? "8px" : "2px",
               }}
             />
-            <span className="text-[10px] text-muted-foreground dark:text-muted-foreground text-center leading-tight">
+            <span className="text-2xs text-muted-foreground dark:text-muted-foreground text-center leading-tight">
               {d.label}
             </span>
           </div>
@@ -117,7 +116,7 @@ export default function ProfileAnalyticsPage() {
         <h1 className="text-2xl font-bold text-foreground dark:text-white flex items-center gap-2">
           <BarChart3
             size={24}
-            className="text-indigo-600 dark:text-indigo-400"
+            className="text-blue-600 dark:text-blue-400"
           />
           Analytics
         </h1>
@@ -139,7 +138,7 @@ export default function ProfileAnalyticsPage() {
             icon={<BookOpen size={20} />}
             value={stats.totalCourses}
             label="Total Courses"
-            accentColor="from-indigo-500 to-blue-500"
+            accentColor="from-blue-500 to-blue-500"
           />
           <StatCard
             icon={<Eye size={20} />}
@@ -209,32 +208,32 @@ export default function ProfileAnalyticsPage() {
                 {
                   label: "Oct",
                   value: Math.floor(stats.totalStudents * 0.3),
-                  color: "bg-indigo-400",
+                  color: "bg-blue-400",
                 },
                 {
                   label: "Nov",
                   value: Math.floor(stats.totalStudents * 0.5),
-                  color: "bg-indigo-500",
+                  color: "bg-blue-500",
                 },
                 {
                   label: "Dec",
                   value: Math.floor(stats.totalStudents * 0.65),
-                  color: "bg-indigo-500",
+                  color: "bg-blue-500",
                 },
                 {
                   label: "Jan",
                   value: Math.floor(stats.totalStudents * 0.8),
-                  color: "bg-indigo-600",
+                  color: "bg-blue-600",
                 },
                 {
                   label: "Feb",
                   value: Math.floor(stats.totalStudents * 0.9),
-                  color: "bg-indigo-600",
+                  color: "bg-blue-600",
                 },
                 {
                   label: "Mar",
                   value: stats.totalStudents,
-                  color: "bg-indigo-700",
+                  color: "bg-blue-700",
                 },
               ]}
             />

@@ -12,6 +12,7 @@
 
 "use client";
 
+import { pressable } from "@/lib/a11y";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
   Search,
@@ -24,11 +25,7 @@ import {
   ImageIcon,
   Sparkles,
   Camera,
-  Layers,
-  Library,
   Tag,
-  Eye,
-  Info,
 } from "lucide-react";
 import { aiVisualApi, type ImageSearchResult } from "@/features/ai-visual";
 import { sanitizeHeadingSubject } from "../utils/aiAssistContext";
@@ -235,12 +232,12 @@ export function InternetImageSearchTab({
                 : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
             }`}
           >
-            <LinkIcon className="w-3.5 h-3.5 text-indigo-500" />
+            <LinkIcon className="w-3.5 h-3.5 text-blue-500" />
             <span>Paste Direct Image URL</span>
           </button>
         </div>
 
-        <span className="text-[11px] text-zinc-400 dark:text-zinc-500 hidden sm:inline-flex items-center gap-1">
+        <span className="text-[11px] text-zinc-500 dark:text-zinc-500 hidden sm:inline-flex items-center gap-1">
           <Camera className="w-3 h-3 text-emerald-500" /> High-res royalty-free imagery
         </span>
       </div>
@@ -253,7 +250,7 @@ export function InternetImageSearchTab({
           {/* Search Bar */}
           <form onSubmit={handleSearchSubmit} className="flex gap-2">
             <div className="relative flex-1">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <input
                 type="text"
                 value={query}
@@ -278,7 +275,7 @@ export function InternetImageSearchTab({
 
           {/* Quick Context Topic Chips */}
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-[10px] text-zinc-400 font-medium shrink-0 flex items-center gap-1">
+            <span className="text-2xs text-muted-foreground font-medium shrink-0 flex items-center gap-1">
               <Tag className="w-2.5 h-2.5" /> Quick Topics:
             </span>
             {suggestedChips.map((chip, idx) => (
@@ -286,7 +283,7 @@ export function InternetImageSearchTab({
                 key={idx}
                 type="button"
                 onClick={() => handleChipClick(chip)}
-                className={`text-[10px] px-2.5 py-0.5 rounded-full border transition-all cursor-pointer truncate max-w-[190px] ${
+                className={`text-2xs px-2.5 py-0.5 rounded-full border transition-all cursor-pointer truncate max-w-[190px] ${
                   query.toLowerCase() === chip.toLowerCase()
                     ? "bg-violet-600 text-white border-violet-600 shadow-xs"
                     : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border-zinc-200/80 dark:border-zinc-700/60 hover:border-violet-400 hover:text-violet-600 dark:hover:text-violet-300"
@@ -313,7 +310,7 @@ export function InternetImageSearchTab({
                     key={f.id}
                     type="button"
                     onClick={() => setActiveFilter(f.id)}
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-medium border transition-colors cursor-pointer ${
+                    className={`px-2 py-0.5 rounded-md text-2xs font-medium border transition-colors cursor-pointer ${
                       activeFilter === f.id
                         ? "bg-zinc-800 dark:bg-zinc-200 text-white dark:text-zinc-900 border-zinc-800 dark:border-zinc-200"
                         : "bg-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 border-transparent"
@@ -336,7 +333,7 @@ export function InternetImageSearchTab({
           <div className="min-h-[240px] max-h-[360px] overflow-y-auto rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/30 dark:bg-zinc-900/40 p-2 sm:p-3">
             {/* Loading Skeleton */}
             {isLoading && (
-              <div className="flex flex-col items-center justify-center py-12 text-zinc-400 space-y-2">
+              <div className="flex flex-col items-center justify-center py-12 text-muted-foreground space-y-2">
                 <RotateCw className="w-6 h-6 animate-spin text-violet-500" />
                 <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
                   Searching images across Unsplash, Wikimedia Commons & Stock...
@@ -346,7 +343,7 @@ export function InternetImageSearchTab({
 
             {/* Error or Empty State */}
             {!isLoading && searchError && (
-              <div className="flex flex-col items-center justify-center py-12 text-center text-zinc-400 space-y-1.5">
+              <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground space-y-1.5">
                 <AlertCircle className="w-6 h-6 text-amber-500" />
                 <p className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
                   {searchError}
@@ -359,7 +356,7 @@ export function InternetImageSearchTab({
 
             {/* Empty State before any search */}
             {!isLoading && !searchError && results.length === 0 && (
-              <div className="flex flex-col items-center justify-center py-12 text-center text-zinc-400 space-y-2">
+              <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground space-y-2">
                 <Globe className="w-8 h-8 text-zinc-400/60" />
                 <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
                   Discover millions of free technical & hardware photos from the web
@@ -382,7 +379,7 @@ export function InternetImageSearchTab({
                   return (
                     <div
                       key={asset.id}
-                      onClick={() => handleCardSelect(asset)}
+                      {...pressable(() => handleCardSelect(asset))}
                       className={`group relative rounded-xl overflow-hidden border cursor-pointer transition-all duration-200 select-none bg-zinc-900 ${
                         isSelected
                           ? "ring-2 ring-violet-500 border-violet-500 shadow-md shadow-violet-500/20 scale-[0.98]"
@@ -405,22 +402,22 @@ export function InternetImageSearchTab({
                         {/* Top Provider Badge */}
                         <div className="absolute top-1.5 left-1.5 flex items-center gap-1 z-10">
                           {isUnsplash && (
-                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-teal-900/90 text-teal-200 border border-teal-700/60 shadow-xs backdrop-blur-xs">
+                            <span className="text-2xs font-bold px-1.5 py-0.5 rounded-md bg-teal-900/90 text-teal-200 border border-teal-700/60 shadow-xs backdrop-blur-xs">
                               Unsplash
                             </span>
                           )}
                           {isWikimedia && (
-                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-sky-900/90 text-sky-200 border border-sky-700/60 shadow-xs backdrop-blur-xs">
+                            <span className="text-2xs font-bold px-1.5 py-0.5 rounded-md bg-blue-900/90 text-blue-200 border border-blue-700/60 shadow-xs backdrop-blur-xs">
                               Wikimedia
                             </span>
                           )}
                           {isPexels && (
-                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-amber-900/90 text-amber-200 border border-amber-700/60 shadow-xs backdrop-blur-xs">
+                            <span className="text-2xs font-bold px-1.5 py-0.5 rounded-md bg-amber-900/90 text-amber-200 border border-amber-700/60 shadow-xs backdrop-blur-xs">
                               Pexels
                             </span>
                           )}
                           {asset.source === "asset_library" && (
-                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-purple-900/90 text-purple-200 border border-purple-700/60 shadow-xs backdrop-blur-xs">
+                            <span className="text-2xs font-bold px-1.5 py-0.5 rounded-md bg-purple-900/90 text-purple-200 border border-purple-700/60 shadow-xs backdrop-blur-xs">
                               Library
                             </span>
                           )}
@@ -438,7 +435,7 @@ export function InternetImageSearchTab({
                           <p className="text-[11px] font-semibold line-clamp-1">
                             {asset.title}
                           </p>
-                          <div className="flex items-center justify-between text-[9px] text-zinc-300 mt-0.5">
+                          <div className="flex items-center justify-between text-2xs text-zinc-300 mt-0.5">
                             <span className="truncate max-w-[110px]">
                               {asset.author || "Open Access"}
                             </span>
@@ -452,7 +449,7 @@ export function InternetImageSearchTab({
                         <p className="text-[11px] font-medium text-zinc-800 dark:text-zinc-200 line-clamp-1">
                           {asset.title}
                         </p>
-                        <div className="flex items-center justify-between text-[10px] text-zinc-400 mt-0.5">
+                        <div className="flex items-center justify-between text-2xs text-muted-foreground mt-0.5">
                           <span className="truncate">{asset.author || "Web Source"}</span>
                           {asset.attributionUrl && (
                             <a
@@ -485,10 +482,10 @@ export function InternetImageSearchTab({
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 flex items-center justify-between">
               <span>Image Web URL</span>
-              <span className="text-[10px] text-zinc-400">Direct HTTPS link to PNG, JPG, or WEBP</span>
+              <span className="text-2xs text-muted-foreground">Direct HTTPS link to PNG, JPG, or WEBP</span>
             </label>
             <div className="relative">
-              <LinkIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+              <LinkIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <input
                 type="url"
                 value={directUrl}
@@ -514,24 +511,24 @@ export function InternetImageSearchTab({
                 onError={() => setDirectUrlValid(false)}
               />
             ) : (
-              <div className="flex flex-col items-center justify-center p-6 text-center text-zinc-400 space-y-1.5">
+              <div className="flex flex-col items-center justify-center p-6 text-center text-muted-foreground space-y-1.5">
                 <ImageIcon className="w-8 h-8 text-zinc-600 mb-1 opacity-60" />
-                <p className="text-xs font-medium text-zinc-400">
+                <p className="text-xs font-medium text-muted-foreground">
                   Paste any public image URL above to preview
                 </p>
-                <p className="text-[10px] text-zinc-500">
+                <p className="text-2xs text-zinc-500">
                   Supports Wikimedia, Unsplash, GitHub CDN, Imgur, or direct website links
                 </p>
               </div>
             )}
 
             {directUrlValid === true && (
-              <div className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-emerald-950/80 border border-emerald-700/60 text-emerald-300 text-[10px] font-semibold flex items-center gap-1 backdrop-blur-xs">
+              <div className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-emerald-950/80 border border-emerald-700/60 text-emerald-300 text-2xs font-semibold flex items-center gap-1 backdrop-blur-xs">
                 <Check className="w-3 h-3 text-emerald-400" /> Image verified & ready
               </div>
             )}
             {directUrlValid === false && (
-              <div className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-red-950/80 border border-red-700/60 text-red-300 text-[10px] font-semibold flex items-center gap-1 backdrop-blur-xs">
+              <div className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-red-950/80 border border-red-700/60 text-red-300 text-2xs font-semibold flex items-center gap-1 backdrop-blur-xs">
                 <AlertCircle className="w-3 h-3 text-red-400" /> Cannot load image from URL
               </div>
             )}
@@ -553,7 +550,7 @@ export function InternetImageSearchTab({
               <button
                 type="button"
                 onClick={() => onSelectAsset(null)}
-                className="text-[10px] text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 underline cursor-pointer"
+                className="text-2xs text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 underline cursor-pointer"
               >
                 Change Selection
               </button>

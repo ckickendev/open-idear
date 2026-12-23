@@ -5,6 +5,7 @@
 
 "use client";
 
+import { pressable } from "@/lib/a11y";
 import React, { useState, useEffect } from "react";
 import { NodeViewWrapper, type NodeViewProps } from "@tiptap/react";
 import {
@@ -99,7 +100,7 @@ export const ProductEmbedNodeView: React.FC<NodeViewProps> = ({
             <ShoppingBag size={14} />
             <span>Shop Product Embed</span>
             {product?.sku && (
-              <span className="text-[10px] text-[var(--color-editor-muted)] px-1.5 py-0.5 rounded bg-[var(--color-editor-surface)] border border-[var(--color-editor-border)]">
+              <span className="text-2xs text-[var(--color-editor-muted)] px-1.5 py-0.5 rounded bg-[var(--color-editor-surface)] border border-[var(--color-editor-border)]">
                 SKU: {product.sku}
               </span>
             )}
@@ -188,24 +189,24 @@ export const ProductEmbedNodeView: React.FC<NodeViewProps> = ({
                 <div className="flex flex-wrap items-center gap-2 mb-1">
                   {/* Category */}
                   {typeof product.category === "object" && product.category?.name && (
-                    <span className="text-[10px] font-medium text-[var(--color-editor-muted)] bg-[var(--color-editor-elevated)] px-2 py-0.5 rounded-full">
+                    <span className="text-2xs font-medium text-[var(--color-editor-muted)] bg-[var(--color-editor-elevated)] px-2 py-0.5 rounded-full">
                       {product.category.name}
                     </span>
                   )}
 
                   {/* Availability Badge */}
                   {product.availabilityStatus === "in_stock" ? (
-                    <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full flex items-center gap-1">
+                    <span className="text-2xs font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full flex items-center gap-1">
                       <PackageCheck size={10} />
                       In Stock
                     </span>
                   ) : product.availabilityStatus === "available_on_order" ? (
-                    <span className="text-[10px] font-medium text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-full flex items-center gap-1">
+                    <span className="text-2xs font-medium text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-full flex items-center gap-1">
                       <Clock size={10} />
                       Supplier Order
                     </span>
                   ) : (
-                    <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full flex items-center gap-1">
+                    <span className="text-2xs font-medium text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full flex items-center gap-1">
                       <PackageX size={10} />
                       Out of Stock
                     </span>
@@ -268,10 +269,10 @@ export const ProductEmbedNodeView: React.FC<NodeViewProps> = ({
                 </div>
               ) : (
                 <div
-                  onClick={() => {
+                  {...pressable(() => {
                     setNoteDraft(contextualLabel);
                     setIsEditingNote(true);
-                  }}
+                  })}
                   className="flex items-center justify-between text-xs cursor-pointer group hover:bg-[var(--color-editor-elevated)]/40 p-1.5 rounded-lg transition-colors"
                 >
                   <div className="flex items-center gap-1.5 text-[var(--color-editor-secondary)]">

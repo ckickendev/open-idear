@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useRef } from "react";
 import { aiApi } from "../api/ai.api";
-import type { ImageEditRequest, ImageEditResponse } from "../api/ai.api";
+import type { ImageEditRequest } from "../api/ai.api";
 import type { MediaAsset } from "@/features/media-library/types/mediaLibrary.types";
 
 export interface ImageEditingState {

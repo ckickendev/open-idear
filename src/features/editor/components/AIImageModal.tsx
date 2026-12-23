@@ -13,7 +13,7 @@
 
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import {
   Sparkles,
   Image as ImageIcon,
@@ -26,10 +26,7 @@ import {
   Type,
   AlignLeft,
   Command,
-  ArrowRight,
   Globe,
-  Link as LinkIcon,
-  Camera,
 } from "lucide-react";
 import {
   aiVisualApi,
@@ -607,7 +604,7 @@ export function AIImageModal({
                 >
                   AI Visual Assistant
                 </h2>
-                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800">
+                <span className="text-2xs uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800">
                   Smart Visuals
                 </span>
               </div>
@@ -621,7 +618,7 @@ export function AIImageModal({
             type="button"
             onClick={handleRejectOrClose}
             aria-label="Close dialog"
-            className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-muted-foreground hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -653,7 +650,7 @@ export function AIImageModal({
           >
             <Globe className="w-3.5 h-3.5 text-emerald-500" />
             <span>Find on Internet</span>
-            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 font-semibold border border-emerald-200/60 dark:border-emerald-800/60">
+            <span className="text-2xs px-1.5 py-0.2 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 font-semibold border border-emerald-200/60 dark:border-emerald-800/60">
               Web & Stock
             </span>
           </button>
@@ -685,7 +682,7 @@ export function AIImageModal({
             <>
           {/* ── Sprint 3 Lightweight Recommendation Card ──────────────────────── */}
           {recommendation && (
-            <div className="rounded-xl border border-violet-500/30 bg-gradient-to-br from-violet-500/10 via-indigo-500/5 to-transparent p-3.5 space-y-2.5">
+            <div className="rounded-xl border border-violet-500/30 bg-gradient-to-br from-violet-500/10 via-blue-500/5 to-transparent p-3.5 space-y-2.5">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-2.5">
                   <div className="p-1.5 rounded-lg bg-violet-500/20 text-violet-600 dark:text-violet-400 shrink-0 mt-0.5">
@@ -693,10 +690,10 @@ export function AIImageModal({
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] uppercase font-bold tracking-wider text-violet-600 dark:text-violet-400">
+                      <span className="text-2xs uppercase font-bold tracking-wider text-violet-600 dark:text-violet-400">
                         AI Recommendation
                       </span>
-                      <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-violet-500/20 text-violet-700 dark:text-violet-300">
+                      <span className="text-2xs font-semibold px-1.5 py-0.2 rounded-full bg-violet-500/20 text-violet-700 dark:text-violet-300">
                         {Math.round(recommendation.confidence * 100)}% match
                       </span>
                     </div>
@@ -733,7 +730,7 @@ export function AIImageModal({
               {/* Intent Tabs Selector */}
               {showIntentSelector && (
                 <div className="pt-2 border-t border-violet-500/20 space-y-1.5 animate-in fade-in-50">
-                  <span className="text-[10px] font-medium text-zinc-500 dark:text-zinc-400">
+                  <span className="text-2xs font-medium text-zinc-500 dark:text-zinc-400">
                     Explore different visual intents for this section:
                   </span>
                   <div className="flex items-center gap-1.5 flex-wrap">
@@ -745,7 +742,7 @@ export function AIImageModal({
                           key={def.id}
                           type="button"
                           onClick={() => handleSelectIntent(def.id)}
-                          className={`flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10px] font-medium border transition-all cursor-pointer ${
+                          className={`flex items-center gap-1.5 px-2 py-1 rounded-lg text-2xs font-medium border transition-all cursor-pointer ${
                             isSelected
                               ? "bg-violet-600 text-white border-violet-600 shadow-xs"
                               : "bg-white/60 dark:bg-zinc-800/60 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100"
@@ -765,7 +762,7 @@ export function AIImageModal({
           {/* Raw Text Selection Context Pill */}
           {sourceContext && (
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800/60 border border-zinc-200/80 dark:border-zinc-700/60 text-xs text-zinc-600 dark:text-zinc-300">
-              <span className="text-zinc-400 shrink-0 font-medium">Context ({contextType}):</span>
+              <span className="text-muted-foreground shrink-0 font-medium">Context ({contextType}):</span>
               <span className="truncate italic">&ldquo;{sourceContext}&rdquo;</span>
             </div>
           )}
@@ -776,7 +773,7 @@ export function AIImageModal({
               <label htmlFor="ai-image-prompt-input" className="font-semibold text-zinc-800 dark:text-zinc-200">
                 Generation Prompt
               </label>
-              <span className="text-[11px] text-zinc-400 font-mono">
+              <span className="text-[11px] text-muted-foreground font-mono">
                 {prompt.length} / 1000
               </span>
             </div>
@@ -799,7 +796,7 @@ export function AIImageModal({
 
             {/* Prompt Enhancement Chips */}
             <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-              <span className="text-[10px] text-zinc-400 font-medium shrink-0">Ideas:</span>
+              <span className="text-2xs text-muted-foreground font-medium shrink-0">Ideas:</span>
               {dynamicChips.map((chip, idx) => (
                 <button
                   key={idx}
@@ -807,7 +804,7 @@ export function AIImageModal({
                   title={chip}
                   disabled={modalState === "generating"}
                   onClick={() => setPrompt(chip)}
-                  className="text-[10px] px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-violet-50 dark:hover:bg-violet-950/40 text-zinc-600 dark:text-zinc-400 hover:text-violet-600 dark:hover:text-violet-300 border border-zinc-200/80 dark:border-zinc-700/60 transition-colors cursor-pointer truncate max-w-[210px] disabled:opacity-50"
+                  className="text-2xs px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-violet-50 dark:hover:bg-violet-950/40 text-zinc-600 dark:text-zinc-400 hover:text-violet-600 dark:hover:text-violet-300 border border-zinc-200/80 dark:border-zinc-700/60 transition-colors cursor-pointer truncate max-w-[210px] disabled:opacity-50"
                 >
                   {chip}
                 </button>
@@ -821,7 +818,7 @@ export function AIImageModal({
               <label className="font-semibold text-zinc-800 dark:text-zinc-200">
                 Style Preset
               </label>
-              <span className="text-[10px] text-zinc-400">
+              <span className="text-2xs text-muted-foreground">
                 Recommended: {VISUAL_INTENTS[activeIntent]?.defaultPreset}
               </span>
             </div>
@@ -871,7 +868,7 @@ export function AIImageModal({
                     }`}
                   >
                     <span className="font-semibold">{ratio.label}</span>
-                    <span className="text-[10px] opacity-75">({ratio.description})</span>
+                    <span className="text-2xs opacity-75">({ratio.description})</span>
                   </button>
                 );
               })}
@@ -895,9 +892,9 @@ export function AIImageModal({
             <div className="relative overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-950/90 min-h-[220px] max-h-[320px] flex items-center justify-center">
               {/* STATE 1: IDLE */}
               {modalState === "idle" && (
-                <div className="flex flex-col items-center justify-center p-8 text-center text-zinc-400">
+                <div className="flex flex-col items-center justify-center p-8 text-center text-muted-foreground">
                   <ImageIcon className="w-8 h-8 text-zinc-600 mb-2 opacity-60" />
-                  <p className="text-xs font-medium text-zinc-400">
+                  <p className="text-xs font-medium text-muted-foreground">
                     No visual generated yet
                   </p>
                   <p className="text-[11px] text-zinc-500 mt-0.5">
@@ -924,7 +921,7 @@ export function AIImageModal({
                       {loadingStep === 1 && "Synthesizing technical diagram architecture..."}
                       {loadingStep >= 2 && "Rendering high-resolution vector visual..."}
                     </p>
-                    <p className="text-[11px] text-zinc-400 max-w-sm truncate">
+                    <p className="text-[11px] text-muted-foreground max-w-sm truncate">
                       &ldquo;{prompt}&rdquo;
                     </p>
                   </div>
@@ -932,7 +929,7 @@ export function AIImageModal({
                   {/* Progress bar */}
                   <div className="w-48 h-1.5 rounded-full bg-zinc-800 overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-violet-500 to-indigo-500 transition-all duration-500 rounded-full"
+                      className="h-full bg-gradient-to-r from-violet-500 to-blue-500 transition-all duration-500 rounded-full"
                       style={{
                         width: loadingStep === 0 ? "35%" : loadingStep === 1 ? "75%" : "95%",
                       }}
@@ -942,7 +939,7 @@ export function AIImageModal({
                   <button
                     type="button"
                     onClick={handleCancelGeneration}
-                    className="text-[11px] text-zinc-400 hover:text-zinc-200 underline underline-offset-2 cursor-pointer pt-1"
+                    className="text-[11px] text-muted-foreground hover:text-zinc-200 underline underline-offset-2 cursor-pointer pt-1"
                   >
                     Cancel Generation
                   </button>
@@ -960,18 +957,18 @@ export function AIImageModal({
 
                   {/* Badges overlay */}
                   <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-black/70 text-white backdrop-blur-md border border-white/10 flex items-center gap-1">
+                    <span className="px-2 py-0.5 rounded-md text-2xs font-semibold uppercase tracking-wider bg-black/70 text-white backdrop-blur-md border border-white/10 flex items-center gap-1">
                       <IntentIcon className="w-3 h-3 text-violet-400" />
                       <span>{currentIntentDef.label}</span>
                     </span>
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-black/70 text-zinc-300 backdrop-blur-md border border-white/10">
+                    <span className="px-2 py-0.5 rounded-md text-2xs font-medium bg-black/70 text-zinc-300 backdrop-blur-md border border-white/10">
                       {selectedStyle}
                     </span>
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-black/70 text-zinc-300 backdrop-blur-md border border-white/10">
+                    <span className="px-2 py-0.5 rounded-md text-2xs font-medium bg-black/70 text-zinc-300 backdrop-blur-md border border-white/10">
                       {selectedRatio}
                     </span>
                     {generatedAsset.isReused && (
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-amber-500/80 text-white backdrop-blur-md">
+                      <span className="px-2 py-0.5 rounded-md text-2xs font-medium bg-amber-500/80 text-white backdrop-blur-md">
                         Library Match
                       </span>
                     )}
@@ -1005,7 +1002,7 @@ export function AIImageModal({
                   {/* Alt Text Input */}
                   <div className="space-y-1">
                     <label htmlFor="ai-image-alt-input" className="text-xs font-medium text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
-                      <Type className="w-3.5 h-3.5 text-zinc-400" />
+                      <Type className="w-3.5 h-3.5 text-muted-foreground" />
                       <span>Alt Text (SEO &amp; Accessibility)</span>
                     </label>
                     <input
@@ -1021,7 +1018,7 @@ export function AIImageModal({
                   {/* Caption Input */}
                   <div className="space-y-1">
                     <label htmlFor="ai-image-caption-input" className="text-xs font-medium text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
-                      <AlignLeft className="w-3.5 h-3.5 text-zinc-400" />
+                      <AlignLeft className="w-3.5 h-3.5 text-muted-foreground" />
                       <span>Caption (Optional)</span>
                     </label>
                     <input
@@ -1036,7 +1033,7 @@ export function AIImageModal({
                 </div>
 
                 {/* Technical Meta Footer */}
-                <div className="flex items-center justify-between text-[11px] text-zinc-400 px-1 font-mono">
+                <div className="flex items-center justify-between text-[11px] text-muted-foreground px-1 font-mono">
                   <span>Intent: {currentIntentDef.label}</span>
                   <span>Model: {generatedAsset.model || "gemini-imagen"}</span>
                   {generatedAsset.seed && <span>Seed: {generatedAsset.seed}</span>}
@@ -1069,7 +1066,7 @@ export function AIImageModal({
                     ? !selectedInternetAsset
                     : !directUrl.trim()
                 }
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-violet-500/20 active:scale-98 transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-violet-500/20 active:scale-98 transition-all cursor-pointer"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>
@@ -1079,7 +1076,7 @@ export function AIImageModal({
                       : "Select an Image"
                     : "Insert Web Image"}
                 </span>
-                <span className="hidden sm:inline-flex items-center gap-0.5 text-[10px] font-normal opacity-80 ml-1">
+                <span className="hidden sm:inline-flex items-center gap-0.5 text-2xs font-normal opacity-80 ml-1">
                   <Command className="w-2.5 h-2.5" />↵
                 </span>
               </button>
@@ -1115,11 +1112,11 @@ export function AIImageModal({
                     <button
                       type="button"
                       onClick={handleAccept}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 shadow-md shadow-violet-500/20 active:scale-98 transition-all cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 shadow-md shadow-violet-500/20 active:scale-98 transition-all cursor-pointer"
                     >
                       <Check className="w-3.5 h-3.5" />
                       <span>Accept Image</span>
-                      <span className="hidden sm:inline-flex items-center gap-0.5 text-[10px] font-normal opacity-80 ml-1">
+                      <span className="hidden sm:inline-flex items-center gap-0.5 text-2xs font-normal opacity-80 ml-1">
                         <Command className="w-2.5 h-2.5" />↵
                       </span>
                     </button>
@@ -1132,11 +1129,11 @@ export function AIImageModal({
                     type="button"
                     onClick={() => handleGenerate(false)}
                     disabled={!prompt.trim()}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-violet-500/20 active:scale-98 transition-all cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-violet-500/20 active:scale-98 transition-all cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                     <span>Generate Image</span>
-                    <span className="hidden sm:inline-flex items-center gap-0.5 text-[10px] font-normal opacity-80 ml-1">
+                    <span className="hidden sm:inline-flex items-center gap-0.5 text-2xs font-normal opacity-80 ml-1">
                       <Command className="w-2.5 h-2.5" />↵
                     </span>
                   </button>

@@ -136,7 +136,7 @@ function ImageInsertedToastContent({
         <button
           type="button"
           onClick={() => setIsEditingAlt(false)}
-          className="p-1 rounded-md text-zinc-400 dark:text-zinc-600 hover:bg-zinc-800 dark:hover:bg-zinc-200 cursor-pointer shrink-0"
+          className="p-1 rounded-md text-zinc-500 dark:text-zinc-600 hover:bg-zinc-800 dark:hover:bg-zinc-200 cursor-pointer shrink-0"
           aria-label="Cancel alt text edit"
         >
           <X className="w-3.5 h-3.5" />

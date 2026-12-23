@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Sparkles, Zap, DollarSign, Clock, ArrowUpRight } from "lucide-react";
+import { Sparkles, Zap, DollarSign, Clock } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 

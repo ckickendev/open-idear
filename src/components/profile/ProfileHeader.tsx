@@ -140,7 +140,7 @@ const ProfileHeader: React.FC = () => {
   return (
     <div className="relative mb-8">
       {/* Cover Image */}
-      <div className="relative h-48 sm:h-56 lg:h-64 rounded-2xl overflow-hidden bg-gradient-to-br from-indigo-600 via-purple-600 to-blue-700">
+      <div className="relative h-48 sm:h-56 lg:h-64 rounded-2xl overflow-hidden bg-gradient-to-br from-blue-700 to-blue-950">
         {displayUser?.background ? (
           <img
             src={displayUser.background}
@@ -148,7 +148,7 @@ const ProfileHeader: React.FC = () => {
             className="w-full h-full object-cover"
           />
         ) : (
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[var(--color-admin-primary)] via-indigo-500 to-blue-900 opacity-90">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[var(--color-admin-primary)] via-blue-500 to-blue-900 opacity-90">
             {/* Dynamic glass overlay */}
             <div className="absolute inset-0 bg-background/5 backdrop-blur-3xl" />
           </div>
@@ -178,13 +178,13 @@ const ProfileHeader: React.FC = () => {
                   {({ open }) => (
                     <button
                       onClick={() => open()}
-                      className="flex items-center gap-2 px-3 py-1.5 bg-indigo-600 text-white text-xs font-medium rounded-lg hover:bg-indigo-700 transition-colors cursor-pointer"
+                      className="flex items-center gap-2 px-3 py-1.5 bg-primary text-primary-foreground text-xs font-medium rounded-lg hover:bg-primary/90 transition-colors cursor-pointer"
                     >
                       <Upload size={14} /> Upload
                     </button>
                   )}
                 </CldUploadWidget>
-                <button
+                <button aria-label="Close"
                   onClick={() => setShowBgUpload(false)}
                   className="p-1 hover:bg-muted dark:hover:bg-accent rounded-lg transition-colors cursor-pointer"
                 >
@@ -243,13 +243,13 @@ const ProfileHeader: React.FC = () => {
                         {({ open }) => (
                           <button
                             onClick={() => open()}
-                            className="flex items-center gap-2 px-3 py-1.5 bg-indigo-600 text-white text-xs font-medium rounded-lg hover:bg-indigo-700 transition-colors cursor-pointer"
+                            className="flex items-center gap-2 px-3 py-1.5 bg-primary text-primary-foreground text-xs font-medium rounded-lg hover:bg-primary/90 transition-colors cursor-pointer"
                           >
                             <Upload size={14} /> Upload
                           </button>
                         )}
                       </CldUploadWidget>
-                      <button
+                      <button aria-label="Close"
                         onClick={() => setShowAvatarUpload(false)}
                         className="p-1 hover:bg-muted dark:hover:bg-accent rounded-lg transition-colors cursor-pointer"
                       >
@@ -257,9 +257,9 @@ const ProfileHeader: React.FC = () => {
                       </button>
                     </div>
                   ) : null}
-                  <button
+                  <button aria-label="Change photo"
                     onClick={() => setShowAvatarUpload(!showAvatarUpload)}
-                    className="w-8 h-8 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl flex items-center justify-center shadow-md transition-colors cursor-pointer"
+                    className="w-8 h-8 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl flex items-center justify-center shadow-md transition-colors cursor-pointer"
                   >
                     <Camera size={14} />
                   </button>

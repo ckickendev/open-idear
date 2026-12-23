@@ -5,7 +5,6 @@
 //  src/features/content-studio/components/ContentStudioHeader.tsx
 // =============================================================================
 
-import React from "react";
 import Link from "next/link";
 import { Sparkles, ChevronRight, LayoutDashboard, Compass, ArrowLeft, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";

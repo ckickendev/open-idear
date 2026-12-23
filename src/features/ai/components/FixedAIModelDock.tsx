@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Cpu, ChevronUp, Check, Lock, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { useAIModel, type SelectableAIModel } from "@/store/useAIModel";
@@ -59,14 +59,18 @@ export function FixedAIModelDock({ className = "" }: FixedAIModelDockProps) {
     }
     setSelectedModel(model.id);
     setIsOpen(false);
-    toast.success(`Content model switched to ${model.label}`);
+    toast.success(
+      <span>
+        Content model switched to <span translate="no">{model.label}</span>
+      </span>,
+    );
   };
 
   const renderGroup = (title: string, items: SelectableAIModel[]) => {
     if (items.length === 0) return null;
     return (
       <div className="space-y-1">
-        <div className="px-2.5 pt-1.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-slate-500">
+        <div translate="no" className="px-2.5 pt-1.5 pb-0.5 text-2xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-slate-500">
           {title}
         </div>
         {items.map((model) => {
@@ -80,24 +84,24 @@ export function FixedAIModelDock({ className = "" }: FixedAIModelDockProps) {
                 !model.available
                   ? "opacity-55 hover:opacity-75 cursor-not-allowed bg-zinc-50/50 dark:bg-slate-900/40"
                   : isSelected
-                    ? "bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 ring-1 ring-indigo-500/30 cursor-pointer"
+                    ? "bg-blue-500/12 text-blue-700 dark:text-blue-300 ring-1 ring-blue-500/30 cursor-pointer"
                     : "hover:bg-zinc-100 dark:hover:bg-slate-800/80 text-zinc-800 dark:text-slate-200 cursor-pointer"
               }`}
             >
               <div className="min-w-0 flex-1 space-y-0.5">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-xs font-semibold truncate">{model.label}</span>
+                  <span translate="no" className="text-xs font-semibold truncate">{model.label}</span>
                   <span
-                    className={`px-1.5 py-0.2 rounded text-[9px] font-semibold ${
+                    className={`px-1.5 py-0.2 rounded text-2xs font-semibold ${
                       model.provider === "anthropic"
                         ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
-                        : "bg-sky-500/15 text-sky-700 dark:text-sky-300"
+                        : "bg-blue-500/15 text-blue-700 dark:text-blue-300"
                     }`}
                   >
                     {model.badge}
                   </span>
                 </div>
-                <p className="text-[10px] text-zinc-500 dark:text-slate-400 leading-snug">
+                <p className="text-2xs text-zinc-500 dark:text-slate-400 leading-snug">
                   {model.available ? model.description : model.unavailableReason}
                 </p>
               </div>
@@ -105,7 +109,7 @@ export function FixedAIModelDock({ className = "" }: FixedAIModelDockProps) {
                 {!model.available ? (
                   <Lock size={12} className="text-zinc-400 dark:text-slate-500" />
                 ) : isSelected ? (
-                  <Check size={14} className="text-indigo-600 dark:text-indigo-400" />
+                  <Check size={14} className="text-blue-600 dark:text-blue-400" />
                 ) : null}
               </div>
             </button>
@@ -125,13 +129,13 @@ export function FixedAIModelDock({ className = "" }: FixedAIModelDockProps) {
         <div className="absolute bottom-full left-0 mb-2.5 w-80 sm:w-[340px] rounded-2xl border border-zinc-200 dark:border-slate-800 bg-white/95 dark:bg-[#0E1424]/95 backdrop-blur-xl shadow-2xl p-2 space-y-2 animate-[fade-in_0.12s_ease-out]">
           <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-zinc-100 dark:border-slate-800/80">
             <div className="flex items-center gap-1.5">
-              <Sparkles size={13} className="text-indigo-500" />
+              <Sparkles size={13} className="text-blue-500" />
               <span className="text-xs font-semibold text-zinc-900 dark:text-slate-100">
                 Content Generation Model
               </span>
             </div>
-            <span className="text-[10px] text-zinc-400 dark:text-slate-500">
-              Applies to Writer &amp; Studio
+            <span className="text-2xs text-zinc-400 dark:text-slate-500">
+              Applies to Editor &amp; Studio
             </span>
           </div>
 
@@ -161,12 +165,12 @@ export function FixedAIModelDock({ className = "" }: FixedAIModelDockProps) {
           }`}
         />
         <Cpu size={13} className="text-zinc-500 dark:text-slate-400 shrink-0" />
-        <span className="text-xs font-semibold max-w-[130px] truncate">
+        <span translate="no" className="text-xs font-semibold max-w-[130px] truncate">
           {activeModel?.shortLabel || "Select Model"}
         </span>
         <ChevronUp
           size={13}
-          className={`text-zinc-400 transition-transform duration-150 ${
+          className={`text-muted-foreground transition-transform duration-150 ${
             isOpen ? "rotate-180" : ""
           }`}
         />

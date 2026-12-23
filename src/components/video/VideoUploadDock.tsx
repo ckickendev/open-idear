@@ -1,5 +1,6 @@
 "use client";
 
+import { pressable } from "@/lib/a11y";
 import React from "react";
 import {
   ChevronUp,
@@ -64,7 +65,7 @@ export const VideoUploadDock: React.FC<VideoUploadDockProps> = ({ onVideoAttach 
       <div className="overflow-hidden rounded-2xl border border-border/80 bg-background/95 backdrop-blur-xl shadow-2xl transition-all">
         {/* ── Header / Minimized Bar ────────────────────────────────────── */}
         <div
-          onClick={toggleDockMinimized}
+          {...pressable(toggleDockMinimized)}
           className="flex cursor-pointer items-center justify-between px-4 py-3 select-none hover:bg-muted/40 transition-colors"
         >
           <div className="flex items-center gap-3 min-w-0">
@@ -88,7 +89,7 @@ export const VideoUploadDock: React.FC<VideoUploadDockProps> = ({ onVideoAttach 
                     : "Upload queue"}
                 </span>
                 {activeTasks.length > 0 && (
-                  <span className="rounded-md bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                  <span className="rounded-md bg-primary/15 px-1.5 py-0.5 text-2xs font-semibold text-primary">
                     {overallPercent}%
                   </span>
                 )}
@@ -126,7 +127,7 @@ export const VideoUploadDock: React.FC<VideoUploadDockProps> = ({ onVideoAttach 
         {/* Global Progress Bar Strip */}
         <div className="h-1 w-full bg-muted/60 overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-violet-600 via-indigo-600 to-emerald-500 transition-all duration-300 ease-out"
+            className="h-full bg-gradient-to-r from-violet-600 via-blue-600 to-emerald-500 transition-all duration-300 ease-out"
             style={{ width: `${overallPercent}%` }}
           />
         </div>
@@ -189,7 +190,7 @@ const UploadCard: React.FC<UploadCardProps> = ({ task, onAbort, onRetry, onRemov
 
   return (
     <div
-      onClick={handleCardClick}
+      {...pressable(handleCardClick)}
       className="group rounded-xl border border-border/40 bg-card p-3 shadow-xs hover:border-border hover:bg-muted/30 transition-all cursor-pointer"
       title="Click to view detailed upload modal"
     >
@@ -203,7 +204,7 @@ const UploadCard: React.FC<UploadCardProps> = ({ task, onAbort, onRetry, onRemov
             <h5 className="truncate text-xs font-semibold text-foreground" title={task.lessonTitle}>
               {task.lessonTitle}
             </h5>
-            <p className="truncate text-[10px] text-muted-foreground" title={task.fileName}>
+            <p className="truncate text-2xs text-muted-foreground" title={task.fileName}>
               {task.fileName} • {formatSize(task.fileSize)}
             </p>
           </div>
@@ -290,7 +291,7 @@ const UploadCard: React.FC<UploadCardProps> = ({ task, onAbort, onRetry, onRemov
             )}
           </span>
 
-          <span className="font-semibold text-foreground text-[10px]">
+          <span className="font-semibold text-foreground text-2xs">
             {task.status === "done" ? "100%" : `${task.progress}%`}
           </span>
         </div>
@@ -305,7 +306,7 @@ const UploadCard: React.FC<UploadCardProps> = ({ task, onAbort, onRetry, onRemov
                 ? "bg-rose-500"
                 : task.status === "aborted"
                 ? "bg-muted-foreground"
-                : "bg-gradient-to-r from-violet-600 to-indigo-600"
+                : "bg-gradient-to-r from-violet-600 to-blue-600"
             }`}
             style={{ width: `${task.status === "done" ? 100 : task.progress}%` }}
           />

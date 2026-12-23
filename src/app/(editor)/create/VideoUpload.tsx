@@ -1,5 +1,6 @@
 "use client";
 
+import { pressable } from "@/lib/a11y";
 import React, { useState, useRef, useEffect } from "react";
 import {
   Upload,
@@ -239,7 +240,7 @@ const VideoUpload: React.FC<VideoUploadProps> = ({
             }}
             onDragLeave={() => setIsDragging(false)}
             onDrop={handleDrop}
-            onClick={() => fileInputRef.current?.click()}
+            {...pressable(() => fileInputRef.current?.click())}
             className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all duration-200
  ${
    isDragging

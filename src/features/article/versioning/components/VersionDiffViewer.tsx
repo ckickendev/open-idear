@@ -290,10 +290,10 @@ export const VersionDiffViewer: React.FC<VersionDiffViewerProps> = ({
                       </span>
 
                       {/* Line Numbers */}
-                      <span className="text-muted-foreground/40 w-8 text-right select-none text-[10px] mt-0.5">
+                      <span className="text-muted-foreground/40 w-8 text-right select-none text-2xs mt-0.5">
                         {line.oldLineNumber || ""}
                       </span>
-                      <span className="text-muted-foreground/40 w-8 text-right select-none text-[10px] mt-0.5">
+                      <span className="text-muted-foreground/40 w-8 text-right select-none text-2xs mt-0.5">
                         {line.newLineNumber || ""}
                       </span>
 

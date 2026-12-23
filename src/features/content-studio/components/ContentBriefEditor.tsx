@@ -12,9 +12,8 @@
 //  - "Regenerate suggestions" button refreshes AI values without losing context.
 // =============================================================================
 
-import React, { useState, KeyboardEvent } from "react";
+import { useState, KeyboardEvent } from "react";
 import {
-  Sparkles,
   ArrowLeft,
   ArrowRight,
   Plus,
@@ -27,21 +26,55 @@ import {
   Clock,
   Folder,
   Compass,
+  Lightbulb,
+  LayoutList,
+  PenLine,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
+import { WritingStyleToggle } from "@/features/writing-style/components/WritingStyleToggle";
 import type {
   ContentIdea,
   ContentBrief,
+  ContentAngle,
+  ArticleFormat,
 } from "../types/contentStudio.types";
 import {
+  FORMAT_OPTIONS,
   TONE_OPTIONS,
   LENGTH_OPTIONS,
   OBJECTIVE_OPTIONS,
   DEFAULT_AUDIENCE_SUGGESTIONS,
 } from "../types/contentStudio.types";
+
+const EMPTY_ANGLE: ContentAngle = { reader: "", question: "", opinion: "", surprise: "" };
+
+const ANGLE_FIELDS: { key: keyof ContentAngle; label: string; placeholder: string }[] = [
+  {
+    key: "reader",
+    label: "Who it's for",
+    placeholder: "Someone with a working DDR4 PC who is about to buy a new motherboard",
+  },
+  {
+    key: "question",
+    label: "The question in their head",
+    placeholder: "Will I actually notice the difference if I mostly play games?",
+  },
+  {
+    key: "opinion",
+    label: "Our opinion",
+    placeholder: "On a tight budget, spend the money on the graphics card instead",
+  },
+  {
+    key: "surprise",
+    label: "What will surprise them",
+    placeholder: "Real waiting time is almost the same on both",
+  },
+];
+
+const MAX_AUTHOR_INPUT = 4000;
 
 interface ContentBriefEditorProps {
   idea: ContentIdea;
@@ -59,6 +92,7 @@ interface ContentBriefEditorProps {
   activeIdeaIndex?: number;
   onSelectIdeaIndex?: (index: number) => void;
   availableCategories?: string[];
+  language?: "en" | "vi";
 }
 
 export function ContentBriefEditor({
@@ -73,6 +107,7 @@ export function ContentBriefEditor({
   activeIdeaIndex = 0,
   onSelectIdeaIndex,
   availableCategories = [],
+  language = "en",
 }: ContentBriefEditorProps) {
   const [customAudienceInput, setCustomAudienceInput] = useState("");
 
@@ -86,6 +121,10 @@ export function ContentBriefEditor({
   const currentLength = brief?.length || LENGTH_OPTIONS[1];
   const currentCategory = brief?.category || idea.category || "General";
   const currentObjective = brief?.objective || OBJECTIVE_OPTIONS[0];
+
+  const currentFormat = brief?.format || "Explainer";
+  const currentAngle = brief?.angle || EMPTY_ANGLE;
+  const currentAuthorInput = brief?.authorInput ?? "";
 
   // Combined categories list (system categories + idea category fallback)
   const categoryOptions = Array.from(
@@ -147,7 +186,7 @@ export function ContentBriefEditor({
                 }`}
               >
                 <span
-                  className={`w-4 h-4 rounded-full text-[10px] flex items-center justify-center font-bold ${
+                  className={`w-4 h-4 rounded-full text-2xs flex items-center justify-center font-bold ${
                     isActive
                       ? "bg-white/20 text-white"
                       : "bg-muted text-muted-foreground"
@@ -293,6 +332,110 @@ export function ContentBriefEditor({
                   })}
                 </div>
               </div>
+
+              {/* The author's own material: the one thing the AI cannot supply */}
+              <div className="space-y-2 pt-4">
+                <div className="flex items-center justify-between gap-3">
+                  <label
+                    htmlFor="author-input"
+                    className="text-sm font-bold text-foreground flex items-center gap-2"
+                  >
+                    <PenLine size={15} className="text-primary" />
+                    <span>Your Input</span>
+                    <span className="text-xs font-normal text-muted-foreground">(optional)</span>
+                  </label>
+                  <span className="text-[11px] text-muted-foreground">
+                    {currentAuthorInput.length.toLocaleString("en-US")} / {MAX_AUTHOR_INPUT.toLocaleString("en-US")}
+                  </span>
+                </div>
+                <p id="author-input-help" className="text-xs text-muted-foreground">
+                  Your experience, test results, prices you paid, or an opinion. Rough notes in any
+                  language are fine. The article will use these and must not add to them.
+                </p>
+                <textarea
+                  id="author-input"
+                  aria-describedby="author-input-help"
+                  rows={5}
+                  maxLength={MAX_AUTHOR_INPUT}
+                  value={currentAuthorInput}
+                  onChange={(e) => onUpdateField("authorInput", e.target.value)}
+                  placeholder={
+                    "I moved from DDR4-3200 to DDR5-6000 last month and paid 2,450,000đ.\nCyberpunk at 1440p: 92 fps before, 95 after.\nHonestly, I should have bought a better graphics card."
+                  }
+                  className="w-full text-sm bg-background border border-border/80 rounded-xl px-3.5 py-2.5 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary resize-y"
+                />
+                {currentAuthorInput.trim() && (
+                  <p className="text-xs text-muted-foreground">
+                    To base the angle below on your input, press &ldquo;Regenerate suggestions&rdquo;. Your
+                    input stays, but the other fields are replaced.
+                  </p>
+                )}
+              </div>
+
+              {/* Angle: what makes this article worth reading */}
+              <fieldset className="space-y-3 pt-4">
+                <legend className="text-sm font-bold text-foreground flex items-center gap-2 float-left w-full">
+                  <Lightbulb size={15} className="text-primary" />
+                  <span>Angle</span>
+                </legend>
+                <p className="text-xs text-muted-foreground clear-both">
+                  The article is built around this. The AI only suggests it, so check that the opinion is
+                  really yours and the surprising fact is true.
+                </p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {ANGLE_FIELDS.map(({ key, label, placeholder }) => (
+                    <div key={key} className="space-y-1.5">
+                      <label htmlFor={`angle-${key}`} className="text-xs font-semibold text-foreground">
+                        {label}
+                      </label>
+                      <textarea
+                        id={`angle-${key}`}
+                        rows={3}
+                        maxLength={500}
+                        value={currentAngle[key]}
+                        onChange={(e) =>
+                          onUpdateField("angle", { ...currentAngle, [key]: e.target.value })
+                        }
+                        placeholder={placeholder}
+                        className="w-full text-sm bg-background border border-border/80 rounded-xl px-3.5 py-2.5 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary resize-y"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </fieldset>
+
+              {/* Article structure */}
+              <div className="space-y-2 pt-4">
+                <label
+                  htmlFor="format-select"
+                  className="text-sm font-bold text-foreground flex items-center gap-2"
+                >
+                  <LayoutList size={15} className="text-primary" />
+                  <span>Article Structure</span>
+                </label>
+                <div className="relative">
+                  <select
+                    id="format-select"
+                    value={currentFormat}
+                    onChange={(e) => onUpdateField("format", e.target.value as ArticleFormat)}
+                    className="w-full text-sm bg-background border border-border/80 rounded-xl px-3.5 py-2.5 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary appearance-none pr-8 cursor-pointer font-medium"
+                  >
+                    {FORMAT_OPTIONS.map(({ value }) => (
+                      <option key={value} value={value}>
+                        {value}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground">
+                    ▼
+                  </div>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {FORMAT_OPTIONS.find(({ value }) => value === currentFormat)?.description}
+                </p>
+              </div>
+
+              <WritingStyleToggle language={language} />
 
               {/* Field 2: Tone */}
               <div className="space-y-2 pt-4">

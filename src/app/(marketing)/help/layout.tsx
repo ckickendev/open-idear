@@ -1,170 +1,80 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  HelpCircle,
-  ShieldAlert,
-  BadgeCheck,
-  Mail,
-  AlertTriangle,
-  Search,
-} from "lucide-react";
-import { useState } from "react";
-
-const HELP_NAV = [
-  {
-    href: "/help/trung-tam-tro-giup",
-    icon: HelpCircle,
-    label: "Help Center",
-    color: "text-blue-500",
-    bg: "bg-blue-50 dark:bg-blue-950/40",
-  },
-  {
-    href: "/help/ngan-chan-lua-dao",
-    icon: ShieldAlert,
-    label: "Anti-Fraud Center",
-    color: "text-orange-500",
-    bg: "bg-orange-50 dark:bg-orange-950/40",
-  },
-  {
-    href: "/help/trang-thai-tai-khoan",
-    icon: BadgeCheck,
-    label: "Account Status",
-    color: "text-green-500",
-    bg: "bg-green-50 dark:bg-green-950/40",
-  },
-  {
-    href: "/help/hop-thu-ho-tro",
-    icon: Mail,
-    label: "Support Inbox",
-    color: "text-violet-500",
-    bg: "bg-violet-50 dark:bg-violet-950/40",
-  },
-  {
-    href: "/help/bao-cao-su-co",
-    icon: AlertTriangle,
-    label: "Report an Issue",
-    color: "text-red-500",
-    bg: "bg-red-50 dark:bg-red-950/40",
-  },
-];
+import { HelpCircle, Search } from "lucide-react";
+import { useTranslation } from "@/app/hook/useTranslation";
+import { HELP_SECTIONS } from "./sections";
 
 function HelpSidebar() {
+  const { t } = useTranslation();
   const pathname = usePathname();
   const [search, setSearch] = useState("");
 
-  const filtered = HELP_NAV.filter((item) =>
-    item.label.toLowerCase().includes(search.toLowerCase())
-  );
+  const items = HELP_SECTIONS.map((section) => ({
+    ...section,
+    href: `/help/${section.slug}`,
+    label: t(`helpPage.sections.${section.key}.title`) as string,
+  })).filter((item) => item.label.toLowerCase().includes(search.toLowerCase()));
 
   return (
-    <aside className="w-72 flex-shrink-0 hidden md:block">
-      <div className="sticky top-6 bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
-        {/* Header */}
-        <div className="px-5 py-4 border-b border-border">
-          <h2 className="text-base font-bold text-foreground">Help & Support</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">OpenIdear Help Center</p>
-        </div>
-
-        {/* Search */}
-        <div className="px-4 py-3 border-b border-border">
-          <div className="relative">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <input
-              type="text"
-              placeholder="Search help..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-8 pr-3 py-2 text-sm bg-muted rounded-lg border-0 outline-none focus:ring-2 focus:ring-primary/30 placeholder:text-muted-foreground text-foreground"
-            />
-          </div>
-        </div>
-
-        {/* Nav items */}
-        <nav className="py-2">
-          {filtered.map((item) => {
-            const isActive = pathname === item.href;
-            return (
-              <Link key={item.href} href={item.href}>
-                <div
-                  className={`flex items-center gap-3 px-4 py-3 mx-2 rounded-xl transition-all duration-150 group cursor-pointer ${
-                    isActive
-                      ? "bg-primary/10 border border-primary/20"
-                      : "hover:bg-muted"
-                  }`}
-                >
-                  <span
-                    className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 ${
-                      isActive ? item.bg : "bg-muted group-hover:" + item.bg
-                    }`}
-                  >
-                    <item.icon
-                      size={18}
-                      className={isActive ? item.color : "text-muted-foreground"}
-                    />
-                  </span>
-                  <span
-                    className={`text-sm font-medium leading-tight ${
-                      isActive ? "text-primary" : "text-foreground"
-                    }`}
-                  >
-                    {item.label}
-                  </span>
-                </div>
-              </Link>
-            );
-          })}
-          {filtered.length === 0 && (
-            <p className="text-center text-sm text-muted-foreground py-6">
-              No results found
-            </p>
-          )}
-        </nav>
-
-        {/* Footer */}
-        <div className="px-5 py-3 border-t border-border">
-          <p className="text-xs text-muted-foreground">
-            © 2024 OpenIdear · All rights reserved
-          </p>
-        </div>
+    <aside className="sticky top-20 hidden w-72 shrink-0 overflow-hidden rounded-2xl border border-border bg-card md:block">
+      <h2 className="border-b border-border px-5 py-4 text-base font-bold text-foreground">
+        {t("helpPage.nav")}
+      </h2>
+      <div className="relative border-b border-border px-4 py-3">
+        <Search size={14} aria-hidden="true" className="absolute left-7 top-1/2 -translate-y-1/2 text-muted-foreground" />
+        <input
+          type="search"
+          aria-label={t("helpPage.searchNav")}
+          placeholder={t("helpPage.searchNav")}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-full rounded-lg bg-muted py-2 pl-8 pr-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring"
+        />
       </div>
+      <nav aria-label={t("helpPage.nav")} className="p-2">
+        {items.map(({ key, href, label, icon: Icon, iconColor }) => {
+          const isActive = pathname === href;
+          return (
+            <Link
+              key={key}
+              href={href}
+              aria-current={isActive ? "page" : undefined}
+              className={`flex h-12 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors ${
+                isActive ? "bg-primary/10 text-primary" : "text-foreground hover:bg-muted"
+              }`}
+            >
+              <Icon size={18} aria-hidden="true" className={iconColor} />
+              {label}
+            </Link>
+          );
+        })}
+        {items.length === 0 && (
+          <p className="py-6 text-center text-sm text-muted-foreground">{t("helpPage.noResults")}</p>
+        )}
+      </nav>
     </aside>
   );
 }
 
-export default function HelpLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function HelpLayout({ children }: { children: React.ReactNode }) {
+  const { t } = useTranslation();
   return (
     <div className="min-h-screen bg-muted/30">
-      {/* Page header banner */}
-      <div className="relative bg-gradient-to-r from-indigo-900 via-violet-800 to-purple-700 py-10">
-        <div className="absolute inset-0 opacity-10"
-          style={{
-            backgroundImage: "radial-gradient(circle at 20% 50%, white 1px, transparent 1px), radial-gradient(circle at 80% 50%, white 1px, transparent 1px)",
-            backgroundSize: "40px 40px",
-          }}
-        />
-        <div className="relative max-w-6xl mx-auto px-4">
-          <div className="flex items-center gap-3 mb-2">
-            <HelpCircle size={28} className="text-white/80" />
-            <h1 className="text-2xl md:text-3xl font-black text-white">
-              OpenIdear Help Center
-            </h1>
-          </div>
-          <p className="text-white/70 text-sm md:text-base max-w-xl">
-            Find answers, contact support, and manage your account.
-          </p>
+      <div className="bg-[#0A0D14] py-10">
+        <div className="mx-auto max-w-6xl px-4">
+          <h1 className="mb-2 flex items-center gap-3 text-2xl font-black text-white md:text-3xl">
+            <HelpCircle size={28} aria-hidden="true" className="text-white/80" />
+            {t("helpPage.title")}
+          </h1>
+          <p className="text-sm text-white/70 md:text-base">{t("helpPage.subtitle")}</p>
         </div>
       </div>
-
-      {/* Two-column layout */}
-      <div className="max-w-6xl mx-auto px-4 py-8 flex gap-8 items-start">
+      <div className="mx-auto flex max-w-6xl items-start gap-8 px-4 py-8">
         <HelpSidebar />
-        <main className="flex-1 min-w-0">{children}</main>
+        <div className="min-w-0 flex-1">{children}</div>
       </div>
     </div>
   );

@@ -4,7 +4,6 @@ import { ENV } from "@/api/const";
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import axios from "axios";
 import { useTranslation } from "@/app/hook/useTranslation";
 import {
   ChevronLeft,
@@ -42,11 +41,10 @@ const formatPrice = (price: number, freeText: string = "Free") => {
   return `₫${price.toLocaleString()}`;
 };
 
-const formatDuration = (totalDuration?: number) => {
-  if (!totalDuration) return "7.5";
+const formatDuration = (totalDuration: number) => {
   const hours = totalDuration / 3600;
   return hours >= 1
-    ? (Math.round(hours * 10) / 10).toString()
+    ? `${Math.round(hours * 10) / 10}h`
     : `${Math.ceil(totalDuration / 60)}m`;
 };
 
@@ -166,8 +164,8 @@ const RecentCourses: React.FC<RecentCoursesProps> = ({ initialCourses }) => {
   const maxDots = Math.max(1, courses.length - 2);
 
   return (
-    <section className="py-10 bg-gradient-to-b from-card/10 to-background border-y border-border/60">
-      <div className="max-w-6xl mx-auto px-4">
+    <section className="py-10">
+      <div className="w-full">
         {/* Section Header */}
         <div className="flex items-end justify-between mb-8">
           <div>
@@ -175,7 +173,7 @@ const RecentCourses: React.FC<RecentCoursesProps> = ({ initialCourses }) => {
               <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
                 <Sparkles size={16} className="text-primary" />
               </div>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-primary">
+              <span className="text-2xs font-bold uppercase tracking-widest text-primary">
                 {t("component.courses.newlyUpdated", "Newly Updated")}
               </span>
             </div>
@@ -232,19 +230,8 @@ const RecentCourses: React.FC<RecentCoursesProps> = ({ initialCourses }) => {
               }}
             >
               {courses.map((course) => {
-                const rating =
-                  course.averageRating && course.averageRating > 0
-                    ? course.averageRating
-                    : 4.9;
-                const ratingCount =
-                  course.ratingCount && course.ratingCount > 0
-                    ? course.ratingCount
-                    : 128;
-                const students =
-                  course.studentsCount ||
-                  course.enrolledUsers?.length ||
-                  1;
-                const formattedHours = formatDuration(course.totalDuration);
+                const hasRating = Boolean(course.averageRating && course.ratingCount);
+                const students = course.studentsCount || course.enrolledUsers?.length || 0;
 
                 return (
                   <div
@@ -267,14 +254,14 @@ const RecentCourses: React.FC<RecentCoursesProps> = ({ initialCourses }) => {
                             className="object-cover group-hover:scale-105 transition-transform duration-500"
                           />
                         ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-[#161B22] to-[#242B38] flex items-center justify-center">
+                          <div className="w-full h-full bg-gradient-to-br from-primary/10 to-primary/20 flex items-center justify-center">
                             <BookOpen size={28} className="text-primary/75" />
                           </div>
                         )}
 
                         {/* NEW badge */}
                         <div className="absolute top-2 left-2">
-                          <span className="bg-primary text-primary-foreground text-[8px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider shadow-sm">
+                          <span className="bg-primary text-primary-foreground text-2xs font-bold px-2 py-0.5 rounded-md uppercase tracking-wider shadow-sm">
                             {t("component.courses.new", "New")}
                           </span>
                         </div>
@@ -282,7 +269,7 @@ const RecentCourses: React.FC<RecentCoursesProps> = ({ initialCourses }) => {
                         {/* Price badge */}
                         <div className="absolute top-2 right-2">
                           {course.discountPrice && course.discountPrice > 0 ? (
-                            <span className="bg-destructive text-destructive-foreground text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm">
+                            <span className="bg-destructive text-destructive-foreground text-2xs font-bold px-2 py-0.5 rounded-md shadow-sm">
                               -
                               {Math.round(
                                 (1 - course.discountPrice / course.price) * 100,
@@ -290,7 +277,7 @@ const RecentCourses: React.FC<RecentCoursesProps> = ({ initialCourses }) => {
                               %
                             </span>
                           ) : course.price === 0 ? (
-                            <span className="bg-success text-success-foreground text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm">
+                            <span className="bg-success text-success-foreground text-2xs font-bold px-2 py-0.5 rounded-md shadow-sm">
                               FREE
                             </span>
                           ) : null}
@@ -302,45 +289,37 @@ const RecentCourses: React.FC<RecentCoursesProps> = ({ initialCourses }) => {
                         {course.title}
                       </h3>
 
-                      <p className="text-[10px] text-muted-foreground mb-2 truncate">
+                      <p className="text-2xs text-muted-foreground mb-2 truncate">
                         {course.instructor?.name ||
                           course.instructor?.username ||
                           "Instructor"}
                       </p>
 
                       {/* Rating */}
-                      <div className="flex items-center gap-1.5 mb-1.5">
-                        <span className="text-xs font-bold text-amber-500">
-                          {rating.toFixed(1)}
-                        </span>
-                        <div className="flex items-center gap-0.5">
-                          {[1, 2, 3, 4, 5].map((i) => (
-                            <Star
-                              key={i}
-                              size={10}
-                              className={
-                                i <= Math.floor(rating)
-                                  ? "text-amber-500 fill-amber-500"
-                                  : "text-amber-500 fill-amber-500 opacity-25"
-                              }
-                            />
-                          ))}
+                      {hasRating && (
+                        <div className="flex items-center gap-1 mb-1.5 text-xs">
+                          <Star size={12} className="text-amber-500 fill-amber-500" />
+                          <span className="font-bold text-foreground">
+                            {course.averageRating?.toFixed(1)}
+                          </span>
+                          <span className="text-muted-foreground">({course.ratingCount})</span>
                         </div>
-                        <span className="text-[10px] text-muted-foreground/80">
-                          ({ratingCount.toLocaleString()})
-                        </span>
-                      </div>
+                      )}
 
                       {/* Meta */}
-                      <div className="flex items-center gap-3 text-[10px] text-muted-foreground/80 mb-2.5">
-                        <span className="flex items-center gap-1">
-                          <Clock size={10} />
-                          {formattedHours} {t("component.courses.hours", "hours")}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <Users size={10} />
-                          {students} {t("component.courses.students", "students")}
-                        </span>
+                      <div className="flex items-center gap-3 text-2xs text-muted-foreground/80 mb-2.5">
+                        {Boolean(course.totalDuration) && (
+                          <span className="flex items-center gap-1">
+                            <Clock size={10} />
+                            {formatDuration(course.totalDuration!)}
+                          </span>
+                        )}
+                        {students > 0 && (
+                          <span className="flex items-center gap-1">
+                            <Users size={10} />
+                            {students} {t("component.courses.students", "students")}
+                          </span>
+                        )}
                       </div>
 
                       {/* Price */}
@@ -353,7 +332,7 @@ const RecentCourses: React.FC<RecentCoursesProps> = ({ initialCourses }) => {
                                 t("component.courses.free", "Free"),
                               )}
                             </span>
-                            <span className="text-[10px] text-muted-foreground line-through">
+                            <span className="text-2xs text-muted-foreground line-through">
                               {formatPrice(
                                 course.price,
                                 t("component.courses.free", "Free"),

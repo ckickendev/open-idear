@@ -1,4 +1,5 @@
 "use client";
+import { pressable } from "@/lib/a11y";
 import React from "react";
 
 interface StatCardProps {
@@ -15,13 +16,13 @@ const StatCard: React.FC<StatCardProps> = ({
   value,
   label,
   trend,
-  accentColor = "from-indigo-500 to-blue-500",
+  accentColor = "from-blue-500 to-blue-500",
   onClick,
 }) => {
   return (
     <div
-      onClick={onClick}
-      className={`group relative overflow-hidden bg-background dark:bg-card rounded-2xl border border-border dark:border-border p-6 transition-all duration-300 hover:shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:border-indigo-100 dark:hover:border-indigo-900/50 hover:-translate-y-1 ${onClick ? "cursor-pointer" : ""}`}
+      {...pressable(onClick)}
+      className={`group relative overflow-hidden bg-background dark:bg-card rounded-2xl border border-border dark:border-border p-6 transition-all duration-300 hover:shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:border-blue-100 dark:hover:border-blue-900/50 hover:-translate-y-1 ${onClick ? "cursor-pointer" : ""}`}
     >
       {/* Ambient Glow */}
       <div

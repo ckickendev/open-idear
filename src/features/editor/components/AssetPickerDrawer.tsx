@@ -13,6 +13,7 @@
 
 "use client";
 
+import { pressable } from "@/lib/a11y";
 import React, { useState, useEffect, useCallback } from "react";
 import {
   Search, X, ImageIcon, Library, Sparkles, Check, Loader2,
@@ -83,7 +84,7 @@ function ConfirmCard({ asset, defaultAlt, onConfirm, onCancel, importing }: Conf
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
         <div className="absolute bottom-2 left-2 right-2">
-          <p className="text-[10px] font-medium text-white line-clamp-1">{asset.title}</p>
+          <p className="text-2xs font-medium text-white line-clamp-1">{asset.title}</p>
         </div>
       </div>
 
@@ -106,7 +107,7 @@ function ConfirmCard({ asset, defaultAlt, onConfirm, onCancel, importing }: Conf
         {/* Attribution info for stock images */}
         {isStock && (asset.author || asset.license) && (
           <div className="rounded-lg border border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-950/30 p-2 space-y-1">
-            <p className="text-[10px] font-semibold text-amber-700 dark:text-amber-400 uppercase tracking-wider">Attribution</p>
+            <p className="text-2xs font-semibold text-amber-700 dark:text-amber-400 uppercase tracking-wider">Attribution</p>
             {asset.author && (
               <div className="flex items-center gap-1 text-[11px] text-amber-800 dark:text-amber-300">
                 <User className="w-3 h-3 shrink-0" />
@@ -122,7 +123,7 @@ function ConfirmCard({ asset, defaultAlt, onConfirm, onCancel, importing }: Conf
                     href={asset.attributionUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="ml-auto text-[10px] text-violet-600 dark:text-violet-400 hover:underline flex items-center gap-0.5"
+                    className="ml-auto text-2xs text-violet-600 dark:text-violet-400 hover:underline flex items-center gap-0.5"
                     onClick={(e) => e.stopPropagation()}
                   >
                     View source <ExternalLink className="w-2.5 h-2.5" />
@@ -301,7 +302,7 @@ export function AssetPickerDrawer({
         <button
           type="button"
           onClick={onClose}
-          className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          className="p-1.5 rounded-lg text-muted-foreground hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
           title="Close drawer"
         >
           <X className="w-4 h-4" />
@@ -311,7 +312,7 @@ export function AssetPickerDrawer({
       {/* Search Input Box */}
       <div className="p-4 pb-2 space-y-2.5">
         <form onSubmit={handleSearchSubmit} className="relative">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
           <input
             type="text"
             value={query}
@@ -320,14 +321,14 @@ export function AssetPickerDrawer({
             className="w-full pl-9 pr-8 py-2 text-xs rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 focus:outline-none focus:ring-1 focus:ring-violet-500 focus:border-violet-500 text-zinc-900 dark:text-zinc-100 transition-all placeholder:text-zinc-400"
           />
           {query && (
-            <button
+            <button aria-label="Close"
               type="button"
               onClick={() => {
                 setQuery("");
                 setResults([]);
                 setPendingAsset(null);
               }}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-muted-foreground hover:text-zinc-600 dark:hover:text-zinc-200"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -417,7 +418,7 @@ export function AssetPickerDrawer({
 
         {/* Loading state */}
         {loading && !searchError && (
-          <div className="flex flex-col items-center justify-center py-16 text-zinc-400 gap-2">
+          <div className="flex flex-col items-center justify-center py-16 text-muted-foreground gap-2">
             <Loader2 className="w-5 h-5 animate-spin text-violet-500" />
             <span className="text-xs">Searching visual assets...</span>
           </div>
@@ -426,7 +427,7 @@ export function AssetPickerDrawer({
         {/* Empty state */}
         {!loading && !searchError && filteredResults.length === 0 && (
           <div className="text-center py-16 px-4">
-            <div className="w-10 h-10 rounded-full bg-zinc-100 dark:bg-zinc-800 mx-auto flex items-center justify-center text-zinc-400 mb-3">
+            <div className="w-10 h-10 rounded-full bg-zinc-100 dark:bg-zinc-800 mx-auto flex items-center justify-center text-muted-foreground mb-3">
               <ImageIcon className="w-5 h-5" />
             </div>
             <p className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
@@ -448,7 +449,7 @@ export function AssetPickerDrawer({
               return (
                 <div
                   key={item.id}
-                  onClick={() => !importing && handleItemClick(item)}
+                  {...pressable(() => !importing && handleItemClick(item))}
                   className={`group relative overflow-hidden rounded-xl border bg-zinc-50 dark:bg-zinc-900 cursor-pointer transition-all duration-150 hover:shadow-md ${
                     isPending
                       ? "border-violet-500 ring-2 ring-violet-500/40"
@@ -466,7 +467,7 @@ export function AssetPickerDrawer({
 
                     {/* Source Badge */}
                     <div className="absolute top-2 left-2 flex items-center gap-1">
-                      <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium backdrop-blur-md border uppercase tracking-wider ${
+                      <span className={`px-1.5 py-0.5 rounded text-2xs font-medium backdrop-blur-md border uppercase tracking-wider ${
                         item.source === "ai_generated"
                           ? "bg-violet-950/80 text-violet-200 border-violet-500/40"
                           : "bg-black/60 text-white border-white/10"
@@ -474,7 +475,7 @@ export function AssetPickerDrawer({
                         {item.source === "ai_generated" ? "AI" : item.source === "asset_library" || item.source === "upload" ? "Library" : "Stock"}
                       </span>
                       {item.license && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-medium backdrop-blur-md bg-amber-900/60 text-amber-200 border border-amber-600/30 uppercase tracking-wider">
+                        <span className="px-1.5 py-0.5 rounded text-2xs font-medium backdrop-blur-md bg-amber-900/60 text-amber-200 border border-amber-600/30 uppercase tracking-wider">
                           {item.license}
                         </span>
                       )}
@@ -498,7 +499,7 @@ export function AssetPickerDrawer({
                     </h4>
                     {item.author ? (
                       <div className="flex items-center gap-1 mt-0.5">
-                        <User className="w-2.5 h-2.5 text-zinc-400 shrink-0" />
+                        <User className="w-2.5 h-2.5 text-muted-foreground shrink-0" />
                         <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">{item.author}</p>
                         {item.attributionUrl && (
                           <a
@@ -509,7 +510,7 @@ export function AssetPickerDrawer({
                             className="ml-auto shrink-0"
                             title={licenseLabel || "View source"}
                           >
-                            <ExternalLink className="w-2.5 h-2.5 text-zinc-400 hover:text-violet-500 transition-colors" />
+                            <ExternalLink className="w-2.5 h-2.5 text-muted-foreground hover:text-violet-500 transition-colors" />
                           </a>
                         )}
                       </div>
@@ -548,7 +549,7 @@ export function AssetPickerDrawer({
 
       {/* Footer */}
       <div className="p-3 border-t border-[var(--color-editor-border)] bg-zinc-50/50 dark:bg-zinc-900/30">
-        <p className="text-[11px] text-zinc-400 text-center">
+        <p className="text-[11px] text-muted-foreground text-center">
           Stock images are saved to your Asset Library before insertion.
         </p>
       </div>

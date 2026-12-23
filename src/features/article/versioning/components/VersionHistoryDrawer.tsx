@@ -20,11 +20,8 @@ import {
   Clock,
   RotateCcw,
   GitCommit,
-  ArrowRight,
   X,
-  FileText,
   AlertCircle,
-  CheckCircle2,
   GitCompare,
   Loader2,
   ExternalLink,
@@ -246,7 +243,7 @@ export const VersionHistoryDrawer: React.FC<VersionHistoryDrawerProps> = ({
 
                               {/* Current Badge */}
                               {isCurrent && (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20">
                                   <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
                                   Current Head
                                 </span>
@@ -254,12 +251,12 @@ export const VersionHistoryDrawer: React.FC<VersionHistoryDrawerProps> = ({
 
                               {/* Source Badge */}
                               {isAI ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
                                   <Sparkles size={10} className="text-amber-500" />
                                   AI Generated
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-muted text-muted-foreground border border-border/60">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-semibold bg-muted text-muted-foreground border border-border/60">
                                   <User size={10} />
                                   Manual
                                 </span>
@@ -287,7 +284,7 @@ export const VersionHistoryDrawer: React.FC<VersionHistoryDrawerProps> = ({
                                   className="w-4 h-4 rounded-full object-cover"
                                 />
                               ) : (
-                                <div className="w-4 h-4 rounded-full bg-muted flex items-center justify-center text-[8px] font-bold">
+                                <div className="w-4 h-4 rounded-full bg-muted flex items-center justify-center text-2xs font-bold">
                                   {item.author?.username?.charAt(0).toUpperCase() || "A"}
                                 </div>
                               )}

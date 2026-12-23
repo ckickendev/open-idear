@@ -89,7 +89,7 @@ const RELATIONSHIP_CONFIGS: Record<
   supports_existing: {
     label: "Supports Existing",
     icon: Link2,
-    className: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/30",
+    className: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30",
   },
   comparison: {
     label: "Comparison",
@@ -171,7 +171,7 @@ export function ContentIdeaCard({
             {isNext && (
               <Badge
                 variant="outline"
-                className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/40 flex items-center gap-1 shadow-2xs"
+                className="text-2xs font-bold uppercase px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/40 flex items-center gap-1 shadow-2xs"
               >
                 <Zap size={11} className="text-amber-500 fill-amber-500" />
                 <span>Next Logical</span>
@@ -181,20 +181,20 @@ export function ContentIdeaCard({
             {/* Pillar vs Supporting Role */}
             <Badge
               variant="outline"
-              className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-md ${
+              className={`text-2xs font-bold uppercase px-1.5 py-0.5 rounded-md ${
                 isPillar
                   ? "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30"
                   : "bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/30"
               }`}
             >
-              {isPillar ? "🏛️ Pillar" : "🧱 Supporting"}
+              {isPillar ? "Pillar" : "Supporting"}
             </Badge>
 
             {/* Content Relationship */}
             {idea.contentRelationship && RELATIONSHIP_CONFIGS[idea.contentRelationship] && (
               <Badge
                 variant="outline"
-                className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md flex items-center gap-1 shadow-2xs ${
+                className={`text-2xs font-semibold px-1.5 py-0.5 rounded-md flex items-center gap-1 shadow-2xs ${
                   RELATIONSHIP_CONFIGS[idea.contentRelationship].className
                 }`}
               >
@@ -209,7 +209,7 @@ export function ContentIdeaCard({
             {/* Content Type */}
             <Badge
               variant="secondary"
-              className="text-[10px] font-medium px-1.5 py-0.5 rounded-md flex items-center gap-1 bg-muted/80 text-foreground"
+              className="text-2xs font-medium px-1.5 py-0.5 rounded-md flex items-center gap-1 bg-muted/80 text-foreground"
             >
               <TypeIcon size={11} className="text-primary" />
               <span>{typeConfig.label}</span>
@@ -218,7 +218,7 @@ export function ContentIdeaCard({
             {/* Difficulty */}
             <Badge
               variant="outline"
-              className={`text-[10px] font-medium px-1.5 py-0.5 rounded-md ${difficultyConfig.className}`}
+              className={`text-2xs font-medium px-1.5 py-0.5 rounded-md ${difficultyConfig.className}`}
             >
               {difficultyConfig.label}
             </Badge>
@@ -305,7 +305,7 @@ export function ContentIdeaCard({
           {/* Duplicate Shield Status */}
           {idea.duplicateRisk?.isDuplicateRisk ? (
             <div
-              className="flex items-center gap-1 text-[10px] text-amber-600 dark:text-amber-400 font-medium truncate max-w-[200px]"
+              className="flex items-center gap-1 text-2xs text-amber-600 dark:text-amber-400 font-medium truncate max-w-[200px]"
               title={idea.duplicateRisk.mitigationNote}
             >
               <AlertCircle size={11} className="flex-shrink-0" />
@@ -314,7 +314,7 @@ export function ContentIdeaCard({
               </span>
             </div>
           ) : (
-            <div className="flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
+            <div className="flex items-center gap-1 text-2xs text-emerald-600 dark:text-emerald-400 font-medium">
               <ShieldCheck size={11} className="flex-shrink-0" />
               <span>0% duplicate risk</span>
             </div>
@@ -329,7 +329,7 @@ export function ContentIdeaCard({
               {SEARCH_INTENT_LABELS[idea.searchIntent] || idea.searchIntent}
             </span>
           </div>
-          <span className="text-[10px] text-muted-foreground/80 font-medium truncate max-w-[140px]">
+          <span className="text-2xs text-muted-foreground/80 font-medium truncate max-w-[140px]">
             {idea.category}
           </span>
         </div>
@@ -341,13 +341,13 @@ export function ContentIdeaCard({
             {idea.keywords.slice(0, 3).map((kw, idx) => (
               <span
                 key={`${kw}-${idx}`}
-                className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-muted/60 text-muted-foreground border border-border/50"
+                className="text-2xs font-medium px-1.5 py-0.5 rounded bg-muted/60 text-muted-foreground border border-border/50"
               >
                 {kw}
               </span>
             ))}
             {idea.keywords.length > 3 && (
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-2xs text-muted-foreground">
                 +{idea.keywords.length - 3}
               </span>
             )}

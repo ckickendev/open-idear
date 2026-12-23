@@ -85,7 +85,7 @@ const AnotherSeries = ({ slug }: { slug: string }) => {
                     {/* Placeholder for image - in production, use Next.js Image component */}
                     <div className="h-full w-full bg-muted"></div>
                   </div>
-                  <h3 className="font-bold text-base mb-2 group-hover:text-blue-600">
+                  <h3 className="font-bold text-base mb-2 group-hover:text-primary">
                     {serie.title}
                   </h3>
                   <p className="text-xs text-muted-foreground">

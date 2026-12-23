@@ -12,7 +12,7 @@
 //  - Reduced-motion compliant.
 // =============================================================================
 
-import React, { useState } from "react";
+import { useState } from "react";
 import type { CodeBlock } from "../types/article.types";
 import { Copy, Check } from "lucide-react";
 

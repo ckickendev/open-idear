@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useMemo, useCallback, useRef } from "react";
+import { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import {
   BadgePlus,
   FileText,
@@ -364,14 +364,14 @@ export default function PostListPanel({
           <Link
             href="/management/content-studio"
             prefetch={false}
-            className="group relative flex items-center justify-between w-full py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-violet-600/15 via-indigo-600/15 to-purple-600/15 hover:from-violet-600/25 hover:via-indigo-600/25 hover:to-purple-600/25 text-violet-700 dark:text-violet-300 border border-violet-500/30 hover:border-violet-500/50 text-xs font-semibold transition-all duration-200 shadow-xs active:scale-[0.97] cursor-pointer"
+            className="group relative flex items-center justify-between w-full py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-violet-600/15 via-blue-600/15 to-purple-600/15 hover:from-violet-600/25 hover:via-blue-600/25 hover:to-purple-600/25 text-violet-700 dark:text-violet-300 border border-violet-500/30 hover:border-violet-500/50 text-xs font-semibold transition-all duration-200 shadow-xs active:scale-[0.97] cursor-pointer"
             title="Open AI Content Studio to generate full articles from ideas & outlines"
           >
             <div className="flex items-center gap-2">
               <Sparkles size={15} className="text-violet-500 animate-pulse" />
               <span>{t("editor.post_list.create_with_ai", "AI Content Studio")}</span>
             </div>
-            <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-md bg-violet-600 text-white shadow-2xs">
+            <span className="text-2xs uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-md bg-violet-600 text-white shadow-2xs">
               AI Writer
             </span>
           </Link>
@@ -392,7 +392,7 @@ export default function PostListPanel({
               className="w-full pl-9 pr-3 py-2 text-xs bg-[var(--color-editor-elevated)] border border-[var(--color-editor-border)] rounded-xl text-[var(--color-editor-text)] placeholder:text-[var(--color-editor-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-editor-accent)]/30 focus:border-[var(--color-editor-accent)]/50 transition-all duration-200"
             />
             {searchQuery && (
-              <button
+              <button aria-label={t("a11y.clear")}
                 onClick={() => setSearchQuery("")}
                 className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded text-[var(--color-editor-muted)] hover:text-[var(--color-editor-text)] cursor-pointer"
               >
@@ -409,7 +409,7 @@ export default function PostListPanel({
               <button
                 key={tab.key}
                 onClick={() => setStatusFilter(tab.key)}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[10px] font-semibold transition-all duration-200 cursor-pointer ${
+                className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-2xs font-semibold transition-all duration-200 cursor-pointer ${
                   statusFilter === tab.key
                     ? "bg-[var(--color-editor-surface)] text-[var(--color-editor-text)] shadow-sm"
                     : "text-[var(--color-editor-muted)] hover:text-[var(--color-editor-secondary)]"
@@ -434,7 +434,7 @@ export default function PostListPanel({
         <div className="flex-1 overflow-y-auto px-4 pb-4">
           <div className="flex items-center gap-2 px-2 mb-2">
             <Clock size={12} className="text-[var(--color-editor-muted)]" />
-            <span className="text-[10px] font-semibold text-[var(--color-editor-muted)] uppercase tracking-wider">
+            <span className="text-2xs font-semibold text-[var(--color-editor-muted)] uppercase tracking-wider">
               {statusFilter === "all"
                 ? t("editor.post_list.recent_section")
                 : statusFilter === "draft"
@@ -504,7 +504,7 @@ export default function PostListPanel({
                         </h4>
                         {/* Status badge */}
                         <span
-                          className={`shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-semibold uppercase tracking-wider ${
+                          className={`shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-2xs font-semibold uppercase tracking-wider ${
                             item.published
                               ? "bg-[var(--color-editor-success)]/12 text-[var(--color-editor-success)]"
                               : "bg-[var(--color-editor-warning)]/12 text-[var(--color-editor-warning)]"
@@ -527,7 +527,7 @@ export default function PostListPanel({
                       )}
 
                       {/* Date */}
-                      <p className="text-[10px] text-[var(--color-editor-muted)] mt-1.5 flex items-center gap-1">
+                      <p className="text-2xs text-[var(--color-editor-muted)] mt-1.5 flex items-center gap-1">
                         <Clock size={9} />
                         {new Date(displayDate).toLocaleDateString(undefined, {
                           month: "short",
@@ -562,7 +562,7 @@ export default function PostListPanel({
 
         {/* Footer */}
         <div className="border-t border-[var(--color-editor-border)] px-4 py-3 flex items-center justify-between">
-          <span className="text-[10px] text-[var(--color-editor-muted)] tabular-nums">
+          <span className="text-2xs text-[var(--color-editor-muted)] tabular-nums">
             {filteredPosts.length} of {counts.all} posts
           </span>
           <Logo className="h-6 opacity-30" />

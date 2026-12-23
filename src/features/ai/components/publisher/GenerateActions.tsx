@@ -65,7 +65,7 @@ export const GenerateActions: React.FC<GenerateActionsProps> = ({
       </button>
 
       {/* Generation Meta Hint */}
-      <div className="flex items-center justify-center gap-1.5 text-[10px] text-muted-foreground pt-0.5">
+      <div className="flex items-center justify-center gap-1.5 text-2xs text-muted-foreground pt-0.5">
         <Clock className="w-3 h-3 text-muted-foreground/80" />
         <span>Estimated turnaround: ~15–30 seconds</span>
       </div>

@@ -3,9 +3,7 @@
 import React, { useState, useCallback } from "react";
 import {
   Sparkles,
-  Loader2,
   X,
-  Download,
   ImagePlus,
   RefreshCw,
   AlertCircle,
@@ -92,7 +90,7 @@ function GeneratedImageCard({
         </div>
 
         {/* AI badge */}
-        <div className="absolute top-2 left-2 flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[var(--color-editor-accent)]/90 text-white text-[9px] font-semibold tracking-wider uppercase backdrop-blur-sm">
+        <div className="absolute top-2 left-2 flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[var(--color-editor-accent)]/90 text-white text-2xs font-semibold tracking-wider uppercase backdrop-blur-sm">
           <Sparkles className="w-2.5 h-2.5" />
           AI
         </div>
@@ -101,7 +99,7 @@ function GeneratedImageCard({
       {/* Footer */}
       <div className="p-2.5 flex flex-col gap-2">
         {revisedPrompt && (
-          <p className="text-[10px] text-[var(--color-editor-secondary)] leading-tight line-clamp-2" title={revisedPrompt}>
+          <p className="text-2xs text-[var(--color-editor-secondary)] leading-tight line-clamp-2" title={revisedPrompt}>
             {revisedPrompt}
           </p>
         )}
@@ -134,7 +132,7 @@ function ImagePreviewOverlay({ url, onClose }: { url: string; onClose: () => voi
       onClick={onClose}
     >
       <div className="relative max-w-4xl max-h-[90vh] w-full" onClick={(e) => e.stopPropagation()}>
-        <button
+        <button aria-label="Close"
           onClick={onClose}
           className="absolute -top-3 -right-3 z-10 p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer transition-all"
         >
@@ -194,7 +192,7 @@ export const AIImageGeneratorView: React.FC<AIImageGeneratorViewProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[var(--color-editor-border)] pb-4">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center shadow-md">
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500 to-blue-600 flex items-center justify-center shadow-md">
               <Wand2 className="w-3.5 h-3.5 text-white" />
             </div>
             <h2 className="text-base font-semibold">AI Image Generator</h2>
@@ -203,7 +201,7 @@ export const AIImageGeneratorView: React.FC<AIImageGeneratorViewProps> = ({
           <div className="flex items-center gap-1.5">
             {/* Provider badge */}
             {generator.lastUsedProviderId && (
-              <span className="text-[10px] text-[var(--color-editor-secondary)] px-2 py-0.5 rounded-full border border-[var(--color-editor-border)]">
+              <span className="text-2xs text-[var(--color-editor-secondary)] px-2 py-0.5 rounded-full border border-[var(--color-editor-border)]">
                 {generator.providers.find(p => p.id === generator.lastUsedProviderId)?.displayName ?? generator.lastUsedProviderId}
               </span>
             )}
@@ -269,7 +267,7 @@ export const AIImageGeneratorView: React.FC<AIImageGeneratorViewProps> = ({
               ))}
             </div>
 
-            <p className="text-[10px] text-[var(--color-editor-secondary)] text-center">
+            <p className="text-2xs text-[var(--color-editor-secondary)] text-center">
               ✓ Saved to your Media Library · AI metadata generating in background
             </p>
           </div>
@@ -280,7 +278,7 @@ export const AIImageGeneratorView: React.FC<AIImageGeneratorViewProps> = ({
           <div className="flex flex-col items-center justify-center py-16 gap-4 animate-[fade-in_0.15s_ease-out]">
             {/* Animated gradient ring */}
             <div className="relative w-16 h-16">
-              <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-violet-500 to-indigo-600 animate-spin opacity-30" />
+              <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-violet-500 to-blue-600 animate-spin opacity-30" />
               <div className="absolute inset-1 rounded-full bg-[var(--color-editor-bg)] flex items-center justify-center">
                 <Wand2 className="w-6 h-6 text-violet-400 animate-pulse" />
               </div>
@@ -318,7 +316,7 @@ export const AIImageGeneratorView: React.FC<AIImageGeneratorViewProps> = ({
 
             {/* Prompt suggestions */}
             <div className="flex flex-col gap-1.5">
-              <p className="text-[10px] font-medium text-[var(--color-editor-secondary)] uppercase tracking-wider">
+              <p className="text-2xs font-medium text-[var(--color-editor-secondary)] uppercase tracking-wider">
                 Quick prompts
               </p>
               <div className="flex flex-col gap-1">
@@ -353,7 +351,7 @@ export const AIImageGeneratorView: React.FC<AIImageGeneratorViewProps> = ({
                         : "border-[var(--color-editor-border)] hover:border-[var(--color-editor-accent)]/40 text-[var(--color-editor-secondary)]"
                     }`}
                   >
-                    <span className="text-[10px] font-semibold">{s.label}</span>
+                    <span className="text-2xs font-semibold">{s.label}</span>
                   </button>
                 ))}
               </div>
@@ -405,7 +403,7 @@ export const AIImageGeneratorView: React.FC<AIImageGeneratorViewProps> = ({
                       onChange={(e) => setCount(Number(e.target.value))}
                       className="w-full accent-[var(--color-editor-accent)] cursor-pointer"
                     />
-                    <div className="flex justify-between text-[10px] text-[var(--color-editor-secondary)]">
+                    <div className="flex justify-between text-2xs text-[var(--color-editor-secondary)]">
                       <span>1</span><span>2</span><span>3</span><span>4</span>
                     </div>
                   </div>
@@ -433,7 +431,7 @@ export const AIImageGeneratorView: React.FC<AIImageGeneratorViewProps> = ({
                         {generator.providers.filter(p => p.available).map((p) => (
                           <span
                             key={p.id}
-                            className={`px-2 py-0.5 rounded-full text-[10px] border ${
+                            className={`px-2 py-0.5 rounded-full text-2xs border ${
                               p.active
                                 ? "border-[var(--color-editor-accent)] text-[var(--color-editor-accent)] bg-[var(--color-editor-accent)]/10"
                                 : "border-[var(--color-editor-border)] text-[var(--color-editor-secondary)]"
@@ -453,7 +451,7 @@ export const AIImageGeneratorView: React.FC<AIImageGeneratorViewProps> = ({
             <button
               onClick={handleGenerate}
               disabled={!prompt.trim() || generator.isGenerating}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-600 text-white hover:from-violet-600 hover:to-indigo-700 transition-all cursor-pointer font-semibold disabled:opacity-50 disabled:cursor-not-allowed text-sm shadow-lg shadow-violet-500/20 active:scale-[0.99]"
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-violet-500 to-blue-600 text-white hover:from-violet-600 hover:to-blue-700 transition-all cursor-pointer font-semibold disabled:opacity-50 disabled:cursor-not-allowed text-sm shadow-lg shadow-violet-500/20 active:scale-[0.99]"
             >
               <Wand2 className="w-4 h-4" />
               Generate {count > 1 ? `${count} Images` : "Image"}

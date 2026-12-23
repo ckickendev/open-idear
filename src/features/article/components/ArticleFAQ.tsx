@@ -15,7 +15,6 @@
 //  - Chevron animation is CSS-driven via the "open" attribute selector.
 // =============================================================================
 
-import React from "react";
 import type { FAQBlock } from "../types/article.types";
 import { ChevronDown } from "lucide-react";
 

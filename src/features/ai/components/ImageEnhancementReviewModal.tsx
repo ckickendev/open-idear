@@ -1,5 +1,6 @@
 "use client";
 
+import { pressable } from "@/lib/a11y";
 import React, { useState } from "react";
 import { Check, X, CheckCheck, Sparkles, Image as ImageIcon, ExternalLink } from "lucide-react";
 import { ResolvedImage } from "../api/ai.api";
@@ -56,7 +57,7 @@ export const ImageEnhancementReviewModal: React.FC<ImageEnhancementReviewModalPr
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-neutral-800 bg-neutral-900/50">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-gradient-to-tr from-violet-600 to-indigo-500 text-white shadow-lg shadow-indigo-500/20">
+            <div className="p-2.5 rounded-xl bg-gradient-to-tr from-violet-600 to-blue-500 text-white shadow-lg shadow-blue-500/20">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
@@ -80,7 +81,7 @@ export const ImageEnhancementReviewModal: React.FC<ImageEnhancementReviewModalPr
             >
               <X className="w-3.5 h-3.5" /> Reject All
             </button>
-            <button
+            <button aria-label="Close"
               onClick={onClose}
               className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors ml-2"
             >
@@ -107,10 +108,10 @@ export const ImageEnhancementReviewModal: React.FC<ImageEnhancementReviewModalPr
                 return (
                   <div
                     key={img.id}
-                    onClick={() => toggleSelect(img.id)}
+                    {...pressable(() => toggleSelect(img.id))}
                     className={`group relative flex flex-col rounded-xl border p-4 cursor-pointer transition-all duration-200 ${
                       isSelected
-                        ? "bg-indigo-950/20 border-indigo-500/50 shadow-md shadow-indigo-500/5"
+                        ? "bg-blue-950/20 border-blue-500/50 shadow-md shadow-blue-500/5"
                         : "bg-neutral-900/60 border-neutral-800 hover:border-neutral-700 opacity-70"
                     }`}
                   >
@@ -123,7 +124,7 @@ export const ImageEnhancementReviewModal: React.FC<ImageEnhancementReviewModalPr
                       <div
                         className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all ${
                           isSelected
-                            ? "bg-indigo-600 text-white shadow-sm shadow-indigo-500/50"
+                            ? "bg-primary text-primary-foreground shadow-sm"
                             : "bg-neutral-800 text-neutral-500 border border-neutral-700"
                         }`}
                       >
@@ -139,7 +140,7 @@ export const ImageEnhancementReviewModal: React.FC<ImageEnhancementReviewModalPr
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         loading="lazy"
                       />
-                      <div className="absolute top-2 right-2 px-2 py-0.5 rounded text-[10px] font-semibold tracking-wide uppercase bg-black/60 backdrop-blur-md text-neutral-300 border border-white/10">
+                      <div className="absolute top-2 right-2 px-2 py-0.5 rounded text-2xs font-semibold tracking-wide uppercase bg-black/60 backdrop-blur-md text-neutral-300 border border-white/10">
                         {img.provider}
                       </div>
                     </div>
@@ -154,7 +155,7 @@ export const ImageEnhancementReviewModal: React.FC<ImageEnhancementReviewModalPr
                         target="_blank"
                         rel="noreferrer"
                         onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1 text-[11px] text-indigo-400 hover:text-indigo-300 truncate"
+                        className="inline-flex items-center gap-1 text-[11px] text-blue-400 hover:text-blue-300 truncate"
                       >
                         <ExternalLink className="w-3 h-3" /> View original asset
                       </a>
@@ -169,7 +170,7 @@ export const ImageEnhancementReviewModal: React.FC<ImageEnhancementReviewModalPr
         {/* Footer */}
         <div className="flex items-center justify-between px-6 py-4 border-t border-neutral-800 bg-neutral-900/80">
           <span className="text-xs text-neutral-400 font-medium">
-            Selected: <strong className="text-indigo-400 font-semibold">{selectedIds.size}</strong> of {resolvedImages.length} images
+            Selected: <strong className="text-blue-400 font-semibold">{selectedIds.size}</strong> of {resolvedImages.length} images
           </span>
 
           <div className="flex items-center gap-3">
@@ -183,7 +184,7 @@ export const ImageEnhancementReviewModal: React.FC<ImageEnhancementReviewModalPr
             <button
               onClick={handleConfirm}
               disabled={isLoading}
-              className="flex items-center gap-2 px-5 py-2 text-xs font-semibold rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white shadow-lg shadow-indigo-500/25 transition-all disabled:opacity-50"
+              className="flex items-center gap-2 px-5 py-2 text-xs font-semibold rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 text-white shadow-lg shadow-blue-500/25 transition-all disabled:opacity-50"
             >
               <Sparkles className="w-4 h-4" /> Apply Selected Images
             </button>

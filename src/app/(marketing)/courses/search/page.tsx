@@ -1,10 +1,11 @@
 "use client";
 
 import { ENV } from "@/api/const";
-import React, { useEffect, useState, Suspense } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import axios from "axios";
 import Link from "next/link";
+import { useTranslation } from "@/app/hook/useTranslation";
 import { CourseCardSkeleton, SearchResultSkeleton } from "@/components/ui/Skeletons";
 import {
   Search,
@@ -35,6 +36,8 @@ type Course = {
   instructor: { name: string; avatar: string };
   status: string;
   category?: string;
+  averageRating?: number;
+  ratingCount?: number;
 };
 
 const CATEGORIES = [
@@ -49,12 +52,13 @@ const CATEGORIES = [
 ];
 
 const PRICE_RANGES = [
-  { id: "free", label: "Free" },
-  { id: "under500", label: "Under 500,000 VND" },
-  { id: "above500", label: "Above 500,000 VND" },
+  { id: "free" },
+  { id: "under500" },
+  { id: "above500" },
 ];
 
 const SearchResultsContent = () => {
+  const { t } = useTranslation();
   const searchParams = useSearchParams();
   const router = useRouter();
   const query = searchParams.get("q") || "";
@@ -165,7 +169,7 @@ const SearchResultsContent = () => {
   };
 
   return (
-    <div className="bg-background min-h-screen pt-20">
+    <div className="bg-background min-h-screen">
       {/* Search Header */}
       <div className="bg-muted/30 border-b">
         <div className="max-w-7xl mx-auto px-4 py-8">
@@ -180,16 +184,14 @@ const SearchResultsContent = () => {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-                placeholder="Search courses..."
-                className="w-full pl-12 pr-4 py-4 rounded-2xl border border-border focus:outline-none focus:ring-2 focus:ring-blue-500 bg-background shadow-sm transition-all"
+                aria-label={t("courseSearch.placeholder")}
+                placeholder={t("courseSearch.placeholder")}
+                className="w-full pl-12 pr-4 py-4 rounded-2xl border border-border focus:outline-none focus:ring-2 focus:ring-primary bg-background shadow-sm transition-all"
               />
             </div>
             <div className="flex items-center gap-4">
               <span className="text-muted-foreground font-medium whitespace-nowrap">
-                <span className="text-foreground font-bold">
-                  {filteredCourses?.length ?? 0}
-                </span>{" "}
-                results for &quot;{query}&quot;
+                {!isLoading && t("courseSearch.found", { count: filteredCourses.length })}
               </span>
             </div>
           </div>
@@ -203,7 +205,7 @@ const SearchResultsContent = () => {
             onClick={() => setIsSidebarOpen(true)}
             className="lg:hidden flex items-center justify-center gap-2 bg-background border border-border p-4 rounded-xl font-bold text-foreground/80 shadow-sm"
           >
-            <Filter size={18} /> Filter Results
+            <Filter size={18} /> {t("courseSearch.filterResults")}
           </button>
 
           {/* Sidebar Filters */}
@@ -213,9 +215,9 @@ const SearchResultsContent = () => {
             <div className="lg:sticky lg:top-24 h-full overflow-y-auto lg:overflow-visible">
               <div className="flex items-center justify-between p-6 lg:p-0 mb-8 border-b lg:border-0">
                 <h3 className="text-xl font-bold text-foreground flex items-center gap-2">
-                  <Filter size={20} className="text-blue-600" /> Filters
+                  <Filter size={20} className="text-primary" /> {t("courseSearch.filters")}
                 </h3>
-                <button
+                <button aria-label={t("a11y.close")}
                   onClick={() => setIsSidebarOpen(false)}
                   className="lg:hidden text-muted-foreground"
                 >
@@ -226,13 +228,13 @@ const SearchResultsContent = () => {
               {/* Categories Filter */}
               <div className="px-6 lg:px-0 mb-10">
                 <h4 className="font-bold text-foreground mb-6 flex items-center justify-between">
-                  Categories
+                  {t("courseSearch.categories")}
                   {selectedCategories.length > 0 && (
                     <button
                       onClick={() => setSelectedCategories([])}
-                      className="text-xs text-blue-600 hover:underline"
+                      className="text-xs text-primary hover:underline"
                     >
-                      Clear
+                      {t("courseSearch.clear")}
                     </button>
                   )}
                 </h4>
@@ -245,17 +247,17 @@ const SearchResultsContent = () => {
                       <div className="relative flex items-center">
                         <input
                           type="checkbox"
-                          className="peer hidden"
+                          className="peer sr-only"
                           checked={selectedCategories.includes(cat.id)}
                           onChange={() => toggleCategory(cat.id)}
                         />
-                        <div className="w-5 h-5 border-2 border-border rounded group-hover:border-blue-500 peer-checked:bg-blue-600 peer-checked:border-blue-600 transition-all flex items-center justify-center">
+                        <div className="w-5 h-5 border-2 border-border rounded group-hover:border-primary peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-checked:border-primary transition-all flex items-center justify-center">
                           <div className="w-2.5 h-2.5 bg-background rounded-sm opacity-0 peer-checked:opacity-100 transition-opacity"></div>
                         </div>
                       </div>
                       <cat.icon size={18} className="text-muted-foreground" />
-                      <span className="text-sm text-muted-foreground font-medium group-hover:text-blue-600 transition-colors">
-                        {cat.label}
+                      <span className="text-sm text-muted-foreground font-medium group-hover:text-primary transition-colors">
+                        {t(`courseSearch.${cat.id}`)}
                       </span>
                     </label>
                   ))}
@@ -265,13 +267,13 @@ const SearchResultsContent = () => {
               {/* Price Filter */}
               <div className="px-6 lg:px-0 mb-10">
                 <h4 className="font-bold text-foreground mb-6 flex items-center justify-between">
-                  Price
+                  {t("courseSearch.price")}
                   {selectedPrices.length > 0 && (
                     <button
                       onClick={() => setSelectedPrices([])}
-                      className="text-xs text-blue-600 hover:underline"
+                      className="text-xs text-primary hover:underline"
                     >
-                      Clear
+                      {t("courseSearch.clear")}
                     </button>
                   )}
                 </h4>
@@ -284,16 +286,16 @@ const SearchResultsContent = () => {
                       <div className="relative flex items-center">
                         <input
                           type="checkbox"
-                          className="peer hidden"
+                          className="peer sr-only"
                           checked={selectedPrices.includes(price.id)}
                           onChange={() => togglePrice(price.id)}
                         />
-                        <div className="w-5 h-5 border-2 border-border rounded group-hover:border-blue-500 peer-checked:bg-blue-600 peer-checked:border-blue-600 transition-all flex items-center justify-center">
+                        <div className="w-5 h-5 border-2 border-border rounded group-hover:border-primary peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-checked:border-primary transition-all flex items-center justify-center">
                           <div className="w-2.5 h-2.5 bg-background rounded-sm opacity-0 peer-checked:opacity-100 transition-opacity"></div>
                         </div>
                       </div>
-                      <span className="text-sm text-muted-foreground font-medium group-hover:text-blue-600 transition-colors">
-                        {price.label}
+                      <span className="text-sm text-muted-foreground font-medium group-hover:text-primary transition-colors">
+                        {t(`courseSearch.${price.id}`)}
                       </span>
                     </label>
                   ))}
@@ -302,29 +304,29 @@ const SearchResultsContent = () => {
 
               <button
                 onClick={clearFilters}
-                className="w-full py-4 border-2 border-dashed border-border text-muted-foreground font-bold rounded-2xl hover:border-red-500 hover:text-red-500 text-xs transition-all text-sm mb-12"
+                className="w-full py-4 border-2 border-dashed border-border text-muted-foreground font-bold rounded-2xl hover:border-red-500 hover:text-red-500 transition-all text-sm mb-12"
               >
-                Reset All Filters
+                {t("courseSearch.reset")}
               </button>
             </div>
           </aside>
 
           {/* Results Grid */}
-          <main className="flex-1">
+          <div className="flex-1">
             <div className="flex items-center justify-between mb-8 pb-6 border-b border-border">
-              <h2 className="text-2xl font-extrabold text-foreground">
-                {query ? `Search results for "${query}"` : "All Courses"}
-              </h2>
+              <h1 className="text-2xl font-extrabold text-foreground">
+                {query ? t("courseSearch.resultsFor", { query }) : t("courseSearch.all")}
+              </h1>
               <div className="flex items-center gap-2 bg-muted/30 p-1 rounded-xl border border-border">
-                <button
+                <button aria-label={t("a11y.gridView")}
                   onClick={() => setViewMode("grid")}
-                  className={`p-2 rounded-lg transition-all ${viewMode === "grid" ? "bg-background text-blue-600 shadow-sm" : "text-muted-foreground hover:text-muted-foreground"}`}
+                  className={`p-2 rounded-lg transition-all ${viewMode === "grid" ? "bg-background text-primary shadow-sm" : "text-muted-foreground hover:text-muted-foreground"}`}
                 >
                   <Grid size={20} />
                 </button>
-                <button
+                <button aria-label={t("a11y.listView")}
                   onClick={() => setViewMode("list")}
-                  className={`p-2 rounded-lg transition-all ${viewMode === "list" ? "bg-background text-blue-600 shadow-sm" : "text-muted-foreground hover:text-muted-foreground"}`}
+                  className={`p-2 rounded-lg transition-all ${viewMode === "list" ? "bg-background text-primary shadow-sm" : "text-muted-foreground hover:text-muted-foreground"}`}
                 >
                   <List size={20} />
                 </button>
@@ -372,44 +374,34 @@ const SearchResultsContent = () => {
                         alt={course.title}
                         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                       />
-                      <div className="absolute top-4 left-4">
-                        <div className="flex items-center gap-1.5 text-white/90 text-[10px] font-bold bg-background/40 backdrop-blur-md px-2.5 py-1.5 rounded-full border border-white/20 uppercase tracking-wider">
-                          {course.price === 0 ? "Popular" : "Bestseller"}
-                        </div>
-                      </div>
                     </div>
                     <div className={`p-6 flex flex-col flex-1`}>
                       <h3
-                        className={`font-bold text-foreground mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors ${viewMode === "list" ? "text-lg" : "text-xl"}`}
+                        className={`font-bold text-foreground mb-2 line-clamp-2 group-hover:text-primary transition-colors ${viewMode === "list" ? "text-lg" : "text-xl"}`}
                       >
                         {course.title}
                       </h3>
                       <div className="flex items-center gap-2 mb-4">
                         <div className="w-8 h-8 rounded-full bg-muted">
-                          <img
-                            src={course.instructor?.avatar}
-                            className="w-full h-full rounded-full object-cover"
-                          />
+                          {course.instructor?.avatar && (
+                            <img src={course.instructor.avatar} alt="" className="w-full h-full rounded-full object-cover" />
+                          )}
                         </div>
                         <div className="text-sm text-muted-foreground font-medium">
                           {course.instructor?.name}
                         </div>
                       </div>
-                      <div className="flex items-center gap-1 text-yellow-500 mb-4">
-                        <Star size={14} fill="currentColor" />
-                        <Star size={14} fill="currentColor" />
-                        <Star size={14} fill="currentColor" />
-                        <Star size={14} fill="currentColor" />
-                        <Star size={14} fill="currentColor" />
-                        <span className="text-xs text-muted-foreground font-bold ml-1">
-                          (4.9)
-                        </span>
-                      </div>
+                      {Boolean(course.averageRating && course.ratingCount) && (
+                        <div className="flex items-center gap-1 mb-4 text-xs font-bold text-muted-foreground">
+                          <Star size={14} fill="currentColor" className="text-amber-500" />
+                          {course.averageRating?.toFixed(1)} ({course.ratingCount})
+                        </div>
+                      )}
                       <div className="mt-auto flex items-center justify-between pt-4 border-t border-border">
                         <div>
                           {course.price === 0 ? (
                             <div className="text-xl font-black text-foreground">
-                              FREE
+                              {t("courseSearch.free")}
                             </div>
                           ) : course.discountPrice &&
                             course.discountPrice > 0 ? (
@@ -427,7 +419,7 @@ const SearchResultsContent = () => {
                             </div>
                           )}
                         </div>
-                        <div className="bg-blue-50 text-blue-600 p-2 rounded-lg group-hover:bg-blue-600 group-hover:text-white transition-all">
+                        <div className="bg-primary/10 text-primary p-2 rounded-lg group-hover:bg-primary group-hover:text-primary-foreground transition-all">
                           <ArrowRight size={18} />
                         </div>
                       </div>
@@ -441,20 +433,20 @@ const SearchResultsContent = () => {
                   <Search className="text-muted-foreground/70" size={32} />
                 </div>
                 <h3 className="text-2xl font-bold text-foreground mb-2">
-                  No results found
+                  {t("courseSearch.none")}
                 </h3>
                 <p className="text-muted-foreground mb-8 max-w-sm mx-auto">
-                  Try adjusting your search terms or clearing filters to find what you are looking for.
+                  {t("courseSearch.noneHint")}
                 </p>
                 <button
                   onClick={clearFilters}
-                  className="bg-blue-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-200"
+                  className="bg-primary text-primary-foreground px-8 py-3 rounded-xl font-bold hover:bg-primary/90 transition-all shadow-md"
                 >
-                  Explore All Courses
+                  {t("courseSearch.showAll")}
                 </button>
               </div>
             )}
-          </main>
+          </div>
         </div>
       </div>
     </div>

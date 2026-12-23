@@ -93,6 +93,8 @@ export const aiApi = {
       additionalInstructions?: string;
       language?: string;
       userPreference?: string;
+      /** Adds a `stage: "editing"` event and an `edit` event with the edited article */
+      enableEditorPass?: boolean;
       model?: string;
     },
     signal?: AbortSignal

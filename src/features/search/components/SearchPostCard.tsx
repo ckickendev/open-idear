@@ -1,9 +1,10 @@
 "use client";
 
+import { useTranslation } from "@/app/hook/useTranslation";
 import React from "react";
 import Link from "next/link";
 import { SearchPostItem } from "../types/search.types";
-import { Clock, Eye, FileText, User } from "lucide-react";
+import { Clock, Eye, FileText } from "lucide-react";
 import { HighlightedText } from "./HighlightedText";
 
 interface SearchPostCardProps {
@@ -17,8 +18,9 @@ export const SearchPostCard: React.FC<SearchPostCardProps> = ({
   viewMode = "grid",
   searchQuery,
 }) => {
+  const { t, lang } = useTranslation();
   const formattedDate = post.createdAt
-    ? new Date(post.createdAt).toLocaleDateString("vi-VN", {
+    ? new Date(post.createdAt).toLocaleDateString(lang === "vi" ? "vi-VN" : "en-US", {
         day: "numeric",
         month: "short",
         year: "numeric",
@@ -39,12 +41,12 @@ export const SearchPostCard: React.FC<SearchPostCardProps> = ({
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-emerald-900/40 via-teal-900/40 to-zinc-900 text-muted-foreground">
+            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/10 to-primary/20 text-primary">
               <FileText className="w-10 h-10 opacity-50" />
             </div>
           )}
-          <span className="absolute top-2 left-2 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-500 text-white shadow-sm">
-            Bài viết
+          <span className="absolute top-2 left-2 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-black/70 text-white shadow-sm">
+            {t("searchUi.post")}
           </span>
         </div>
 
@@ -86,7 +88,7 @@ export const SearchPostCard: React.FC<SearchPostCardProps> = ({
                   className="w-5 h-5 rounded-full object-cover"
                 />
               ) : (
-                <div className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] flex items-center justify-center font-bold">
+                <div className="w-5 h-5 rounded-full bg-primary/20 text-primary text-2xs flex items-center justify-center font-bold">
                   {post.author.name.charAt(0).toUpperCase()}
                 </div>
               )}
@@ -98,7 +100,7 @@ export const SearchPostCard: React.FC<SearchPostCardProps> = ({
             <div className="flex items-center gap-3 text-xs text-muted-foreground">
               <div className="flex items-center gap-1">
                 <Clock size={12} />
-                <span>{post.readtime} phút đọc</span>
+                <span>{post.readtime} {t("searchUi.minRead")}</span>
               </div>
               {post.views > 0 && (
                 <div className="hidden sm:flex items-center gap-1">
@@ -127,12 +129,12 @@ export const SearchPostCard: React.FC<SearchPostCardProps> = ({
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-emerald-900/40 via-teal-900/40 to-zinc-900 text-muted-foreground">
+          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/10 to-primary/20 text-primary">
             <FileText className="w-12 h-12 opacity-50" />
           </div>
         )}
-        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md text-[11px] font-bold bg-amber-500 text-white shadow-md backdrop-blur-sm">
-          Bài viết
+        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md text-[11px] font-bold bg-black/70 text-white shadow-md backdrop-blur-sm">
+          {t("searchUi.post")}
         </span>
       </div>
 
@@ -140,12 +142,12 @@ export const SearchPostCard: React.FC<SearchPostCardProps> = ({
         <div>
           <div className="flex items-center gap-2 mb-2 flex-wrap">
             {post.category && (
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-secondary text-secondary-foreground">
+              <span className="px-2 py-0.5 rounded-md text-2xs font-semibold bg-secondary text-secondary-foreground">
                 {post.category.name}
               </span>
             )}
             {formattedDate && (
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-2xs text-muted-foreground">
                 {formattedDate}
               </span>
             )}
@@ -174,7 +176,7 @@ export const SearchPostCard: React.FC<SearchPostCardProps> = ({
                 className="w-5 h-5 rounded-full object-cover"
               />
             ) : (
-              <div className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] flex items-center justify-center font-bold">
+              <div className="w-5 h-5 rounded-full bg-primary/20 text-primary text-2xs flex items-center justify-center font-bold">
                 {post.author.name.charAt(0).toUpperCase()}
               </div>
             )}
@@ -185,7 +187,7 @@ export const SearchPostCard: React.FC<SearchPostCardProps> = ({
 
           <div className="flex items-center gap-1 shrink-0">
             <Clock size={12} />
-            <span>{post.readtime}m</span>
+            <span>{post.readtime} {t("searchUi.minRead")}</span>
           </div>
         </div>
       </div>

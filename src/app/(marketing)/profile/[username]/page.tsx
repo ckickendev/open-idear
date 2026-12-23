@@ -1,8 +1,7 @@
 "use client";
 import { ENV } from "@/api/const";
-import React, { useEffect, useState, use } from "react";
-import Link from "next/link";
-import { SquarePen, BookOpen, Clock } from "lucide-react";
+import { useEffect, useState, use } from "react";
+import { SquarePen, BookOpen } from "lucide-react";
 import axios from "axios";
 import { getHeadersToken } from "@/lib/api/axios";
 import PostElement from "../PostElement";
@@ -105,7 +104,7 @@ export default function PublicProfileOverview({
             icon={<SquarePen size={20} />}
             value={posts.length}
             label="Published Posts"
-            accentColor="from-indigo-500 to-blue-500"
+            accentColor="from-blue-500 to-blue-500"
           />
           <StatCard
             icon={<BookOpen size={20} />}

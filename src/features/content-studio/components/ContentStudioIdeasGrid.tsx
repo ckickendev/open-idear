@@ -5,14 +5,12 @@
 //  src/features/content-studio/components/ContentStudioIdeasGrid.tsx
 // =============================================================================
 
-import React, { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import {
-  Sparkles,
   RefreshCw,
   CheckCheck,
   XCircle,
   ArrowRight,
-  Filter,
   Search,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";

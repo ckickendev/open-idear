@@ -129,7 +129,7 @@ function MediaGridItemComponent({
       {(media.aiStatus === "pending" || media.aiStatus === "processing") && (
         <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px] flex flex-col items-center justify-center text-white z-10">
           <Loader2 size={24} className="animate-spin text-white mb-1.5" />
-          <span className="text-[10px] font-medium tracking-wide">AI Generating...</span>
+          <span className="text-2xs font-medium tracking-wide">AI Generating...</span>
         </div>
       )}
 
@@ -137,8 +137,8 @@ function MediaGridItemComponent({
       {media.aiStatus === "failed" && (
         <div className="absolute inset-0 bg-rose-950/70 backdrop-blur-[1px] flex flex-col items-center justify-center text-rose-100 z-10 p-2 text-center" title={media.aiError || "Generation failed"}>
           <AlertCircle size={20} className="text-rose-400 mb-1" />
-          <span className="text-[10px] font-semibold uppercase tracking-wider mb-0.5">AI Failed</span>
-          <span className="text-[9px] line-clamp-2 opacity-80 leading-snug">{media.aiError || "Unknown error"}</span>
+          <span className="text-2xs font-semibold uppercase tracking-wider mb-0.5">AI Failed</span>
+          <span className="text-2xs line-clamp-2 opacity-80 leading-snug">{media.aiError || "Unknown error"}</span>
         </div>
       )}
 
@@ -176,7 +176,7 @@ function MediaGridItemComponent({
         <p className="text-[11px] text-white truncate font-medium">
           {media.originalFilename}
         </p>
-        <p className="text-[10px] text-white/70">
+        <p className="text-2xs text-white/70">
           {fileSizeLabel}
           {media.dimensions
             ? ` · ${media.dimensions.width}×${media.dimensions.height}`
@@ -185,7 +185,7 @@ function MediaGridItemComponent({
       </div>
 
       {/* More menu trigger (only on hover) */}
-      <button
+      <button aria-label="More actions"
         type="button"
         className="absolute top-2 right-2 p-1 rounded-full bg-background/80 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-background"
         onClick={(e) => {

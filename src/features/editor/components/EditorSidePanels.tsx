@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import dynamic from "next/dynamic";
 import type { Editor } from "@tiptap/react";
 import type { ContentMetrics } from "@/features/seo/types/seo.types";

@@ -105,7 +105,7 @@ export function ContentStudioInputCard({
 
   return (
     <Card className="border border-border/80 bg-card shadow-sm hover:shadow-md transition-shadow">
-      <CardContent className="p-5 sm:p-7 space-y-6">
+      <CardContent className="p-5 pt-5 sm:p-7 sm:pt-7 md:p-7 md:pt-7 space-y-6">
         {/* Main Prompt Label & Input */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
@@ -116,7 +116,7 @@ export function ContentStudioInputCard({
               <span>What do you want to write about?</span>
             </label>
             <span className="text-[11px] text-muted-foreground hidden sm:inline-block">
-              Press <kbd className="px-1.5 py-0.5 text-[10px] bg-muted rounded border border-border">⌘ + Enter</kbd> to generate
+              Press <kbd className="px-1.5 py-0.5 text-2xs bg-muted rounded border border-border">⌘ + Enter</kbd> to generate
             </span>
           </div>
 
@@ -153,7 +153,7 @@ export function ContentStudioInputCard({
         {/* Controls Grid */}
         <div className="pt-2 border-t border-border/60 grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
           {/* Content Goal Selector */}
-          <div className="md:col-span-6 space-y-2">
+          <div className="md:col-span-12 space-y-2">
             <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
               <SlidersHorizontal size={13} />
               Content Goal
@@ -169,14 +169,14 @@ export function ContentStudioInputCard({
                     onClick={() => setContentGoal(option.value)}
                     disabled={isGenerating}
                     title={option.description}
-                    className={`flex flex-col items-center justify-center text-center p-2.5 rounded-xl border text-xs font-medium transition-all ${
+                    className={`flex min-h-16 flex-col items-center justify-center text-center p-2.5 rounded-xl border text-xs font-medium transition-all ${
                       isSelected
                         ? "bg-primary/10 text-primary border-primary ring-1 ring-primary shadow-xs font-semibold"
                         : "bg-background text-muted-foreground hover:text-foreground hover:bg-muted/50 border-border/80"
                     }`}
                   >
                     <Icon size={16} className={`mb-1 ${isSelected ? "text-primary" : "text-muted-foreground"}`} />
-                    <span className="truncate w-full">{option.label}</span>
+                    <span className="w-full leading-snug">{option.label}</span>
                   </button>
                 );
               })}
@@ -184,7 +184,7 @@ export function ContentStudioInputCard({
           </div>
 
           {/* Number of Ideas Selector */}
-          <div className="md:col-span-3 space-y-2">
+          <div className="md:col-span-6 space-y-2">
             <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
               Number of ideas
             </span>
@@ -211,7 +211,7 @@ export function ContentStudioInputCard({
           </div>
 
           {/* Target Language Selector */}
-          <div className="md:col-span-3 space-y-2">
+          <div className="md:col-span-6 space-y-2">
             <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
               Article Language
             </span>
@@ -263,7 +263,7 @@ export function ContentStudioInputCard({
             ) : (
               <>
                 <Sparkles size={16} className="mr-2" />
-                <span>✨ Generate Ideas</span>
+                <span>Generate Ideas</span>
               </>
             )}
           </Button>

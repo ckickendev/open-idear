@@ -1,5 +1,6 @@
 "use client";
 
+import { pressable } from "@/lib/a11y";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signUpSchema } from "./authentication";
@@ -60,7 +61,7 @@ export const SignUp = ({
     <>
       <button
         type="button"
-        className="text-muted-foreground bg-transparent hover:bg-muted hover:text-foreground rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center cursor-pointer dark:hover:bg-accent dark:hover:text-white"
+        className="absolute top-3 right-3 inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         data-modal-hide="static-modal"
         onClick={() => setIsAuthenFromDisplay(0)}
       >
@@ -79,7 +80,7 @@ export const SignUp = ({
             d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
           />
         </svg>
-        {/* <span className="sr-only">Close modal</span> */}
+        <span className="sr-only">{t("a11y.close")}</span>
       </button>
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <div className="text-center">
@@ -87,11 +88,11 @@ export const SignUp = ({
             <Image
               src="/logo.png"
               alt="open-idear logo image"
-              width={152}
-              height={100}
+              width={106}
+              height={70}
             />
           </div>
-          {/* <h1 className="text-2xl font-semibold text-blue-600 flex items-center justify-center">
+          {/* <h1 className="text-2xl font-semibold text-primary flex items-center justify-center">
  <span className="text-3xl font-bold">Open</span>
  Trash
  </h1> */}
@@ -100,16 +101,16 @@ export const SignUp = ({
           </p>
         </div>
 
-        <h2 className="mt-6 text-center text-3xl font-extrabold text-foreground">
+        <h2 className="mt-3 text-center text-2xl font-bold tracking-tight text-foreground">
           {t("component.authen.signUp.title")}
         </h2>
       </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-background py-8 px-4 shadow sm:rounded-lg sm:px-10">
+      <div className="mt-6 w-full sm:mx-auto sm:w-full sm:max-w-md">
+        <div>
           <form
             onSubmit={handleSubmit(onSubmit)}
-            className="space-y-6"
+            className="space-y-4"
             action="#"
             method="POST"
           >
@@ -126,12 +127,12 @@ export const SignUp = ({
                   type="email"
                   autoComplete="email"
                   required
-                  className="appearance-none rounded-md relative block w-full px-3 py-2 border border-border placeholder-gray-500 text-foreground focus:outline-none focus:ring-ring focus:border-primary focus:z-10 sm:text-sm"
+                  className="block w-full h-11 rounded-lg border border-input bg-background px-3 text-base text-foreground placeholder:text-muted-foreground transition-colors focus:outline-none focus:border-ring focus:ring-[3px] focus:ring-ring/30 sm:text-sm"
                   placeholder={t("component.authen.signUp.email_placeholder")}
                   {...register("email")}
                 />
                 {errors.email && (
-                  <p className="text-red-500 text-xs">{errors.email.message}</p>
+                  <p role="alert" className="mt-1.5 text-xs text-destructive">{errors.email.message}</p>
                 )}
               </div>
             </div>
@@ -148,12 +149,12 @@ export const SignUp = ({
                   type="text"
                   autoComplete="username"
                   required
-                  className="appearance-none rounded-md relative block w-full px-3 py-2 border border-border placeholder-gray-500 text-foreground focus:outline-none focus:ring-ring focus:border-primary focus:z-10 sm:text-sm"
-                  placeholder={t("component.authen.signUp.email_placeholder")}
+                  className="block w-full h-11 rounded-lg border border-input bg-background px-3 text-base text-foreground placeholder:text-muted-foreground transition-colors focus:outline-none focus:border-ring focus:ring-[3px] focus:ring-ring/30 sm:text-sm"
+                  placeholder={t("component.authen.signUp.username_placeholder")}
                   {...register("username")}
                 />
                 {errors.username && (
-                  <p className="text-red-500 text-xs">
+                  <p role="alert" className="mt-1.5 text-xs text-destructive">
                     {errors.username.message}
                   </p>
                 )}
@@ -170,16 +171,16 @@ export const SignUp = ({
                 <input
                   id="password"
                   type="password"
-                  autoComplete="current-password"
+                  autoComplete="new-password"
                   required
-                  className="appearance-none rounded-md relative block w-full px-3 py-2 border border-border placeholder-gray-500 text-foreground focus:outline-none focus:ring-ring focus:border-primary focus:z-10 sm:text-sm"
+                  className="block w-full h-11 rounded-lg border border-input bg-background px-3 text-base text-foreground placeholder:text-muted-foreground transition-colors focus:outline-none focus:border-ring focus:ring-[3px] focus:ring-ring/30 sm:text-sm"
                   placeholder={t(
                     "component.authen.signUp.password_placeholder",
                   )}
                   {...register("password")}
                 />
                 {errors.password && (
-                  <p className="text-red-500 text-xs">
+                  <p role="alert" className="mt-1.5 text-xs text-destructive">
                     {errors.password.message}
                   </p>
                 )}
@@ -196,9 +197,9 @@ export const SignUp = ({
                 <input
                   id="re-password"
                   type="password"
-                  autoComplete="re-password"
+                  autoComplete="new-password"
                   required
-                  className="appearance-none rounded-md relative block w-full px-3 py-2 border border-border placeholder-gray-500 text-foreground focus:outline-none focus:ring-ring focus:border-primary focus:z-10 sm:text-sm"
+                  className="block w-full h-11 rounded-lg border border-input bg-background px-3 text-base text-foreground placeholder:text-muted-foreground transition-colors focus:outline-none focus:border-ring focus:ring-[3px] focus:ring-ring/30 sm:text-sm"
                   placeholder={t(
                     "component.authen.signUp.confirm_password_placeholder",
                   )}
@@ -206,11 +207,11 @@ export const SignUp = ({
                 />
               </div>
             </div>
-            {errorSv && <p className="text-red-500 text-xs">{errorSv}</p>}
+            {errorSv && <p role="alert" className="mt-1.5 text-xs text-destructive">{errorSv}</p>}
             <div>
               <button
                 type="submit"
-                className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring"
+                className="flex h-11 w-full items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 {t("component.authen.signUp.su")}
               </button>
@@ -221,8 +222,8 @@ export const SignUp = ({
               <p className="text-muted-foreground text-sm">
                 {t("component.authen.signUp.have_account")}
                 <span
-                  onClick={() => setAuthenState(1)}
-                  className="text-blue-500 font-medium hover:underline cursor-pointer"
+                  {...pressable(() => setAuthenState(1))}
+                  className="ml-1 text-primary font-medium hover:underline cursor-pointer"
                 >
                   {t("component.authen.signUp.lg_now")}
                 </span>

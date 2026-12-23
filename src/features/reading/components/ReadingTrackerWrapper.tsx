@@ -10,7 +10,6 @@
 //  - Mounts ResumeReadingToast to present one-click resume capability.
 // =============================================================================
 
-import React from "react";
 import { useReadingTracker } from "../hooks/useReadingTracker";
 import ResumeReadingToast from "./ResumeReadingToast";
 

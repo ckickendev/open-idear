@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { ENV } from "@/api/const";
 import HotPost from "@/features/ideas/components/hot_post/HotPost";
 import CommentSection from "@/app/(marketing)/post/[slug]/CommentSection";
 import PostSidebarActions from "@/app/(marketing)/post/[slug]/PostSideBarActions";

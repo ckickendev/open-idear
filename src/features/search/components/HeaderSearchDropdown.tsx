@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "@/app/hook/useTranslation";
 import React, { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -30,6 +31,7 @@ export const HeaderSearchDropdown: React.FC<HeaderSearchDropdownProps> = ({
   onClose,
   onSelect,
 }) => {
+  const { t } = useTranslation();
   const router = useRouter();
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [data, setData] = useState<GlobalSearchResult | null>(null);
@@ -115,16 +117,16 @@ export const HeaderSearchDropdown: React.FC<HeaderSearchDropdownProps> = ({
       {isLoading ? (
         <div className="flex items-center justify-center gap-2 py-8 text-xs text-muted-foreground">
           <Loader2 size={16} className="animate-spin text-primary" />
-          <span>Đang tìm kiếm khóa học & bài viết…</span>
+          <span>{t("searchUi.searching")}</span>
         </div>
       ) : totalCount === 0 ? (
         /* Empty State */
         <div className="p-6 text-center">
           <p className="text-xs font-semibold text-foreground mb-1">
-            Không tìm thấy kết quả
+            {t("searchUi.emptyTitle")}
           </p>
           <p className="text-[11px] text-muted-foreground mb-3">
-            Không có khóa học hoặc bài viết nào khớp với &ldquo;{query}&rdquo;.
+            {t("searchUi.noMatch", { query })}
           </p>
           <button
             type="button"
@@ -135,7 +137,7 @@ export const HeaderSearchDropdown: React.FC<HeaderSearchDropdownProps> = ({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary text-xs font-semibold transition-colors cursor-pointer"
           >
             <Search size={12} />
-            <span>Xem trang tìm kiếm chi tiết</span>
+            <span>{t("searchUi.openSearch")}</span>
           </button>
         </div>
       ) : (
@@ -147,7 +149,7 @@ export const HeaderSearchDropdown: React.FC<HeaderSearchDropdownProps> = ({
               <div className="flex items-center justify-between px-2.5 py-1 text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
                 <span className="flex items-center gap-1.5">
                   <BookOpen size={12} className="text-primary" />
-                  <span>Khóa học</span>
+                  <span>{t("searchUi.courses")}</span>
                 </span>
                 <span>{data?.counts?.courses || courses.length}</span>
               </div>
@@ -178,7 +180,7 @@ export const HeaderSearchDropdown: React.FC<HeaderSearchDropdownProps> = ({
                       <h4 className="text-xs font-bold text-foreground group-hover:text-primary transition-colors truncate">
                         <HighlightedText text={course.title} query={query} />
                       </h4>
-                      <div className="flex items-center gap-2 text-[10px] text-muted-foreground mt-0.5">
+                      <div className="flex items-center gap-2 text-2xs text-muted-foreground mt-0.5">
                         <span className="truncate max-w-[120px]">
                           <HighlightedText text={course.instructor.name} query={query} />
                         </span>
@@ -200,7 +202,7 @@ export const HeaderSearchDropdown: React.FC<HeaderSearchDropdownProps> = ({
                         }`}
                       >
                         {course.isFree || course.price === 0
-                          ? "Miễn phí"
+                          ? t("searchUi.free")
                           : new Intl.NumberFormat("vi-VN", {
                               style: "currency",
                               currency: "VND",
@@ -219,7 +221,7 @@ export const HeaderSearchDropdown: React.FC<HeaderSearchDropdownProps> = ({
               <div className="flex items-center justify-between px-2.5 py-1 text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
                 <span className="flex items-center gap-1.5">
                   <FileText size={12} className="text-amber-500" />
-                  <span>Bài viết</span>
+                  <span>{t("searchUi.posts")}</span>
                 </span>
                 <span>{data?.counts?.posts || posts.length}</span>
               </div>
@@ -250,7 +252,7 @@ export const HeaderSearchDropdown: React.FC<HeaderSearchDropdownProps> = ({
                       <h4 className="text-xs font-bold text-foreground group-hover:text-primary transition-colors truncate">
                         <HighlightedText text={post.title} query={query} />
                       </h4>
-                      <div className="flex items-center gap-2 text-[10px] text-muted-foreground mt-0.5">
+                      <div className="flex items-center gap-2 text-2xs text-muted-foreground mt-0.5">
                         {post.category && (
                           <span className="truncate max-w-[100px] text-secondary-foreground font-medium">
                             <HighlightedText text={post.category.name} query={query} />
@@ -279,7 +281,7 @@ export const HeaderSearchDropdown: React.FC<HeaderSearchDropdownProps> = ({
               className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-card hover:bg-primary hover:text-primary-foreground border border-border text-xs font-bold text-foreground transition-all group cursor-pointer shadow-sm"
             >
               <span>
-                Xem tất cả {totalCount} kết quả cho &ldquo;{query}&rdquo;
+                {t("searchUi.viewAll", { count: totalCount, query })}
               </span>
               <div className="flex items-center gap-1 text-[11px] opacity-75 group-hover:opacity-100">
                 <span className="hidden sm:inline">Enter</span>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
   Sparkles,
@@ -16,10 +16,8 @@ import {
   Check,
   Plus,
   Trash2,
-  Edit3,
   BookOpen,
   HelpCircle,
-  Award,
 } from "lucide-react";
 import { courseApi } from "@/features/series/api/course.api";
 import {
@@ -131,7 +129,7 @@ export default function LessonAIPanel({
         const data: LessonIntelligence = (res.data as any).data;
         setIntelligence(data);
         populateDraft(data);
-        toast.success("✨ AI Course Intelligence generated!");
+        toast.success("AI Course Intelligence generated!");
       } else {
         throw new Error(res.message || "Analysis failed");
       }
@@ -166,7 +164,7 @@ export default function LessonAIPanel({
 
       const res = await courseApi.acceptLessonIntelligence(lesson._id, payload);
       if (res.success) {
-        toast.success("✅ AI Intelligence approved and saved to Lesson!");
+        toast.success("AI Intelligence approved and saved to Lesson!");
         onLessonUpdated({
           description: draftSummary.short || lesson.description,
           summary: draftSummary.detailed || draftSummary.short,
@@ -203,7 +201,7 @@ export default function LessonAIPanel({
         const data: KnowledgeCheck = (res.data as any).data;
         setKnowledgeCheck(data);
         setDraftQuizQuestions(data.questions || []);
-        toast.success("✨ 4 Knowledge Check questions generated!");
+        toast.success("4 Knowledge Check questions generated!");
       } else {
         throw new Error(res.message || "Failed to generate quiz");
       }
@@ -265,7 +263,7 @@ export default function LessonAIPanel({
 
       const res = await courseApi.acceptKnowledgeCheck(lesson._id, knowledgeCheck._id);
       if (res.success) {
-        toast.success("✅ Knowledge Check accepted & published for learners!");
+        toast.success("Knowledge Check accepted & published for learners!");
         setKnowledgeCheck({
           ...knowledgeCheck,
           status: "accepted",
@@ -314,7 +312,7 @@ export default function LessonAIPanel({
         {/* ── Header ── */}
         <div className="px-6 py-4 border-b border-border flex items-center justify-between bg-card/50">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center flex-shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center flex-shrink-0">
               <Sparkles size={18} />
             </div>
             <div className="min-w-0">
@@ -345,7 +343,7 @@ export default function LessonAIPanel({
                   : "Processing"}
               </span>
             )}
-            <button
+            <button aria-label="Close"
               onClick={onClose}
               className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
             >
@@ -560,7 +558,7 @@ export default function LessonAIPanel({
                             }}
                             className="flex-1 bg-transparent text-xs text-foreground outline-none"
                           />
-                          <button
+                          <button aria-label="Remove"
                             type="button"
                             onClick={() =>
                               setDraftKeyPoints(draftKeyPoints.filter((_, i) => i !== idx))
@@ -627,7 +625,7 @@ export default function LessonAIPanel({
                           }}
                           className="flex-1 bg-transparent text-xs text-foreground outline-none"
                         />
-                        <button
+                        <button aria-label="Remove"
                           type="button"
                           onClick={() =>
                             setDraftObjectives(draftObjectives.filter((_, i) => i !== idx))
@@ -681,10 +679,10 @@ export default function LessonAIPanel({
                       {draftConcepts.map((concept, idx) => (
                         <span
                           key={idx}
-                          className="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 rounded-lg text-xs font-medium"
+                          className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20 rounded-lg text-xs font-medium"
                         >
                           {concept}
-                          <button
+                          <button aria-label="Remove"
                             onClick={() =>
                               setDraftConcepts(draftConcepts.filter((_, i) => i !== idx))
                             }
@@ -735,7 +733,7 @@ export default function LessonAIPanel({
                           className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-muted text-muted-foreground border border-border rounded-lg text-xs"
                         >
                           #{kw}
-                          <button
+                          <button aria-label="Remove"
                             onClick={() =>
                               setDraftKeywords(draftKeywords.filter((_, i) => i !== idx))
                             }
@@ -815,7 +813,7 @@ export default function LessonAIPanel({
                             className="flex-1 text-xs font-bold text-foreground bg-transparent outline-none border-b border-transparent focus:border-border"
                           />
                         </div>
-                        <button
+                        <button aria-label="Remove"
                           type="button"
                           onClick={() => handleRemoveChapter(idx)}
                           className="text-muted-foreground hover:text-destructive p-1 rounded cursor-pointer"
@@ -918,7 +916,7 @@ export default function LessonAIPanel({
                               <span className="text-[11px] font-bold text-primary px-2 py-0.5 rounded bg-primary/10">
                                 Question {qIdx + 1} ({q.cognitiveLevel || "understand"})
                               </span>
-                              <button
+                              <button aria-label="Remove"
                                 type="button"
                                 onClick={() => handleRemoveQuestion(qIdx)}
                                 className="text-muted-foreground hover:text-destructive p-1 rounded cursor-pointer"
@@ -963,7 +961,7 @@ export default function LessonAIPanel({
 
                             {/* Explanation */}
                             <div>
-                              <label className="block text-[10px] font-semibold text-muted-foreground mb-1">
+                              <label className="block text-2xs font-semibold text-muted-foreground mb-1">
                                 Explanation & Pedagogical Rationale
                               </label>
                               <textarea
@@ -1024,7 +1022,7 @@ export default function LessonAIPanel({
                         key={idx}
                         className="flex gap-2.5 text-xs p-2 rounded-lg hover:bg-muted/40 transition-colors"
                       >
-                        <span className="font-mono text-[10px] text-muted-foreground/80 py-0.5">
+                        <span className="font-mono text-2xs text-muted-foreground/80 py-0.5">
                           {Math.floor(seg.start / 60)}:
                           {Math.floor(seg.start % 60)
                             .toString()

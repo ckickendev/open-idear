@@ -111,7 +111,7 @@ export function ProductGrid({
             variant="default"
             size="sm"
             onClick={onResetFilters}
-            className="mt-2 cursor-pointer bg-blue-600 hover:bg-blue-700 text-white"
+            className="mt-2 cursor-pointer bg-primary hover:bg-primary/90 text-primary-foreground"
           >
             Reset All Filters
           </Button>

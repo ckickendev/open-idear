@@ -9,7 +9,6 @@
 //  rather than an icon for better typographic authenticity.
 // =============================================================================
 
-import React from "react";
 import type { QuoteBlock } from "../types/article.types";
 
 interface ArticleQuoteProps {

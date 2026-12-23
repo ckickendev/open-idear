@@ -6,7 +6,6 @@ import { mediaLibraryApi } from "../api/mediaLibrary.api";
 import type {
   BrowseMediaParams,
   MediaAsset,
-  QuickFilter,
 } from "../types/mediaLibrary.types";
 
 // ═══════════════════════════════════════════════════════════════════

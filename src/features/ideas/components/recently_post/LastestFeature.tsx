@@ -10,7 +10,6 @@ import axios from "axios";
 import {
   MainFeatureSkeleton,
   PostCardSkeleton,
-  FeedLoadingCue,
 } from "@/components/ui/Skeletons";
 import MainFeature from "./MainFeature";
 import { PostInterface } from "@/app/(marketing)/profile/[username]/page";
@@ -214,7 +213,8 @@ const LastestFeature: React.FC<LastestFeatureProps> = ({ initialData }) => {
         <button
           key={category.slug || index}
           type="button"
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer ${
+          aria-pressed={index === selectFeature}
+          className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer ${
             index === selectFeature
               ? "bg-primary/10 text-primary border border-primary/20"
               : "bg-transparent text-muted-foreground hover:text-foreground hover:bg-accent/40 border border-transparent"
@@ -231,7 +231,7 @@ const LastestFeature: React.FC<LastestFeatureProps> = ({ initialData }) => {
 
   return (
     <>
-      <div className="max-w-6xl mx-auto p-6 border border-border bg-card/15 rounded-2xl">
+      <div className="w-full p-4 sm:p-6 border border-border bg-card/15 rounded-2xl">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-4 border-b border-border/40">
           <div className="flex flex-col md:flex-row md:items-center gap-4">
             <div className="flex items-center gap-3">
@@ -269,10 +269,10 @@ const LastestFeature: React.FC<LastestFeatureProps> = ({ initialData }) => {
         {/* Content area */}
         {allPosts.length > 0 ? (
           <>
-            <div className="flex flex-col lg:flex-row gap-6 mb-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 mb-5 sm:mb-6">
               {allPosts[0] && <MainFeature postData={allPosts[0]} />}
               {allPosts.length > 1 && (
-                <div className="w-full lg:w-1/5">
+                <div className="w-full lg:col-span-1">
                   <ArticleRightSide postData={allPosts[1]} />
                 </div>
               )}
@@ -297,9 +297,9 @@ const LastestFeature: React.FC<LastestFeatureProps> = ({ initialData }) => {
         ) : (
           /* Active Shimmer Skeletons with floating live status while connecting, cold-starting, or revalidating */
           <div className="relative">
-            <div className="flex flex-col lg:flex-row gap-6 mb-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 mb-5 sm:mb-6">
               <MainFeatureSkeleton />
-              <div className="w-full lg:w-1/5">
+              <div className="w-full lg:col-span-1">
                 <PostCardSkeleton />
               </div>
             </div>

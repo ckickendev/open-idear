@@ -140,7 +140,7 @@ export const RecentActivityTable: React.FC<RecentActivityTableProps> = ({
                       <div className="flex items-center gap-1.5">
                         <Badge
                           variant="outline"
-                          className="text-[10px] font-mono uppercase tracking-wider py-0 px-1.5 border-border/80 bg-muted/30"
+                          className="text-2xs font-mono uppercase tracking-wider py-0 px-1.5 border-border/80 bg-muted/30"
                         >
                           {item.provider}
                         </Badge>
@@ -158,7 +158,7 @@ export const RecentActivityTable: React.FC<RecentActivityTableProps> = ({
                           {item.totalTokens.toLocaleString()}
                         </span>
                         {(item.inputTokens > 0 || item.outputTokens > 0) && (
-                          <span className="text-[10px] text-muted-foreground">
+                          <span className="text-2xs text-muted-foreground">
                             {item.inputTokens} in / {item.outputTokens} out
                           </span>
                         )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { pressable } from "@/lib/a11y";
 import { authApi } from "@/features/auth/api/auth.api";
 import { useRef, useState } from "react";
 import Image from "next/image";
@@ -172,8 +173,8 @@ const ConfirmSignUp = ({
         <p className="mt-2 text-center text-sm text-muted-foreground max-w">
           {t("component.authen.confirm_signup.or")}
           <span
-            onClick={() => setAuthenState(2)}
-            className="font-medium text-blue-600 hover:text-blue-500 cursor-pointer"
+            {...pressable(() => setAuthenState(2))}
+            className="font-medium text-primary hover:text-blue-500 cursor-pointer"
           >
             &nbsp; {t("component.authen.confirm_signup.now")}
           </span>
@@ -235,7 +236,7 @@ const ConfirmSignUp = ({
               type="submit"
               onClick={onSubmit}
               ref={submit}
-              className="w-full inline-flex justify-center whitespace-nowrap rounded-lg bg-indigo-500 px-3.5 py-2.5 text-sm font-medium text-white shadow-sm shadow-indigo-950/10 hover:bg-indigo-600 focus:outline-none focus:bg-red focus:ring focus:ring-ring focus-visible:outline-none focus-visible:ring focus-visible:ring-indigo-300 transition-colors duration-150"
+              className="w-full inline-flex justify-center whitespace-nowrap rounded-lg bg-blue-500 px-3.5 py-2.5 text-sm font-medium text-white shadow-sm shadow-blue-950/10 hover:bg-blue-600 focus:outline-none focus:bg-red focus:ring focus:ring-ring focus-visible:outline-none focus-visible:ring focus-visible:ring-blue-300 transition-colors duration-150"
             >
               Verify
               {t("component.authen.confirm_signup.account")}
@@ -245,7 +246,7 @@ const ConfirmSignUp = ({
         <div className="text-sm text-muted-foreground mt-4">
           {t("component.authen.confirm_signup.did")}{" "}
           <a
-            className="font-medium text-indigo-500 hover:text-indigo-600"
+            className="font-medium text-blue-500 hover:text-primary"
             href="#0"
           >
             {t("component.authen.confirm_signup.resend")}

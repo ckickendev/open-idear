@@ -61,7 +61,7 @@ export function SearchBar({
         onChange={(e) => handleInputChange(e.target.value)}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
-        className="w-full pl-10 pr-9 py-2 text-sm bg-card border border-border rounded-xl text-foreground placeholder:text-muted-foreground/70 focus:outline-hidden focus:ring-2 focus:ring-blue-500/40 focus:border-blue-600 transition-all duration-200 h-10 shadow-2xs"
+        className="w-full pl-10 pr-9 py-2 text-sm bg-card border border-border rounded-xl text-foreground placeholder:text-muted-foreground/70 focus:outline-hidden focus:ring-2 focus:ring-blue-500/40 focus:border-primary transition-all duration-200 h-10 shadow-2xs"
       />
       {internalValue && (
         <button

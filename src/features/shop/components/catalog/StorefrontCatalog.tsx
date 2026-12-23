@@ -231,7 +231,7 @@ export function StorefrontCatalog({
             onClick={() => setIsMobileFilterOpen(true)}
             className="lg:hidden gap-1.5 h-10 px-3 cursor-pointer border-border"
           >
-            <SlidersHorizontal className="h-4 w-4 text-blue-600" />
+            <SlidersHorizontal className="h-4 w-4 text-primary" />
             <span className="font-semibold text-xs">Filters</span>
             {hasActiveFilters && (
               <span className="h-2 w-2 rounded-full bg-blue-600" />
@@ -250,7 +250,7 @@ export function StorefrontCatalog({
                   sort: e.target.value as PublicProductFilterParams["sort"],
                 })
               }
-              className="pl-9 pr-8 py-2 text-xs font-semibold bg-card border border-border rounded-xl text-foreground focus:outline-hidden focus:ring-2 focus:ring-blue-500/40 focus:border-blue-600 transition-all cursor-pointer appearance-none h-10 shadow-2xs"
+              className="pl-9 pr-8 py-2 text-xs font-semibold bg-card border border-border rounded-xl text-foreground focus:outline-hidden focus:ring-2 focus:ring-blue-500/40 focus:border-primary transition-all cursor-pointer appearance-none h-10 shadow-2xs"
               aria-label="Sort products by"
             >
               <option value="newest">Sort: Newest Added</option>
@@ -356,7 +356,7 @@ export function StorefrontCatalog({
                           onClick={() => handlePageChange(p)}
                           className={`h-8 w-8 p-0 cursor-pointer text-xs ${
                             p === pagination.page
-                              ? "bg-blue-600 text-white font-bold"
+                              ? "bg-primary text-primary-foreground font-bold"
                               : ""
                           }`}
                         >

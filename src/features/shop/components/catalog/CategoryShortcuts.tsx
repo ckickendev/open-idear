@@ -143,7 +143,7 @@ export function CategoryShortcuts({
     <div className="w-full space-y-2 mb-6">
       <div className="flex items-center justify-between">
         <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-          <Sparkles className="h-3.5 w-3.5 text-blue-600" />
+          <Sparkles className="h-3.5 w-3.5 text-primary" />
           Hardware Component Categories
         </span>
         {activeCategory && (
@@ -164,7 +164,7 @@ export function CategoryShortcuts({
           onClick={() => onSelectCategory(undefined)}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 transition-all cursor-pointer ${
             isAllActive
-              ? "bg-blue-600 text-white shadow-xs border border-blue-600"
+              ? "bg-primary text-primary-foreground shadow-xs border border-primary"
               : "bg-card text-foreground border border-border hover:border-zinc-300 dark:hover:border-zinc-700 hover:bg-accent/40"
           }`}
           aria-pressed={isAllActive}
@@ -197,7 +197,7 @@ export function CategoryShortcuts({
               }
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium shrink-0 transition-all cursor-pointer ${
                 isSelected
-                  ? "bg-blue-600 text-white font-semibold shadow-xs border border-blue-600"
+                  ? "bg-primary text-primary-foreground font-semibold shadow-xs border border-primary"
                   : isAvailableInDb
                   ? "bg-card text-foreground border border-border hover:border-blue-500/50 hover:bg-accent/40"
                   : "bg-muted/40 text-muted-foreground/60 border border-border/40 cursor-not-allowed opacity-60"
@@ -208,7 +208,7 @@ export function CategoryShortcuts({
               <span>{realCategory?.name || preset.shortLabel}</span>
               {count !== undefined && count > 0 && (
                 <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+                  className={`text-2xs px-1.5 py-0.2 rounded-full font-mono ${
                     isSelected
                       ? "bg-white/20 text-white"
                       : "bg-muted text-muted-foreground"
@@ -218,7 +218,7 @@ export function CategoryShortcuts({
                 </span>
               )}
               {!isAvailableInDb && (
-                <span className="text-[10px] text-muted-foreground/60 hidden sm:inline">
+                <span className="text-2xs text-muted-foreground/60 hidden sm:inline">
                   (Upcoming)
                 </span>
               )}
@@ -236,7 +236,7 @@ export function CategoryShortcuts({
               onClick={() => onSelectCategory(isSelected ? undefined : cat.slug)}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium shrink-0 transition-all cursor-pointer ${
                 isSelected
-                  ? "bg-blue-600 text-white font-semibold shadow-xs border border-blue-600"
+                  ? "bg-primary text-primary-foreground font-semibold shadow-xs border border-primary"
                   : "bg-card text-foreground border border-border hover:border-blue-500/50 hover:bg-accent/40"
               }`}
               aria-pressed={isSelected}
@@ -245,7 +245,7 @@ export function CategoryShortcuts({
               <span>{cat.name}</span>
               {cat.productCount !== undefined && cat.productCount > 0 && (
                 <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+                  className={`text-2xs px-1.5 py-0.2 rounded-full font-mono ${
                     isSelected
                       ? "bg-white/20 text-white"
                       : "bg-muted text-muted-foreground"

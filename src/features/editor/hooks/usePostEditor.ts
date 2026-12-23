@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useEditor } from "@tiptap/react";
-import type { JSONContent, Editor } from "@tiptap/react";
+import type { JSONContent } from "@tiptap/react";
 import { createEditorExtensions } from "../extensions";
 import type { UsePostEditorOptions, UsePostEditorReturn } from "../types/editor.types";
 

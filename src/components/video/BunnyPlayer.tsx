@@ -1,6 +1,6 @@
 "use client";
 
-import React, {
+import {
   useEffect,
   useState,
   useRef,
@@ -9,12 +9,9 @@ import React, {
   forwardRef,
 } from "react";
 import {
-  Play,
   Loader2,
-  AlertCircle,
   Lock,
   RefreshCw,
-  Video,
   Film,
   VideoOff,
   ChevronRight,

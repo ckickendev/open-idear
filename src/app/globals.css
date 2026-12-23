@@ -3,10 +3,15 @@
 
 /* ---- Tailwind v4 Theme Color Extension ---- */
 @theme {
-  --color-admin-primary: #4f46e5;
-  --color-admin-primary-hover: #4338ca;
-  --color-admin-primary-light: #e0e7ff;
-  --color-admin-primary-ring: #818cf8;
+  /* Legacy admin aliases: the dashboard shares the one brand colour */
+  --color-admin-primary: var(--primary);
+  --color-admin-primary-hover: color-mix(in oklab, var(--primary) 88%, black);
+  --color-admin-primary-light: color-mix(in oklab, var(--primary) 12%, var(--background));
+  --color-admin-primary-ring: var(--ring);
+
+  /* Smallest label size. Do not go below this for readable text. */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
 }
 
 /* ============================================================
@@ -37,7 +42,7 @@
   --popover-foreground:   oklch(0.145 0 0);
 
   /* === Interactive Colors === */
-  --primary:              oklch(0.55 0.15 270);
+  --primary:              oklch(0.546 0.245 262.881);
   --primary-foreground:   oklch(0.985 0 0);
 
   --secondary:            oklch(0.97 0.005 270);
@@ -51,12 +56,12 @@
 
   /* === Muted / Subtle === */
   --muted:                oklch(0.97 0 0);
-  --muted-foreground:     oklch(0.556 0 0);
+  --muted-foreground:     oklch(0.5 0.015 264);
 
   /* === Borders & Inputs === */
   --border:               oklch(0.922 0 0);
   --input:                oklch(0.922 0 0);
-  --ring:                 oklch(0.55 0.15 270);
+  --ring:                 oklch(0.546 0.245 262.881);
 
   /* === Status Colors === */
   --success:              oklch(0.62 0.19 155);
@@ -69,12 +74,12 @@
   /* === Sidebar (Dashboard) === */
   --sidebar:                     oklch(0.985 0 0);
   --sidebar-foreground:          oklch(0.145 0 0);
-  --sidebar-primary:             oklch(0.55 0.15 270);
+  --sidebar-primary:             oklch(0.546 0.245 262.881);
   --sidebar-primary-foreground:  oklch(0.985 0 0);
   --sidebar-accent:              oklch(0.97 0.005 270);
   --sidebar-accent-foreground:   oklch(0.205 0 0);
   --sidebar-border:              oklch(0.922 0 0);
-  --sidebar-ring:                oklch(0.55 0.15 270);
+  --sidebar-ring:                oklch(0.546 0.245 262.881);
 
   /* === Chart Palette === */
   --chart-1: oklch(0.646 0.222 41.116);
@@ -93,9 +98,9 @@
   --editor-border:       oklch(0.91 0.01 270);
   --editor-text:         oklch(0.15 0.02 270);
   --editor-secondary:    oklch(0.45 0.03 270);
-  --editor-muted:        oklch(0.65 0.03 270);
-  --editor-accent:       oklch(0.50 0.22 290);
-  --editor-accent-hover: oklch(0.45 0.22 290);
+  --editor-muted:        oklch(0.53 0.03 264);
+  --editor-accent:       oklch(0.546 0.245 262.881);
+  --editor-accent-hover: oklch(0.488 0.243 264.376);
   --editor-success:      oklch(0.62 0.19 155);
   --editor-warning:      oklch(0.75 0.18 75);
   --editor-danger:       oklch(0.58 0.24 28);
@@ -103,7 +108,7 @@
 
 /* ---- Layer 2: Semantic Tokens (Dark) ---- */
 .dark {
-  --background:           #0A0A0A;
+  --background:           #0B0F17;
   --foreground:           #F9FAFB;
 
   --card:                 #111827;
@@ -112,11 +117,11 @@
   --popover:              #111827;
   --popover-foreground:   #F9FAFB;
 
-  --primary:              #3B82F6;
-  --primary-foreground:   #FFFFFF;
+  --primary:              #60A5FA;
+  --primary-foreground:   #0B1220;
 
   --secondary:            #161B22;
-  --secondary-foreground: #9CA3AF;
+  --secondary-foreground: #D1D5DB;
 
   --accent:               #242B38;
   --accent-foreground:    #F9FAFB;
@@ -125,11 +130,11 @@
   --destructive-foreground: #FFFFFF;
 
   --muted:                #161B22;
-  --muted-foreground:     #6B7280;
+  --muted-foreground:     #9CA3AF;
 
-  --border:               #1F2937;
-  --input:                #1F2937;
-  --ring:                 #3B82F6;
+  --border:               #253044;
+  --input:                #334155;
+  --ring:                 #60A5FA;
 
   --success:              #10B981;
   --success-foreground:   #FFFFFF;
@@ -138,10 +143,10 @@
   --info:                 #3B82F6;
   --info-foreground:      #FFFFFF;
 
-  --sidebar:                     #0A0A0A;
+  --sidebar:                     #0B0F17;
   --sidebar-foreground:          #9CA3AF;
-  --sidebar-primary:             #3B82F6;
-  --sidebar-primary-foreground:  #FFFFFF;
+  --sidebar-primary:             #60A5FA;
+  --sidebar-primary-foreground:  #0B1220;
   --sidebar-accent:              #242B38;
   --sidebar-accent-foreground:   #F9FAFB;
   --sidebar-border:              #1F2937;
@@ -153,13 +158,13 @@
   --chart-4: #EC4899;
   --chart-5: #8B5CF6;
 
-  --editor-bg:           #0A0A0A;
+  --editor-bg:           #0B0F17;
   --editor-surface:      #111827;
   --editor-elevated:     #161B22;
   --editor-border:       #1F2937;
   --editor-text:         #F9FAFB;
-  --editor-secondary:    #9CA3AF;
-  --editor-muted:        #6B7280;
+  --editor-secondary:    #CBD5E1;
+  --editor-muted:        #9CA3AF;
   --editor-accent:       #3B82F6;
   --editor-accent-hover: #2563EB;
   --editor-success:      #10B981;
@@ -168,10 +173,12 @@
 }
 
 
-/* ---- Tailwind v4 @theme bridge ---- */
-@theme {
-  --font-sans: var(--font-inter);
-  --font-mono: var(--font-jetbrains-mono);
+/* ---- Tailwind v4 @theme bridge ----
+   `inline` matters: it makes utilities read the variable where they are used,
+   so the next/font variables and the .dark overrides both resolve. */
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -243,12 +250,40 @@
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary {
+    cursor: pointer;
+  }
+
+  /* Keyboard focus is always visible, even where a component drops its outline */
+  :where(a, button, summary, [role="button"], [tabindex="0"]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
   /* Prevent FOUC during theme resolution */
   html {
     color-scheme: light;
   }
   html.dark {
     color-scheme: dark;
+  }
+}
+
+/* ---- Motion preference ---- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -327,9 +362,9 @@
 }
 
 @keyframes pulse-ring {
-  0%   { box-shadow: 0 0 0 0 oklch(0.50 0.22 290 / 40%); }
-  70%  { box-shadow: 0 0 0 6px oklch(0.50 0.22 290 / 0%); }
-  100% { box-shadow: 0 0 0 0 oklch(0.50 0.22 290 / 0%); }
+  0%   { box-shadow: 0 0 0 0 oklch(0.546 0.245 262.881 / 40%); }
+  70%  { box-shadow: 0 0 0 6px oklch(0.546 0.245 262.881 / 0%); }
+  100% { box-shadow: 0 0 0 0 oklch(0.546 0.245 262.881 / 0%); }
 }
 
 @keyframes bounce-subtle {

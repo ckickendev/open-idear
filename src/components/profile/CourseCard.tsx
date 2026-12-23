@@ -3,7 +3,6 @@ import React from "react";
 import Link from "next/link";
 import {
   BookOpen,
-  Clock,
   Settings,
   CheckCircle2,
   PlayCircle,
@@ -73,7 +72,7 @@ const CourseCard: React.FC<CourseCardProps> = ({ course, variant }) => {
 
       {/* Content */}
       <div className="p-5">
-        <h3 className="font-bold text-foreground dark:text-white mb-1.5 line-clamp-1 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+        <h3 className="font-bold text-foreground dark:text-white mb-1.5 line-clamp-1 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
           {course.title}
         </h3>
         <p className="text-sm text-muted-foreground dark:text-muted-foreground line-clamp-2 mb-4 leading-relaxed">
@@ -94,14 +93,14 @@ const CourseCard: React.FC<CourseCardProps> = ({ course, variant }) => {
                 className={`h-1.5 rounded-full transition-all duration-500 ${
                   isCompleted
                     ? "bg-emerald-500"
-                    : "bg-gradient-to-r from-indigo-500 to-blue-500"
+                    : "bg-primary"
                 }`}
                 style={{ width: `${progress}%` }}
               />
             </div>
             <Link
               href={`/courses/${course._id}`}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
             >
               <PlayCircle size={16} />
               {isCompleted ? "Review" : "Continue Learning"}
@@ -127,7 +126,7 @@ const CourseCard: React.FC<CourseCardProps> = ({ course, variant }) => {
             )}
             <Link
               href={`/management/course/${course._id}/curriculum`}
-              className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
             >
               <Settings size={14} /> Manage
             </Link>

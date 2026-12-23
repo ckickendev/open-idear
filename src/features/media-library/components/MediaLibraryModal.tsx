@@ -240,7 +240,7 @@ export function MediaLibraryModal({
               <Upload size={14} />
               <span>Upload</span>
             </button>
-            <button
+            <button aria-label="Close"
               type="button"
               onClick={onClose}
               className="p-1.5 rounded-lg hover:bg-accent/50 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"

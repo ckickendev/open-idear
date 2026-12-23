@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Sparkles, Languages, CheckCircle2, Loader2, Code2, Layers } from "lucide-react";
+import { Languages, CheckCircle2, Loader2, Code2, Layers } from "lucide-react";
 import { useTranslation } from "@/app/hook/useTranslation";
 
 interface TranslationLoadingEffectProps {
@@ -105,7 +105,7 @@ export const TranslationLoadingEffect: React.FC<TranslationLoadingEffectProps> =
                   ) : isCurrent ? (
                     <Loader2 className="w-4 h-4 text-amber-400 animate-spin" />
                   ) : (
-                    <div className="w-4 h-4 rounded-full border border-slate-700 flex items-center justify-center text-[10px] text-slate-500 font-bold">
+                    <div className="w-4 h-4 rounded-full border border-slate-700 flex items-center justify-center text-2xs text-slate-500 font-bold">
                       {idx + 1}
                     </div>
                   )}

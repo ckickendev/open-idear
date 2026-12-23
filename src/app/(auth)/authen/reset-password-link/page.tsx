@@ -104,7 +104,7 @@ const ConfirmResetPassword = () => {
       <LoadingComponent isLoading={isLoading} />
       {formResetDisp && (
         <>
-          <div className="overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full flex justify-center items-center bg-muted/30/70">
+          <div className="overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full flex justify-center items-center bg-muted/50">
             <div className="bg-background py-8 px-4 shadow sm:rounded-lg sm:px-10 text-center">
               <div className="flex flex-end">
                 <button
@@ -169,7 +169,7 @@ const ConfirmResetPassword = () => {
                   </div>
                   <button
                     onClick={confirmToHomePage}
-                    className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring"
+                    className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-primary-foreground bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring"
                   >
                     Login now
                   </button>
@@ -194,7 +194,7 @@ const ConfirmResetPassword = () => {
                         <input
                           type="password"
                           id="password"
-                          className="peer bg-transparent h-12 w-full rounded-lg text-foreground placeholder-transparent ring-2 ring-ring px-4 focus:ring-sky-500 focus:outline-none focus:border-sky-600 transition-all"
+                          className="peer bg-transparent h-12 w-full rounded-lg text-foreground placeholder-transparent ring-2 ring-ring px-4 focus:ring-primary focus:outline-none focus:border-primary transition-all"
                           placeholder="Enter your password"
                           required
                           {...register("password")}
@@ -206,7 +206,7 @@ const ConfirmResetPassword = () => {
                         )}
                         <label
                           htmlFor="password"
-                          className="absolute cursor-text left-4 -top-3 text-sm text-muted-foreground bg-background px-1 peer-placeholder-shown:text-base peer-placeholder-shown:text-muted-foreground peer-placeholder-shown:top-3 peer-focus:-top-3 peer-focus:text-sky-600 peer-focus:text-sm transition-all"
+                          className="absolute cursor-text left-4 -top-3 text-sm text-muted-foreground bg-background px-1 peer-placeholder-shown:text-base peer-placeholder-shown:text-muted-foreground peer-placeholder-shown:top-3 peer-focus:-top-3 peer-focus:text-primary peer-focus:text-sm transition-all"
                         >
                           Enter your new password
                         </label>
@@ -218,7 +218,7 @@ const ConfirmResetPassword = () => {
                         <input
                           type="password"
                           id="repassword"
-                          className="peer bg-transparent h-12 w-full rounded-lg text-foreground placeholder-transparent ring-2 ring-ring px-4 focus:ring-sky-500 focus:outline-none focus:border-sky-600 transition-all"
+                          className="peer bg-transparent h-12 w-full rounded-lg text-foreground placeholder-transparent ring-2 ring-ring px-4 focus:ring-primary focus:outline-none focus:border-primary transition-all"
                           placeholder="Confirm your new password"
                           required
                           {...register("repassword")}
@@ -230,7 +230,7 @@ const ConfirmResetPassword = () => {
                         )}
                         <label
                           htmlFor="repassword"
-                          className="absolute cursor-text left-4 -top-3 text-sm text-muted-foreground bg-background px-1 peer-placeholder-shown:text-base peer-placeholder-shown:text-muted-foreground peer-placeholder-shown:top-3 peer-focus:-top-3 peer-focus:text-sky-600 peer-focus:text-sm transition-all"
+                          className="absolute cursor-text left-4 -top-3 text-sm text-muted-foreground bg-background px-1 peer-placeholder-shown:text-base peer-placeholder-shown:text-muted-foreground peer-placeholder-shown:top-3 peer-focus:-top-3 peer-focus:text-primary peer-focus:text-sm transition-all"
                         >
                           Confirm your new password
                         </label>
@@ -243,7 +243,7 @@ const ConfirmResetPassword = () => {
                     <div>
                       <button
                         type="submit"
-                        className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring"
+                        className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-primary-foreground bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring"
                       >
                         Confirm
                       </button>

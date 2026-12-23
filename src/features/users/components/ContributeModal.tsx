@@ -114,7 +114,7 @@ export default function ContributeModal({ isOpen, onClose }: ContributeModalProp
                   <p className="text-xs text-muted-foreground">Help us improve OpenIdear</p>
                 </div>
               </div>
-              <button
+              <button aria-label="Close"
                 onClick={handleClose}
                 className="p-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground"
               >

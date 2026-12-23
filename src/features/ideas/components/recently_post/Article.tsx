@@ -50,7 +50,7 @@ const Article = ({ postData }: { postData: PostInterface }) => {
         )}
       </div>
 
-      <div className="flex items-center text-xs text-muted-foreground/80 mt-auto pt-2.5 border-t border-border/40 font-medium">
+      <div className="flex items-center text-xs text-muted-foreground mt-auto pt-2.5 border-t border-border/40 font-medium">
         <UserLinkCustom
           className="hover:underline text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
           username={postData.author?.username}

@@ -10,7 +10,7 @@
 //  - Show countdown indicator when throttled.
 // =============================================================================
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { AlertCircle, RotateCcw } from "lucide-react";
 
 interface AIErrorBannerProps {
@@ -59,7 +59,7 @@ export default function AIErrorBanner({
             {errorMessage}
           </p>
           {isRateLimit && secondsLeft > 0 && (
-            <p className="text-[10px] text-orange-400 font-semibold">
+            <p className="text-2xs text-orange-400 font-semibold">
               Retrying automatically in {secondsLeft} seconds...
             </p>
           )}

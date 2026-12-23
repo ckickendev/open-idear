@@ -1,9 +1,11 @@
 "use client";
 
+import { pressable } from "@/lib/a11y";
 import React, { useEffect } from "react";
 import { X, Play } from "lucide-react";
 import BunnyPlayer from "@/components/video/BunnyPlayer";
 import { Lesson } from "./types";
+import { useTranslation } from "@/app/hook/useTranslation";
 
 interface CoursePreviewModalProps {
   isOpen: boolean;
@@ -16,7 +18,7 @@ interface CoursePreviewModalProps {
 }
 
 const formatLessonDuration = (seconds?: number) => {
-  if (!seconds || seconds <= 0) return "15:00";
+  if (!seconds || seconds <= 0) return "";
   const m = Math.floor(seconds / 60);
   const s = Math.floor(seconds % 60);
   return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
@@ -31,6 +33,7 @@ export const CoursePreviewModal: React.FC<CoursePreviewModalProps> = ({
   previewableLessons,
   onSelectLesson,
 }) => {
+  const { t } = useTranslation();
   // ESC key and body scroll lock
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -65,7 +68,7 @@ export const CoursePreviewModal: React.FC<CoursePreviewModalProps> = ({
         <div className="px-5 py-4 flex items-start justify-between border-b border-white/10 bg-[#1c1d1f]">
           <div className="pr-4">
             <span className="text-[11px] font-semibold text-white/50 uppercase tracking-wider block mb-0.5">
-              Course Preview
+              {t("courseDetail.previewTitle")}
             </span>
             <h3 className="text-base sm:text-lg font-bold text-white line-clamp-1">
               {courseTitle}
@@ -75,7 +78,7 @@ export const CoursePreviewModal: React.FC<CoursePreviewModalProps> = ({
             type="button"
             onClick={onClose}
             className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition-colors cursor-pointer flex-shrink-0"
-            aria-label="Close modal"
+            aria-label={t("a11y.close")}
           >
             <X size={20} />
           </button>
@@ -93,7 +96,7 @@ export const CoursePreviewModal: React.FC<CoursePreviewModalProps> = ({
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-white/50 text-sm">
-              No video stream available for this lecture.
+              {t("courseDetail.noVideo")}
             </div>
           )}
         </div>
@@ -101,7 +104,7 @@ export const CoursePreviewModal: React.FC<CoursePreviewModalProps> = ({
         {/* Free Sample Videos List */}
         <div className="p-4 sm:p-5 overflow-y-auto bg-[#1c1d1f] flex-1">
           <h4 className="text-sm font-bold text-white mb-3">
-            Free Sample Videos:
+            {t("courseDetail.samples")}
           </h4>
           <div className="space-y-2">
             {previewableLessons.map((sampleLesson) => {
@@ -112,7 +115,7 @@ export const CoursePreviewModal: React.FC<CoursePreviewModalProps> = ({
               return (
                 <div
                   key={sampleLesson._id}
-                  onClick={() => onSelectLesson(sampleLesson)}
+                  {...pressable(() => onSelectLesson(sampleLesson))}
                   className={`flex items-center gap-3.5 p-2.5 rounded-lg border transition-all cursor-pointer ${
                     isCurrent
                       ? "bg-white/15 border-white/20 shadow-sm ring-1 ring-white/25"
@@ -122,7 +125,7 @@ export const CoursePreviewModal: React.FC<CoursePreviewModalProps> = ({
                   {/* Thumbnail with play icon */}
                   <div className="w-20 h-12 bg-black rounded overflow-hidden flex-shrink-0 relative group/thumb">
                     <img
-                      src={samplePoster || "/default-avatar.png"}
+                      src={samplePoster || "/default-series-image.jpg"}
                       alt={sampleLesson.title}
                       className="w-full h-full object-cover"
                     />

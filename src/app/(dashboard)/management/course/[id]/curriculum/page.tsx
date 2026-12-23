@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmAction } from "@/components/common/ConfirmHost";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -7,7 +8,6 @@ import { toast } from "sonner";
 import {
   ArrowLeft,
   Plus,
-  GripVertical,
   Pencil,
   Trash2,
   Check,
@@ -42,7 +42,6 @@ import {
   Lesson,
   Chapter,
   Course,
-  MediaAsset,
 } from "@/features/series/types/course.types";
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -121,14 +120,14 @@ function InlineEdit({
           className={`flex-1 bg-background border border-primary rounded-md px-2 py-1 text-sm outline-none ring-1 ring-primary/40 ${className}`}
           autoFocus
         />
-        <button
+        <button aria-label="Confirm"
           type="button"
           onClick={commit}
           className="p-1 text-primary hover:bg-primary/10 rounded transition-colors cursor-pointer"
         >
           <Check size={14} />
         </button>
-        <button
+        <button aria-label="Close"
           type="button"
           onClick={() => setEditing(false)}
           className="p-1 text-muted-foreground hover:bg-muted rounded transition-colors cursor-pointer"
@@ -222,16 +221,19 @@ function LessonRow({
   };
 
   const handleDelete = async () => {
-    if (!confirm(`Delete lesson "${lesson.title}"?`)) return;
+    if (!(await confirmAction({ title: `Delete lesson "${lesson.title}"?`, confirmLabel: "Delete", variant: "danger" }))) return;
     setDeleting(true);
     await onDelete(lesson._id, chapterId);
   };
 
   const handleDeleteVideo = async () => {
     if (
-      !confirm(
-        `Delete video for lesson "${lesson.title}"? This will delete the video file from Cloudinary and remove it from the database.`
-      )
+      !(await confirmAction({
+        title: `Delete the video for "${lesson.title}"?`,
+        message: "The video file is removed permanently.",
+        confirmLabel: "Delete video",
+        variant: "danger",
+      }))
     ) {
       return;
     }
@@ -293,11 +295,11 @@ function LessonRow({
           title="AI Course Intelligence (Transcripts, Summaries, Learning Objectives)"
           className={`flex-shrink-0 flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border transition-colors cursor-pointer ${
             lesson.aiIntelligence || lesson.summary || (lesson.learningObjectives && lesson.learningObjectives.length > 0)
-              ? "border-indigo-200 text-indigo-700 bg-indigo-50 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300"
-              : "border-border text-muted-foreground hover:border-indigo-300 hover:text-indigo-600 hover:bg-indigo-50/50"
+              ? "border-blue-200 text-blue-700 bg-blue-50 hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-300"
+              : "border-border text-muted-foreground hover:border-blue-300 hover:text-blue-600 hover:bg-blue-50/50"
           }`}
         >
-          <Sparkles size={11} className="text-indigo-500" />
+          <Sparkles size={11} className="text-blue-500" />
           {lesson.aiIntelligence || lesson.summary ? "AI Ready ✓" : "AI"}
         </button>
 
@@ -308,7 +310,7 @@ function LessonRow({
           }
           className={`text-[11px] font-medium px-2 py-0.5 rounded-full border transition-colors flex-shrink-0 cursor-pointer ${
             lesson.isFreePreview
-              ? "border-emerald-200 text-emerald-700 bg-emerald-50"
+              ? "border-emerald-500/25 text-emerald-700 dark:text-emerald-400 bg-emerald-500/10"
               : "border-border text-muted-foreground hover:border-border hover:bg-muted"
           }`}
           title="Toggle free preview"
@@ -418,7 +420,7 @@ function LessonRow({
                 <p className="text-[11px] text-muted-foreground flex items-center gap-1.5 truncate">
                   <span>Bunny Stream</span>
                   {videoSrc && (
-                    <span className="font-mono text-[10px] bg-muted px-1.5 py-0.2 rounded truncate max-w-[220px]">
+                    <span className="font-mono text-2xs bg-muted px-1.5 py-0.2 rounded truncate max-w-[220px]">
                       {videoSrc}
                     </span>
                   )}
@@ -486,7 +488,7 @@ function LessonRow({
           <div className="relative w-full max-w-4xl bg-background rounded-2xl border border-border shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-card">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-600">
+                <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                   <Play size={15} className="fill-current" />
                 </div>
                 <div className="min-w-0">
@@ -496,7 +498,7 @@ function LessonRow({
                   <p className="text-[11px] text-muted-foreground flex items-center gap-2">
                     <span className="font-semibold text-emerald-600 dark:text-emerald-400">Bunny Stream</span>
                     {videoSrc && (
-                      <span className="font-mono text-[10px] bg-muted px-1.5 py-0.5 rounded truncate max-w-[260px]">
+                      <span className="font-mono text-2xs bg-muted px-1.5 py-0.5 rounded truncate max-w-[260px]">
                         {videoSrc}
                       </span>
                     )}
@@ -604,9 +606,12 @@ function ChapterCard({
 
   const handleDelete = async () => {
     if (
-      !confirm(
-        `Delete section "${chapter.title}" and all its lessons? This cannot be undone.`
-      )
+      !(await confirmAction({
+        title: `Delete section "${chapter.title}"?`,
+        message: "All lessons in it are deleted too. This cannot be undone.",
+        confirmLabel: "Delete section",
+        variant: "danger",
+      }))
     )
       return;
     setDeleting(true);
@@ -708,7 +713,7 @@ function ChapterCard({
               type="button"
               onClick={() => handleAddLesson("video")}
               disabled={addingLesson}
-              className="flex items-center gap-1.5 text-[12px] font-medium text-muted-foreground hover:text-blue-600 transition-colors px-2 py-1.5 rounded-lg hover:bg-blue-50 cursor-pointer"
+              className="flex items-center gap-1.5 text-[12px] font-medium text-muted-foreground hover:text-primary transition-colors px-2 py-1.5 rounded-lg hover:bg-primary/10 cursor-pointer"
             >
               {addingLesson ? (
                 <Loader2 size={12} className="animate-spin" />
@@ -721,7 +726,7 @@ function ChapterCard({
               type="button"
               onClick={() => handleAddLesson("text")}
               disabled={addingLesson}
-              className="flex items-center gap-1.5 text-[12px] font-medium text-muted-foreground hover:text-emerald-600 transition-colors px-2 py-1.5 rounded-lg hover:bg-emerald-50 cursor-pointer"
+              className="flex items-center gap-1.5 text-[12px] font-medium text-muted-foreground hover:text-emerald-600 transition-colors px-2 py-1.5 rounded-lg hover:bg-emerald-500/10 cursor-pointer"
             >
               <FileText size={12} />+ Text lesson
             </button>
@@ -1098,7 +1103,7 @@ export default function CourseBuilderPage() {
       const res = await courseApi.publishCourse(course._id);
       if (!res.success) throw new Error(res.message);
       setCourse((prev) => (prev ? { ...prev, status: "published" } : prev));
-      toast.success("🎉 Course is now published and live!");
+      toast.success("Course is now published and live!");
     } catch (e: any) {
       toast.error(e.message || "Failed to publish");
     } finally {
@@ -1109,9 +1114,11 @@ export default function CourseBuilderPage() {
   const handleUnpublish = async () => {
     if (!course) return;
     if (
-      !confirm(
-        "Take this course offline? Learners will not be able to browse or enroll in it."
-      )
+      !(await confirmAction({
+        title: "Take this course offline?",
+        message: "Learners will not be able to browse or enroll in it.",
+        confirmLabel: "Take offline",
+      }))
     )
       return;
     setPublishing(true);
@@ -1525,7 +1532,7 @@ export default function CourseBuilderPage() {
           <div className="bg-background rounded-2xl border border-border shadow-2xl overflow-hidden max-w-lg w-full">
             <div className="flex items-center justify-between px-5 py-4 border-b border-border">
               <h2 className="text-base font-bold">Upload Thumbnail</h2>
-              <button
+              <button aria-label="Close"
                 type="button"
                 onClick={() => setShowThumbnailUpload(false)}
                 className="p-1.5 rounded-lg text-muted-foreground hover:bg-muted transition-colors cursor-pointer"

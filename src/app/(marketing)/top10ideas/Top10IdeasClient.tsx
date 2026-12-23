@@ -5,8 +5,7 @@ import axios from "axios";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, useRef } from "react";
-import { usePathname } from "next/navigation";
-import { useLanguageStore } from "@/store/useLanguage";
+import { useTranslation } from "@/app/hook/useTranslation";
 import {
   ThumbsUp,
   MessageSquare,
@@ -144,7 +143,9 @@ const StatChip = ({
 );
 
 /* ── Hero Card (#1) ──────────────────────────────────── */
-const HeroCard = ({ post }: { post: TopPost }) => (
+const HeroCard = ({ post }: { post: TopPost }) => {
+  const { t } = useTranslation();
+  return (
   <article className="group relative rounded-2xl overflow-hidden shadow-2xl border border-border bg-card">
     <div className="grid md:grid-cols-2 min-h-[420px]">
       {/* Image side */}
@@ -164,7 +165,7 @@ const HeroCard = ({ post }: { post: TopPost }) => (
         <div className="absolute top-4 left-4">
           <div className="flex items-center gap-2 bg-gradient-to-r from-yellow-400 to-amber-500 rounded-full px-4 py-2 shadow-lg">
             <Award size={16} className="text-amber-900" />
-            <span className="font-black text-amber-900 text-sm">#1 THIS MONTH</span>
+            <span className="font-black text-amber-900 text-sm">{t("top10Page.first")}</span>
           </div>
         </div>
       </div>
@@ -229,9 +230,9 @@ const HeroCard = ({ post }: { post: TopPost }) => (
           </div>
 
           <div className="flex items-center gap-4">
-            <StatChip icon={ThumbsUp} value={post.likesCount ?? post.likes?.length ?? 0} label="likes" />
-            <StatChip icon={MessageSquare} value={post.commentsCount ?? post.comments?.length ?? 0} label="comments" />
-            <StatChip icon={Eye} value={post.views ?? 0} label="views" />
+            <StatChip icon={ThumbsUp} value={post.likesCount ?? post.likes?.length ?? 0} label={t("top10Page.likes")} />
+            <StatChip icon={MessageSquare} value={post.commentsCount ?? post.comments?.length ?? 0} label={t("top10Page.comments")} />
+            <StatChip icon={Eye} value={post.views ?? 0} label={t("top10Page.views")} />
           </div>
         </div>
 
@@ -239,7 +240,7 @@ const HeroCard = ({ post }: { post: TopPost }) => (
         <div className="mt-6">
           <div className="flex items-center justify-between text-xs text-muted-foreground mb-1.5">
             <span className="flex items-center gap-1">
-              <TrendingUp size={11} /> Engagement Score
+              <TrendingUp size={11} /> {t("top10Page.score")}
             </span>
             <span className="font-bold text-yellow-500">{post.relativeScore}%</span>
           </div>
@@ -250,15 +251,18 @@ const HeroCard = ({ post }: { post: TopPost }) => (
           href={post.locale === "vi" ? `/vi/post/${post.slug}` : `/post/${post.slug}`}
           className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:gap-3 transition-all"
         >
-          Read full idea <ChevronRight size={16} />
+          {t("top10Page.read")} <ChevronRight size={16} />
         </Link>
       </div>
     </div>
   </article>
-);
+  );
+};
 
 /* ── Featured Card (#2–#4) ───────────────────────────── */
-const FeaturedCard = ({ post }: { post: TopPost }) => (
+const FeaturedCard = ({ post }: { post: TopPost }) => {
+  const { t } = useTranslation();
+  return (
   <article className="group flex flex-col rounded-xl overflow-hidden border border-border bg-card shadow-md hover:shadow-xl transition-shadow duration-300 h-full">
     {/* Image */}
     <div className="relative h-48 overflow-hidden">
@@ -275,7 +279,7 @@ const FeaturedCard = ({ post }: { post: TopPost }) => (
       </div>
       {post.category && (
         <div className="absolute bottom-3 left-3">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-white bg-black/50 backdrop-blur-sm px-2 py-1 rounded-full">
+          <span className="text-2xs font-bold uppercase tracking-widest text-white bg-black/50 backdrop-blur-sm px-2 py-1 rounded-full">
             {post.category.name}
           </span>
         </div>
@@ -315,16 +319,18 @@ const FeaturedCard = ({ post }: { post: TopPost }) => (
           </span>
         </div>
         <div className="flex items-center gap-3">
-          <StatChip icon={ThumbsUp} value={post.likesCount ?? post.likes?.length ?? 0} label="likes" />
-          <StatChip icon={Eye} value={post.views ?? 0} label="views" />
+          <StatChip icon={ThumbsUp} value={post.likesCount ?? post.likes?.length ?? 0} label={t("top10Page.likes")} />
+          <StatChip icon={Eye} value={post.views ?? 0} label={t("top10Page.views")} />
         </div>
       </div>
     </div>
   </article>
-);
+  );
+};
 
 /* ── List Row (#5–#10) ───────────────────────────────── */
 const ListRow = ({ post, index }: { post: TopPost; index: number }) => {
+  const { t } = useTranslation();
   const rowRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = rowRef.current;
@@ -368,12 +374,12 @@ const ListRow = ({ post, index }: { post: TopPost; index: number }) => {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             {post.category && (
-              <span className="text-[10px] font-bold uppercase tracking-widest text-primary">
+              <span className="text-2xs font-bold uppercase tracking-widest text-primary">
                 {post.category.name}
               </span>
             )}
             {post.readtime > 0 && (
-              <span className="text-[10px] text-muted-foreground flex items-center gap-0.5">
+              <span className="text-2xs text-muted-foreground flex items-center gap-0.5">
                 <Clock size={10} />
                 {post.readtime}m
               </span>
@@ -389,9 +395,9 @@ const ListRow = ({ post, index }: { post: TopPost; index: number }) => {
 
         {/* Stats */}
         <div className="hidden sm:flex flex-col items-end gap-1 flex-shrink-0">
-          <StatChip icon={ThumbsUp} value={post.likesCount ?? post.likes?.length ?? 0} label="likes" />
-          <StatChip icon={MessageSquare} value={post.commentsCount ?? post.comments?.length ?? 0} label="comments" />
-          <StatChip icon={Eye} value={post.views ?? 0} label="views" />
+          <StatChip icon={ThumbsUp} value={post.likesCount ?? post.likes?.length ?? 0} label={t("top10Page.likes")} />
+          <StatChip icon={MessageSquare} value={post.commentsCount ?? post.comments?.length ?? 0} label={t("top10Page.comments")} />
+          <StatChip icon={Eye} value={post.views ?? 0} label={t("top10Page.views")} />
         </div>
       </article>
     </div>
@@ -435,17 +441,15 @@ const Top10IdeasClient = () => {
   const [posts, setPosts] = useState<TopPost[]>([]);
   const [period, setPeriod] = useState<Period | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const pathname = usePathname();
-  const storeLang = useLanguageStore((state) => state.lang);
-  const activeLocale = pathname?.startsWith("/vi") ? "vi" : (storeLang || "en");
+  const [error, setError] = useState(false);
+  const { t, lang } = useTranslation();
 
   useEffect(() => {
     let isMounted = true;
     const fetchData = async () => {
       try {
         setLoading(true);
-        const res = await axios.get(`${ENV.ROOT_API}/post/getTop10IdeasMonth?locale=${activeLocale}`);
+        const res = await axios.get(`${ENV.ROOT_API}/post/getTop10IdeasMonth?locale=${lang}`);
         if (!isMounted) return;
         if (res.data.success) {
           setPosts(res.data.posts || []);
@@ -453,7 +457,7 @@ const Top10IdeasClient = () => {
         }
       } catch (err) {
         console.error("Error fetching top10 ideas:", err);
-        setError("Failed to load top ideas. Please try again later.");
+        setError(true);
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -462,7 +466,7 @@ const Top10IdeasClient = () => {
     return () => {
       isMounted = false;
     };
-  }, [activeLocale]);
+  }, [lang]);
 
   if (loading) return <LoadingSkeleton />;
 
@@ -472,8 +476,8 @@ const Top10IdeasClient = () => {
         <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center">
           <TrendingUp size={28} className="text-destructive" />
         </div>
-        <h3 className="text-lg font-semibold text-foreground">Oops!</h3>
-        <p className="text-muted-foreground max-w-sm">{error}</p>
+        <h3 className="text-lg font-semibold text-foreground">{t("top10Page.error")}</h3>
+        <p className="text-muted-foreground max-w-sm">{t("top10Page.errorHint")}</p>
       </div>
     );
   }
@@ -484,15 +488,15 @@ const Top10IdeasClient = () => {
         <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center">
           <Award size={28} className="text-muted-foreground" />
         </div>
-        <h3 className="text-lg font-semibold text-foreground">No ideas yet</h3>
+        <h3 className="text-lg font-semibold text-foreground">{t("top10Page.empty")}</h3>
         <p className="text-muted-foreground max-w-sm">
-          Be the first to share an idea this month!
+          {t("top10Page.emptyHint")}
         </p>
         <Link
-          href={activeLocale === "vi" ? "/vi/recently-post" : "/recently-post"}
+          href={lang === "vi" ? "/vi/recently-post" : "/recently-post"}
           className="mt-2 inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-2 rounded-lg text-sm font-semibold hover:bg-primary/90 transition-colors"
         >
-          {activeLocale === "vi" ? "Xem bài viết" : "Browse ideas"}
+          {t("top10Page.browse")}
         </Link>
       </div>
     );
@@ -511,13 +515,13 @@ const Top10IdeasClient = () => {
             <TrendingUp size={20} className="text-primary" />
             <div>
               <p className="text-xs uppercase tracking-widest text-muted-foreground font-semibold">
-                {activeLocale === "vi" ? "Bảng xếp hạng tháng" : "Monthly Leaderboard"}
+                {t("top10Page.leaderboard")}
               </p>
               <h2 className="text-xl font-black text-foreground">{period.label}</h2>
             </div>
           </div>
           <span className="text-xs text-muted-foreground bg-muted px-3 py-1.5 rounded-full">
-            {posts.length} {activeLocale === "vi" ? "ý tưởng xếp hạng" : "ideas ranked"}
+            {t("top10Page.ranked", { count: posts.length })}
           </span>
         </div>
       )}
@@ -528,7 +532,7 @@ const Top10IdeasClient = () => {
       {/* #2–#4 Featured Grid */}
       {featured.length > 0 && (
         <>
-          <SectionDivider label={activeLocale === "vi" ? "Đang nổi bật" : "Rising Stars"} />
+          <SectionDivider label={t("top10Page.rising")} />
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {featured.map((post) => (
               <FeaturedCard key={post._id} post={post} />
@@ -540,7 +544,7 @@ const Top10IdeasClient = () => {
       {/* #5–#10 Ranked List */}
       {ranked.length > 0 && (
         <>
-          <SectionDivider label={activeLocale === "vi" ? "Xu hướng khác" : "Also Trending"} />
+          <SectionDivider label={t("top10Page.also")} />
           <div className="space-y-3">
             {ranked.map((post, idx) => (
               <ListRow key={post._id} post={post} index={idx} />
@@ -550,20 +554,18 @@ const Top10IdeasClient = () => {
       )}
 
       {/* Footer CTA */}
-      <div className="mt-16 rounded-2xl bg-gradient-to-br from-primary/10 via-transparent to-violet-500/10 border border-border p-8 text-center">
+      <div className="mt-16 rounded-2xl bg-primary/5 border border-border p-8 text-center">
         <h3 className="text-xl font-black text-foreground mb-2">
-          {activeLocale === "vi" ? "Bạn muốn góp mặt vào tháng tới?" : "Want to make the list next month?"}
+          {t("top10Page.ctaTitle")}
         </h3>
         <p className="text-muted-foreground text-sm mb-6 max-w-md mx-auto">
-          {activeLocale === "vi"
-            ? "Chia sẻ các ý tưởng giá trị, thảo luận cùng cộng đồng và ghi danh vào Top 10."
-            : "Share your best ideas, engage with the community, and earn your spot in the top 10."}
+          {t("top10Page.ctaDesc")}
         </p>
         <Link
-          href={activeLocale === "vi" ? "/vi/recently-post" : "/recently-post"}
+          href={lang === "vi" ? "/vi/recently-post" : "/recently-post"}
           className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-xl font-semibold text-sm hover:bg-primary/90 transition-colors shadow-md hover:shadow-lg"
         >
-          {activeLocale === "vi" ? "Khám phá tất cả ý tưởng" : "Explore all ideas"} <ChevronRight size={16} />
+          {t("top10Page.explore")} <ChevronRight size={16} />
         </Link>
       </div>
     </div>

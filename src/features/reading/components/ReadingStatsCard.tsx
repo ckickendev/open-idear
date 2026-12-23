@@ -13,7 +13,7 @@
 //  - Consistent with OpenIdear's StatCard aesthetics and Linear/Notion styling.
 // =============================================================================
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle2, Clock, Flame, BookOpen } from "lucide-react";
 import authenticationStore from "@/store/AuthenticationStore";
 import { readingApi } from "../api/reading.api";

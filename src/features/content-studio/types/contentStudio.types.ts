@@ -196,16 +196,41 @@ export const CONTENT_GOAL_CONFIGS: GoalOptionConfig[] = [
 
 // ─── Content Brief (Sprint 2) ────────────────────────────────────────────────
 
+/** How the article is built. Keep in step with ARTICLE_FORMATS in the backend's content-studio/schemas.ts */
+export const FORMAT_OPTIONS = [
+  { value: "Buying guide", description: "Short answer first, who should buy, who should skip" },
+  { value: "Comparison", description: "Verdict first, side-by-side table, choose A if / B if" },
+  { value: "Tutorial", description: "What you need, steps in order, what usually goes wrong" },
+  { value: "Myth-busting", description: "One common belief per section, and what is true" },
+  { value: "Story", description: "A real event or problem, from what went wrong to what to learn" },
+  { value: "Explainer", description: "A familiar situation, then how it really works" },
+  { value: "Top list", description: "Most to least useful, each with its main drawback" },
+  { value: "News", description: "What changed, who is affected, what to do now" },
+] as const;
+export type ArticleFormat = (typeof FORMAT_OPTIONS)[number]["value"];
+
+export interface ContentAngle {
+  reader: string;
+  question: string;
+  opinion: string;
+  surprise: string;
+}
+
 export interface ContentBrief {
   targetAudience: string[];
   tone: string;
   length: string;
   category: string;
   objective: string;
+  format?: ArticleFormat;
+  angle?: ContentAngle;
+  /** The author's own experience, results, prices or opinion. The AI must use it. */
+  authorInput?: string;
 }
 
 export interface GenerateBriefRequest {
   idea: ContentIdea;
+  authorInput?: string;
   existingCategories?: string[];
   language?: "en" | "vi";
 }
@@ -274,6 +299,11 @@ export interface ContentOutline {
   sections: OutlineSection[];
   conclusion: string;
   faq?: OutlineFaqItem[];
+  /** AI suggestions for the author to choose from */
+  titleOptions?: string[];
+  openingOptions?: string[];
+  /** The chosen opening. The article starts with exactly this text; empty lets the AI write it. */
+  opening?: string;
 }
 
 export interface GenerateOutlineRequest {
@@ -292,6 +322,7 @@ export type WritingStageId =
   | "brief"
   | "structure"
   | "writing"
+  | "editing"
   | "blocks"
   | "editor";
 
@@ -334,6 +365,7 @@ export interface GenerateStudioArticleRequest {
   researchQuery?: string;
   enableFactCheck?: boolean;
   enableAEO?: boolean;
+  enableEditorPass?: boolean;
   language?: "en" | "vi";
   articleId?: string;
   brandVoiceId?: string;

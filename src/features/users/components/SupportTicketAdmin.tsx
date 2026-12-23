@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmAction } from "@/components/common/ConfirmHost";
 import { ENV } from "@/api/const";
 import axios from "axios";
 import {
@@ -51,7 +52,7 @@ interface Stats {
 /* ── Constants ───────────────────────────────────────── */
 const STATUS_CONFIG: Record<string, { label: string; icon: React.ElementType; cls: string; badgeCls: string }> = {
   pending: { label: "Pending", icon: Clock, cls: "text-yellow-600", badgeCls: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300" },
-  in_review: { label: "In Review", icon: Eye, cls: "text-blue-600", badgeCls: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300" },
+  in_review: { label: "In Review", icon: Eye, cls: "text-primary", badgeCls: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300" },
   resolved: { label: "Resolved", icon: CheckCircle2, cls: "text-green-600", badgeCls: "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300" },
   closed: { label: "Closed", icon: XCircle, cls: "text-gray-500", badgeCls: "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400" },
 };
@@ -133,7 +134,7 @@ function TicketDetailModal({
               </p>
             </div>
           </div>
-          <button
+          <button aria-label="Close"
             onClick={onClose}
             className="p-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground"
           >
@@ -305,7 +306,7 @@ export default function SupportTicketAdmin() {
   }, [fetchTickets]);
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this ticket?")) return;
+    if (!(await confirmAction({ title: "Delete this ticket?", confirmLabel: "Delete", variant: "danger" }))) return;
     try {
       const token = localStorage.getItem("access_token");
       await axios.delete(`${ENV.ROOT_API}/support/admin/tickets/${id}`, {

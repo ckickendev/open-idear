@@ -1,5 +1,6 @@
 "use client";
 
+import { pressable } from "@/lib/a11y";
 import { ENV } from "@/api/const";
 import React, { useEffect, useState } from "react";
 import { X, Image as ImageIcon } from "lucide-react";
@@ -115,7 +116,7 @@ const MediaBrowser: React.FC<MediaBrowserProps> = ({ onSelect, onClose }) => {
               {mediaList.map((media, index) => (
                 <div
                   key={media._id}
-                  onClick={() => onSelect(media)}
+                  {...pressable(() => onSelect(media))}
                   className="group relative cursor-pointer border border-[var(--color-editor-border)] rounded-xl overflow-hidden hover:border-[var(--color-editor-accent)] hover:shadow-lg hover:shadow-[var(--color-editor-accent)]/10 transition-all duration-300 aspect-square bg-[var(--color-editor-elevated)]"
                   style={{
                     animationDelay: `${index * 30}ms`,

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/app/hook/useTranslation";
+import { pressable } from "@/lib/a11y";
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -12,15 +14,12 @@ import {
   GraduationCap,
   Star,
   Compass,
-  ShoppingCart,
   ShoppingBag,
-  RotateCcw,
   Sparkles,
-  Command,
   Loader2,
 } from "lucide-react";
 import { searchApi } from "../api/search.api";
-import { GlobalSearchResult, SearchCourseItem, SearchPostItem } from "../types/search.types";
+import { GlobalSearchResult } from "../types/search.types";
 import { HighlightedText } from "./HighlightedText";
 
 interface CommandPaletteProps {
@@ -34,34 +33,34 @@ const MAX_RECENT_SEARCHES = 5;
 const QUICK_ACTIONS = [
   {
     id: "action-courses",
-    title: "Tất cả khóa học trực tuyến",
-    description: "Khám phá danh sách các khóa học lập trình, đầu tư, AI",
+    title: "searchUi.aCourses",
+    description: "searchUi.aCoursesDesc",
     icon: GraduationCap,
-    badge: "Khóa học",
+    badge: "searchUi.courses",
     url: "/courses",
   },
   {
     id: "action-posts",
-    title: "Bài viết & kiến thức công nghệ",
-    description: "Các bài viết mới nhất từ cộng đồng OpenIdear",
+    title: "searchUi.aPosts",
+    description: "searchUi.aPostsDesc",
     icon: FileText,
-    badge: "Bài viết",
+    badge: "searchUi.posts",
     url: "/recently-post",
   },
   {
     id: "action-shop",
-    title: "Cửa hàng phụ kiện & công nghệ",
-    description: "Khám phá thiết bị, linh kiện và phụ kiện chính hãng",
+    title: "searchUi.aShop",
+    description: "searchUi.aShopDesc",
     icon: ShoppingBag,
-    badge: "Shop",
+    badge: "searchUi.shop",
     url: "/shop",
   },
   {
     id: "action-mylearning",
-    title: "Tiến trình học tập của tôi",
-    description: "Tiếp tục bài giảng đang học và xem chứng chỉ",
+    title: "searchUi.aLearning",
+    description: "searchUi.aLearningDesc",
     icon: BookOpen,
-    badge: "Học tập",
+    badge: "searchUi.learning",
     url: "/my-learning",
   },
 ];
@@ -70,6 +69,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   isOpen,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -300,14 +300,15 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Tìm kiếm khóa học, bài viết, hành động nhanh..."
+            aria-label={t("searchUi.openPalette")}
+            placeholder={t("searchUi.placeholder")}
             className="w-full bg-transparent text-sm sm:text-base font-medium text-foreground placeholder:text-muted-foreground focus:outline-none"
           />
 
           {isLoading ? (
             <Loader2 size={16} className="animate-spin text-primary shrink-0 mr-2" />
           ) : query ? (
-            <button
+            <button aria-label={t("a11y.clear")}
               type="button"
               onClick={() => {
                 setQuery("");
@@ -319,7 +320,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             </button>
           ) : null}
 
-          <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 text-[10px] font-bold text-muted-foreground bg-muted border border-border rounded">
+          <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 text-2xs font-bold text-muted-foreground bg-muted border border-border rounded">
             ESC
           </kbd>
         </div>
@@ -335,14 +336,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   <div className="flex items-center justify-between px-2 pb-2">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                       <Clock size={12} />
-                      <span>Tìm kiếm gần đây</span>
+                      <span>{t("searchUi.recent")}</span>
                     </span>
                     <button
                       type="button"
                       onClick={clearAllRecentSearches}
                       className="text-[11px] text-muted-foreground hover:text-primary transition-colors cursor-pointer"
                     >
-                      Xóa tất cả
+                      {t("searchUi.clearAll")}
                     </button>
                   </div>
 
@@ -350,14 +351,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                     {recentSearches.map((term) => (
                       <div
                         key={term}
-                        onClick={() => {
+                        {...pressable(() => {
                           setQuery(term);
-                        }}
+                        })}
                         className="group flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-muted/60 hover:bg-muted text-xs font-medium text-foreground transition-all cursor-pointer border border-border/50"
                       >
                         <Clock size={11} className="text-muted-foreground" />
                         <span>{term}</span>
-                        <button
+                        <button aria-label={t("a11y.remove")}
                           type="button"
                           onClick={(e) => removeRecentSearch(e, term)}
                           className="text-muted-foreground hover:text-foreground p-0.5 rounded-full hover:bg-card ml-1 transition-colors"
@@ -375,7 +376,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 <div className="px-2 pb-2">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                     <Compass size={12} />
-                    <span>Hành động nhanh</span>
+                    <span>{t("searchUi.quickActions")}</span>
                   </span>
                 </div>
 
@@ -407,17 +408,17 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                           </div>
                           <div className="truncate">
                             <h4 className="text-xs font-bold leading-snug">
-                              {action.title}
+                              {t(action.title)}
                             </h4>
                             <p className="text-[11px] text-muted-foreground truncate">
-                              {action.description}
+                              {t(action.description)}
                             </p>
                           </div>
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-muted text-muted-foreground">
-                            {action.badge}
+                          <span className="text-2xs font-semibold px-2 py-0.5 rounded-md bg-muted text-muted-foreground">
+                            {t(action.badge)}
                           </span>
                           <ArrowRight
                             size={13}
@@ -445,7 +446,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   <div className="flex items-center justify-between px-2 pb-1.5">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                       <GraduationCap size={12} className="text-primary" />
-                      <span>Khóa học trực tuyến ({courses.length})</span>
+                      <span>{t("searchUi.courses")} ({courses.length})</span>
                     </span>
                   </div>
 
@@ -485,7 +486,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                               <h4 className="text-xs font-bold truncate">
                                 <HighlightedText text={course.title} query={query} />
                               </h4>
-                              <div className="flex items-center gap-2 text-[10px] text-muted-foreground mt-0.5">
+                              <div className="flex items-center gap-2 text-2xs text-muted-foreground mt-0.5">
                                 <span className="truncate max-w-[120px]">
                                   <HighlightedText text={course.instructor.name} query={query} />
                                 </span>
@@ -508,7 +509,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                               }`}
                             >
                               {course.isFree || course.price === 0
-                                ? "Miễn phí"
+                                ? t("searchUi.free")
                                 : new Intl.NumberFormat("vi-VN", {
                                     style: "currency",
                                     currency: "VND",
@@ -528,7 +529,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   <div className="flex items-center justify-between px-2 pb-1.5 pt-1">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                       <FileText size={12} className="text-amber-500" />
-                      <span>Bài viết ({posts.length})</span>
+                      <span>{t("searchUi.posts")} ({posts.length})</span>
                     </span>
                   </div>
 
@@ -568,13 +569,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                               <h4 className="text-xs font-bold truncate">
                                 <HighlightedText text={post.title} query={query} />
                               </h4>
-                              <div className="flex items-center gap-2 text-[10px] text-muted-foreground mt-0.5">
+                              <div className="flex items-center gap-2 text-2xs text-muted-foreground mt-0.5">
                                 {post.category && (
                                   <span className="text-secondary-foreground font-medium">
                                     <HighlightedText text={post.category.name} query={query} />
                                   </span>
                                 )}
-                                <span>{post.readtime}m đọc</span>
+                                <span>{post.readtime} {t("searchUi.minRead")}</span>
                               </div>
                             </div>
                           </div>
@@ -596,15 +597,15 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               {!isLoading && !hasResults && (
                 <div className="py-8 text-center text-muted-foreground">
                   <p className="text-xs font-semibold text-foreground mb-1">
-                    Không tìm thấy kết quả nào
+                    {t("searchUi.emptyTitle")}
                   </p>
                   <p className="text-[11px]">
-                    Thử tìm kiếm với từ khóa khác hoặc nhấn Enter để tìm kiếm toàn diện.
+                    {t("searchUi.paletteHint")}
                   </p>
                 </div>
               )}
 
-              {/* Bottom Action: "Xem tất cả" */}
+              {/* Bottom action: view all */}
               {hasResults && (
                 <button
                   type="button"
@@ -624,8 +625,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   <div className="flex items-center gap-2">
                     <Search size={13} />
                     <span>
-                      Xem tất cả {data?.counts?.all || courses.length + posts.length} kết quả
-                      cho &ldquo;{query}&rdquo;
+                      {t("searchUi.viewAll", {
+                        count: data?.counts?.all || courses.length + posts.length,
+                        query,
+                      })}
                     </span>
                   </div>
                   <div className="flex items-center gap-1 text-[11px] opacity-80">
@@ -642,26 +645,26 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         <div className="flex items-center justify-between px-4 py-2.5 border-t border-border bg-muted/40 text-[11px] text-muted-foreground">
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 rounded bg-card border border-border text-[9px] font-mono">
+              <kbd className="px-1.5 py-0.5 rounded bg-card border border-border text-2xs font-mono">
                 ↑↓
               </kbd>
-              <span>Điều hướng</span>
+              <span>{t("searchUi.navigate")}</span>
             </span>
             <span className="inline-flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 rounded bg-card border border-border text-[9px] font-mono">
+              <kbd className="px-1.5 py-0.5 rounded bg-card border border-border text-2xs font-mono">
                 ↵
               </kbd>
-              <span>Mở</span>
+              <span>{t("searchUi.open")}</span>
             </span>
             <span className="inline-flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 rounded bg-card border border-border text-[9px] font-mono">
+              <kbd className="px-1.5 py-0.5 rounded bg-card border border-border text-2xs font-mono">
                 ESC
               </kbd>
-              <span>Thoát</span>
+              <span>{t("searchUi.exit")}</span>
             </span>
           </div>
 
-          <div className="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold text-primary">
+          <div className="hidden sm:inline-flex items-center gap-1 text-2xs font-semibold text-primary">
             <Sparkles size={11} />
             <span>OpenIdear Spotlight</span>
           </div>

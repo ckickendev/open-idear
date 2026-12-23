@@ -2,7 +2,7 @@
 
 import { ENV } from "@/api/const";
 import { useState } from "react";
-import { Bookmark, Upload } from "lucide-react";
+import { Bookmark } from "lucide-react";
 import authenticationStore from "@/store/AuthenticationStore";
 import { getHeadersToken } from "@/lib/api/axios";
 import axios from "axios";
@@ -118,7 +118,7 @@ const SeriesElement = ({
               slug={series.slug}
               name={series.title}
             />
-            <button
+            <button aria-label="Save or unsave"
               onClick={onMarkedSeries}
               className="text-muted-foreground hover:text-muted-foreground cursor-pointer"
             >

@@ -7,8 +7,7 @@
 //  - Completely styled to integrate seamlessly within sidebars or modals.
 // =============================================================================
 
-import React from "react";
-import { Sparkles, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 interface AIProgressIndicatorProps {
   readonly statusText: string;
@@ -37,7 +36,7 @@ export default function AIProgressIndicator({
           <span>{statusText}</span>
         </div>
         {charactersGenerated > 0 && (
-          <span className="text-[10px] text-[var(--color-editor-secondary)] font-mono">
+          <span className="text-2xs text-[var(--color-editor-secondary)] font-mono">
             {charactersGenerated} chars streamed
           </span>
         )}
@@ -50,7 +49,7 @@ export default function AIProgressIndicator({
             style={{ width: `${pct}%` }}
           />
         </div>
-        <div className="flex justify-between text-[9px] text-[var(--color-editor-secondary)] tracking-wider">
+        <div className="flex justify-between text-2xs text-[var(--color-editor-secondary)] tracking-wider">
           <span>RUNNING GENERATION</span>
           <span>{secondsElapsed}s elapsed / est. {maxDurationEstimateSeconds}s</span>
         </div>

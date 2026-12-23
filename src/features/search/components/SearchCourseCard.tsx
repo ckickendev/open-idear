@@ -1,9 +1,10 @@
 "use client";
 
+import { useTranslation } from "@/app/hook/useTranslation";
 import React from "react";
 import Link from "next/link";
 import { SearchCourseItem } from "../types/search.types";
-import { Star, Clock, Users, BookOpen, GraduationCap } from "lucide-react";
+import { Star, Clock, Users, GraduationCap } from "lucide-react";
 import { HighlightedText } from "./HighlightedText";
 
 interface SearchCourseCardProps {
@@ -17,9 +18,10 @@ export const SearchCourseCard: React.FC<SearchCourseCardProps> = ({
   viewMode = "grid",
   searchQuery,
 }) => {
+  const { t } = useTranslation();
   const formattedPrice =
     course.isFree || course.price === 0
-      ? "Miễn phí"
+      ? t("searchUi.free")
       : new Intl.NumberFormat("vi-VN", {
           style: "currency",
           currency: "VND",
@@ -51,12 +53,12 @@ export const SearchCourseCard: React.FC<SearchCourseCardProps> = ({
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-900/40 via-indigo-900/40 to-zinc-900 text-muted-foreground">
+            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-900/40 via-blue-900/40 to-zinc-900 text-muted-foreground">
               <GraduationCap className="w-10 h-10 opacity-50" />
             </div>
           )}
           <span className="absolute top-2 left-2 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-primary text-primary-foreground shadow-sm">
-            Khóa học
+            {t("searchUi.course")}
           </span>
         </div>
 
@@ -97,7 +99,7 @@ export const SearchCourseCard: React.FC<SearchCourseCardProps> = ({
                     className="w-5 h-5 rounded-full object-cover"
                   />
                 ) : (
-                  <div className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] flex items-center justify-center font-bold">
+                  <div className="w-5 h-5 rounded-full bg-primary/20 text-primary text-2xs flex items-center justify-center font-bold">
                     {course.instructor.name.charAt(0).toUpperCase()}
                   </div>
                 )}
@@ -116,7 +118,7 @@ export const SearchCourseCard: React.FC<SearchCourseCardProps> = ({
               {durationHours && (
                 <div className="hidden md:flex items-center gap-1">
                   <Clock size={13} />
-                  <span>{durationHours} giờ</span>
+                  <span>{durationHours} {t("searchUi.hours")}</span>
                 </div>
               )}
             </div>
@@ -157,12 +159,12 @@ export const SearchCourseCard: React.FC<SearchCourseCardProps> = ({
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-900/40 via-indigo-900/40 to-zinc-900 text-muted-foreground">
+          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-900/40 via-blue-900/40 to-zinc-900 text-muted-foreground">
             <GraduationCap className="w-12 h-12 opacity-50" />
           </div>
         )}
         <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md text-[11px] font-bold bg-primary text-primary-foreground shadow-md backdrop-blur-sm">
-          Khóa học
+          {t("searchUi.course")}
         </span>
         <span
           className={`absolute bottom-3 right-3 px-2.5 py-0.5 rounded-md text-xs font-bold shadow-md backdrop-blur-md ${
@@ -179,11 +181,11 @@ export const SearchCourseCard: React.FC<SearchCourseCardProps> = ({
         <div>
           <div className="flex items-center gap-2 mb-2 flex-wrap">
             {course.category && (
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-secondary text-secondary-foreground">
+              <span className="px-2 py-0.5 rounded-md text-2xs font-semibold bg-secondary text-secondary-foreground">
                 {course.category.name}
               </span>
             )}
-            <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-muted text-muted-foreground">
+            <span className="px-2 py-0.5 rounded-md text-2xs font-medium bg-muted text-muted-foreground">
               {course.level}
             </span>
           </div>
@@ -212,7 +214,7 @@ export const SearchCourseCard: React.FC<SearchCourseCardProps> = ({
                   className="w-5 h-5 rounded-full object-cover"
                 />
               ) : (
-                <div className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] flex items-center justify-center font-bold">
+                <div className="w-5 h-5 rounded-full bg-primary/20 text-primary text-2xs flex items-center justify-center font-bold">
                   {course.instructor.name.charAt(0).toUpperCase()}
                 </div>
               )}
@@ -229,7 +231,7 @@ export const SearchCourseCard: React.FC<SearchCourseCardProps> = ({
             ) : course.studentsCount > 0 ? (
               <div className="flex items-center gap-1 shrink-0">
                 <Users size={12} />
-                <span>{course.studentsCount} học viên</span>
+                <span>{course.studentsCount} {t("searchUi.students")}</span>
               </div>
             ) : null}
           </div>

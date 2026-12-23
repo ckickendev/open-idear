@@ -1,11 +1,13 @@
 "use client";
 
+import { pressable } from "@/lib/a11y";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronUp, Play, Globe, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { Chapter, Lesson } from "./types";
 import { CoursePreviewModal } from "./CoursePreviewModal";
+import { useTranslation } from "@/app/hook/useTranslation";
 
 interface CourseCurriculumProps {
   chapters: Chapter[];
@@ -16,20 +18,20 @@ interface CourseCurriculumProps {
 }
 
 const formatLessonDuration = (seconds?: number) => {
-  if (!seconds || seconds <= 0) return "15:00";
+  if (!seconds || seconds <= 0) return "";
   const m = Math.floor(seconds / 60);
   const s = Math.floor(seconds % 60);
   return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
 };
 
 const formatTotalTime = (seconds: number) => {
-  if (!seconds || seconds <= 0) return "7h 30m total length";
+  if (!seconds || seconds <= 0) return "";
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
   if (hours > 0) {
-    return `${hours}h ${minutes > 0 ? `${minutes}m ` : ""}total length`;
+    return minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`;
   }
-  return `${minutes}m total length`;
+  return `${minutes}m`;
 };
 
 export const CourseCurriculum: React.FC<CourseCurriculumProps> = ({
@@ -39,6 +41,7 @@ export const CourseCurriculum: React.FC<CourseCurriculumProps> = ({
   courseThumbnailUrl,
   isEnrolled = false,
 }) => {
+  const { t } = useTranslation();
   const router = useRouter();
   const [expandedChapters, setExpandedChapters] = useState<string[]>(
     chapters.length > 0 ? [chapters[0]._id] : []
@@ -94,19 +97,20 @@ export const CourseCurriculum: React.FC<CourseCurriculumProps> = ({
 
   return (
     <div className="mb-8">
-      <h2 className="text-2xl font-bold mb-4">Course Content</h2>
+      <h2 className="text-2xl font-bold mb-4">{t("courseDetail.content")}</h2>
       <div className="flex justify-between items-center text-sm text-muted-foreground mb-4">
         <span>
-          {chapters.length} sections • {totalLessons} lectures • {formatTotalTime(totalDurationSecs)}
+          {chapters.length} {t("courseDetail.sections")} • {totalLessons} {t("courseDetail.lectures")}
+          {totalDurationSecs > 0 && ` • ${formatTotalTime(totalDurationSecs)} ${t("courseDetail.total")}`}
         </span>
         <button
           type="button"
           onClick={toggleAllChapters}
-          className="text-blue-600 font-bold hover:text-blue-800 cursor-pointer"
+          className="text-primary font-bold hover:text-primary cursor-pointer"
         >
           {expandedChapters.length === chapters.length && chapters.length > 0
-            ? "Collapse all"
-            : "Expand all"}
+            ? t("courseDetail.collapseAll")
+            : t("courseDetail.expandAll")}
         </button>
       </div>
 
@@ -130,7 +134,7 @@ export const CourseCurriculum: React.FC<CourseCurriculumProps> = ({
                   </span>
                 </div>
                 <span className="text-sm text-muted-foreground">
-                  {chapter.lessons?.length || 0} lectures
+                  {chapter.lessons?.length || 0} {t("courseDetail.lectures")}
                 </span>
               </button>
 
@@ -149,13 +153,13 @@ export const CourseCurriculum: React.FC<CourseCurriculumProps> = ({
                               ? "hover:bg-muted/30 cursor-pointer"
                               : "opacity-70"
                           }`}
-                          onClick={() => {
+                          {...pressable(() => {
                             if (canPreview) {
                               router.push(lessonUrl);
                             } else {
-                              toast.info("You must enroll in this course to access this lecture");
+                              toast.info(t("courseDetail.mustEnroll"));
                             }
-                          }}
+                          })}
                         >
                           <div className="flex items-center gap-3">
                             {lesson.type === "video" ? (
@@ -185,9 +189,9 @@ export const CourseCurriculum: React.FC<CourseCurriculumProps> = ({
                                   e.stopPropagation();
                                   handleOpenPreview(lesson);
                                 }}
-                                className="text-blue-600 font-bold text-xs underline hover:text-blue-800 cursor-pointer"
+                                className="text-primary font-bold text-xs underline hover:text-primary cursor-pointer"
                               >
-                                Preview
+                                {t("courseDetail.preview")}
                               </button>
                             )}
                             {!canPreview && (
@@ -204,7 +208,7 @@ export const CourseCurriculum: React.FC<CourseCurriculumProps> = ({
                     })
                   ) : (
                     <div className="p-4 pl-10 text-sm text-muted-foreground italic">
-                      No lectures available in this section.
+                      {t("courseDetail.emptySection")}
                     </div>
                   )}
                 </div>
@@ -213,7 +217,7 @@ export const CourseCurriculum: React.FC<CourseCurriculumProps> = ({
           ))
         ) : (
           <div className="p-6 text-center text-muted-foreground">
-            This course currently has no content.
+            {t("courseDetail.emptyCourse")}
           </div>
         )}
       </div>

@@ -1,5 +1,4 @@
 import { ENV } from "@/api/const";
-import HotSeries from "@/features/series/components/hot_series/HotSeries";
 import PostDisplayPageElement from "@/components/PostDisplayPageElement";
 import axios from "axios";
 import AnotherSeries from "./AnotherSeries";

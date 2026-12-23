@@ -5,8 +5,7 @@
 //  src/features/content-studio/components/ContentStudioEmptyState.tsx
 // =============================================================================
 
-import React from "react";
-import { Sparkles, Compass, CheckCircle2, Layers, LineChart } from "lucide-react";
+import { Compass, CheckCircle2, Layers, LineChart } from "lucide-react";
 
 export function ContentStudioEmptyState() {
   return (

@@ -39,9 +39,9 @@ export default async function MainPage() {
         className="relative h-100 bg-cover bg-center"
         style={{ backgroundImage: `url(/banner/recently-post-banner.jpg)` }}
       >
-        <div className="absolute inset-0 bg-black/30 dark:bg-black/60 transition-colors duration-300" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/60 to-black/25" />
         <div className="relative max-w-7xl mx-auto px-4 h-full flex flex-col justify-center">
-          <h1 className="text-5xl md:text-6xl font-bold text-white mb-4">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white mb-3">
             Recently Posted
           </h1>
           <p className="text-white text-lg max-w-2xl">
@@ -60,7 +60,7 @@ export default async function MainPage() {
               <Suspense
                 fallback={
                   <div className="max-w-7xl mx-auto px-4">
-                    <div className="w-full md:w-4/5 space-y-4">
+                    <div className="w-full space-y-4">
                       {Array.from({ length: 6 }).map((_, idx) => (
                         <SearchResultSkeleton key={idx} />
                       ))}

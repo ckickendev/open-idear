@@ -17,7 +17,8 @@
 
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { pressable } from "@/lib/a11y";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
   Sparkles,
   Search,
@@ -25,19 +26,14 @@ import {
   X,
   RotateCw,
   Check,
-  AlertCircle,
   ExternalLink,
-  ImageIcon,
   ChevronDown,
   ChevronUp,
-  ShieldCheck,
   EyeOff,
   Eye,
   Wand2,
   StopCircle,
-  RefreshCw,
   Layers,
-  ArrowRight,
   BarChart3,
   GitBranch,
 } from "lucide-react";
@@ -45,7 +41,6 @@ import {
   aiVisualApi,
   rankCandidateImages,
   type SectionAnalysis,
-  type ImageSearchResult,
   type RankedCandidate,
 } from "@/features/ai-visual";
 import { toast } from "sonner";
@@ -1146,32 +1141,32 @@ export function BatchVisualsModal({
   const getVisualTypeBadge = (type?: string) => {
     switch (type?.toLowerCase()) {
       case "illustration":
-        return "bg-sky-500/15 text-sky-400 border-sky-500/30";
+        return "bg-blue-500/15 text-blue-400 border-blue-500/30";
       case "product":
         return "bg-emerald-500/15 text-emerald-400 border-emerald-500/30";
       case "diagram":
-        return "bg-indigo-500/15 text-indigo-400 border-indigo-500/30";
+        return "bg-blue-500/15 text-blue-400 border-blue-500/30";
       case "chart":
       case "infographic":
         return "bg-amber-500/15 text-amber-400 border-amber-500/30";
       default:
-        return "bg-sky-500/15 text-sky-400 border-sky-500/30";
+        return "bg-blue-500/15 text-blue-400 border-blue-500/30";
     }
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-md animate-in fade-in-50 duration-200">
-      <div className="relative w-full max-w-4xl overflow-hidden rounded-2xl bg-white dark:bg-[#070B14] border border-zinc-200 dark:border-slate-800 shadow-2xl shadow-sky-950/40 flex flex-col max-h-[92vh]">
+      <div className="relative w-full max-w-4xl overflow-hidden rounded-2xl bg-white dark:bg-[#070B14] border border-zinc-200 dark:border-slate-800 shadow-2xl shadow-blue-950/40 flex flex-col max-h-[92vh]">
         {/* ── Modal Header ────────────────────────────────────────────────────── */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-slate-800/80 shrink-0 bg-zinc-50/90 dark:bg-[#0A0F1D]/90 backdrop-blur-md">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 to-blue-600 text-white flex items-center justify-center shadow-md shadow-sky-500/25">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-500 to-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/25">
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
               <h3 className="text-base font-bold text-zinc-900 dark:text-white flex items-center gap-2">
                 Smart Visual Assistant
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/25">
+                <span className="px-2 py-0.5 rounded-full text-2xs font-semibold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/25">
                   Batch Search
                 </span>
               </h3>
@@ -1181,10 +1176,10 @@ export function BatchVisualsModal({
             </div>
           </div>
 
-          <button
+          <button aria-label="Close"
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-600 dark:hover:text-slate-200 hover:bg-zinc-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-muted-foreground hover:text-zinc-600 dark:hover:text-slate-200 hover:bg-zinc-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -1193,10 +1188,10 @@ export function BatchVisualsModal({
         {/* ── Modal Body ───────────────────────────────────────────────────────── */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4 custom-scrollbar">
           {/* Primary Batch Action Banner */}
-          <div className="p-4 rounded-xl bg-gradient-to-r from-sky-500/10 via-blue-500/5 to-cyan-500/10 border border-sky-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+          <div className="p-4 rounded-xl bg-gradient-to-r from-blue-500/10 via-blue-500/5 to-cyan-500/10 border border-blue-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
             <div className="space-y-0.5">
-              <div className="flex items-center gap-2 text-xs font-bold text-sky-950 dark:text-sky-200">
-                <Layers className="w-4 h-4 text-sky-500 dark:text-sky-400" />
+              <div className="flex items-center gap-2 text-xs font-bold text-blue-950 dark:text-blue-200">
+                <Layers className="w-4 h-4 text-blue-500 dark:text-blue-400" />
                 <span>Search All Visual Suggestions in One Operation</span>
               </div>
               <p className="text-[11px] text-zinc-600 dark:text-slate-300">
@@ -1219,7 +1214,7 @@ export function BatchVisualsModal({
                   type="button"
                   onClick={handleFindImagesForAllVisuals}
                   disabled={isScanning || eligibleForBatchCount === 0}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 disabled:opacity-50 text-white shadow-md shadow-sky-500/25 transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-400 hover:to-blue-500 disabled:opacity-50 text-white shadow-md shadow-blue-500/25 transition-all cursor-pointer"
                 >
                   <Search className="w-3.5 h-3.5" />
                   <span>Find Images for All Visuals ({eligibleForBatchCount})</span>
@@ -1230,13 +1225,13 @@ export function BatchVisualsModal({
 
           {/* Live Progress Bar Card (shown when active) */}
           {batchProgress.isActive && (
-            <div className="p-3.5 rounded-xl bg-white dark:bg-[#0E1424] border border-sky-500/40 shadow-xs space-y-2 animate-in fade-in-50 duration-150">
+            <div className="p-3.5 rounded-xl bg-white dark:bg-[#0E1424] border border-blue-500/40 shadow-xs space-y-2 animate-in fade-in-50 duration-150">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-zinc-900 dark:text-slate-100 flex items-center gap-1.5">
-                  <RotateCw className="w-3.5 h-3.5 animate-spin text-sky-500" />
+                  <RotateCw className="w-3.5 h-3.5 animate-spin text-blue-500" />
                   <span>Searching: {batchProgress.processed} of {batchProgress.total} suggestions processed</span>
                 </span>
-                <span className="font-mono font-bold text-sky-600 dark:text-sky-400 text-xs">
+                <span className="font-mono font-bold text-blue-600 dark:text-blue-400 text-xs">
                   {progressPercent}%
                 </span>
               </div>
@@ -1244,7 +1239,7 @@ export function BatchVisualsModal({
               {/* Visual Progress Track */}
               <div className="w-full h-2 rounded-full bg-zinc-100 dark:bg-slate-800 overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-sky-400 to-blue-500 transition-all duration-300 rounded-full"
+                  className="h-full bg-gradient-to-r from-blue-400 to-blue-500 transition-all duration-300 rounded-full"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
@@ -1275,12 +1270,12 @@ export function BatchVisualsModal({
 
           {/* Section Suggestion Cards */}
           {isScanning ? (
-            <div className="py-16 flex flex-col items-center justify-center gap-3 text-zinc-400">
-              <RotateCw className="w-6 h-6 animate-spin text-sky-500" />
+            <div className="py-16 flex flex-col items-center justify-center gap-3 text-muted-foreground">
+              <RotateCw className="w-6 h-6 animate-spin text-blue-500" />
               <p className="text-xs font-medium">Scanning article sections & structure...</p>
             </div>
           ) : sections.length === 0 ? (
-            <div className="py-16 text-center text-zinc-400 text-xs">
+            <div className="py-16 text-center text-muted-foreground text-xs">
               No sections detected. Add headings (H2 / H3) in the editor to discover visuals.
             </div>
           ) : (
@@ -1297,13 +1292,13 @@ export function BatchVisualsModal({
                         : sec.isApplied
                         ? "bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800/60 ring-1 ring-emerald-500/20"
                         : sec.selectedCandidate
-                        ? "bg-white dark:bg-[#0E1424] border-sky-500/60 dark:border-sky-500/60 shadow-md shadow-sky-950/30 ring-1 ring-sky-500/30"
+                        ? "bg-white dark:bg-[#0E1424] border-blue-500/60 dark:border-blue-500/60 shadow-md shadow-blue-950/30 ring-1 ring-blue-500/30"
                         : "bg-zinc-50/80 dark:bg-[#0E1424] border-zinc-200 dark:border-slate-800/80 hover:border-slate-700"
                     }`}
                   >
                     {/* Section Card Top Header */}
                     <div
-                      onClick={() => !sec.isDismissed && toggleSectionExpand(idx)}
+                      {...pressable(() => !sec.isDismissed && toggleSectionExpand(idx))}
                       className={`flex items-center justify-between p-3.5 select-none ${
                         sec.isDismissed
                           ? "cursor-default"
@@ -1311,7 +1306,7 @@ export function BatchVisualsModal({
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-zinc-200 dark:bg-slate-800 text-zinc-700 dark:text-sky-400 border border-zinc-300/80 dark:border-slate-700 shrink-0">
+                        <span className="px-2 py-0.5 rounded text-2xs font-mono font-bold bg-zinc-200 dark:bg-slate-800 text-zinc-700 dark:text-blue-400 border border-zinc-300/80 dark:border-slate-700 shrink-0">
                           H{sec.level}
                         </span>
 
@@ -1338,19 +1333,19 @@ export function BatchVisualsModal({
                               e.stopPropagation();
                               handleRestoreSuggestion(idx);
                             }}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-zinc-200 dark:bg-slate-800 text-zinc-700 dark:text-slate-300 hover:bg-zinc-300 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-2xs font-semibold bg-zinc-200 dark:bg-slate-800 text-zinc-700 dark:text-slate-300 hover:bg-zinc-300 dark:hover:bg-slate-700 transition-colors cursor-pointer"
                           >
                             <Eye className="w-3 h-3" />
                             <span>Restore</span>
                           </button>
                         ) : sec.isApplied ? (
-                          <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                          <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-2xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                             <Check className="w-3 h-3" />
                             Applied
                           </span>
                         ) : sec.isCompleted ? (
                           <div className="flex items-center gap-1.5">
-                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                            <span className="px-2.5 py-0.5 rounded-full text-2xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                               Already Satisfied
                             </span>
                             <button
@@ -1359,24 +1354,24 @@ export function BatchVisualsModal({
                                 e.stopPropagation();
                                 handleToggleReplaceCompleted(idx);
                               }}
-                              className="px-2.5 py-0.5 rounded text-[10px] font-semibold text-sky-500 hover:underline cursor-pointer"
+                              className="px-2.5 py-0.5 rounded text-2xs font-semibold text-blue-500 hover:underline cursor-pointer"
                             >
                               Replace Image
                             </button>
                           </div>
                         ) : isSkippedType ? (
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-zinc-200 dark:bg-slate-800 text-zinc-600 dark:text-slate-400">
+                          <span className="px-2.5 py-0.5 rounded-full text-2xs font-medium bg-zinc-200 dark:bg-slate-800 text-zinc-600 dark:text-slate-400">
                             No Visual Needed
                           </span>
                         ) : (
                           <div className="flex items-center gap-1.5">
                             {sec.selectedCandidate && (
-                              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                              <span className="px-2.5 py-0.5 rounded-full text-2xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                                 1 Image Selected
                               </span>
                             )}
 
-                            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${getVisualTypeBadge(sec.visualType)}`}>
+                            <span className={`px-2.5 py-0.5 rounded-full text-2xs font-bold uppercase tracking-wider border ${getVisualTypeBadge(sec.visualType)}`}>
                               {sec.visualType}
                             </span>
 
@@ -1388,7 +1383,7 @@ export function BatchVisualsModal({
                                 handleDismissSuggestion(idx);
                               }}
                               title="Dismiss suggestion"
-                              className="p-1 rounded text-zinc-400 hover:text-zinc-600 dark:hover:text-slate-200 hover:bg-zinc-200 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                              className="p-1 rounded text-muted-foreground hover:text-zinc-600 dark:hover:text-slate-200 hover:bg-zinc-200 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                             >
                               <EyeOff className="w-3.5 h-3.5" />
                             </button>
@@ -1396,7 +1391,7 @@ export function BatchVisualsModal({
                         )}
 
                         {!sec.isDismissed && (
-                          <div className="p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-slate-200">
+                          <div className="p-1 text-muted-foreground hover:text-zinc-600 dark:hover:text-slate-200">
                             {sec.isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                           </div>
                         )}
@@ -1465,10 +1460,10 @@ export function BatchVisualsModal({
 
                         {/* Sprint 1: Native Mermaid Diagram Studio for DIAGRAM sections */}
                         {sec.visualType.toLowerCase() === "diagram" && (
-                          <div className="p-3.5 rounded-xl border border-indigo-500/30 bg-indigo-50/50 dark:bg-indigo-950/20 space-y-3">
+                          <div className="p-3.5 rounded-xl border border-blue-500/30 bg-blue-50/50 dark:bg-blue-950/20 space-y-3">
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                               <div className="flex items-center gap-2 min-w-0">
-                                <GitBranch className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                                <GitBranch className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
                                 <div>
                                   <p className="text-xs font-semibold text-zinc-900 dark:text-slate-100">
                                     Mermaid Diagram Generator (Recommended for Architecture)
@@ -1482,7 +1477,7 @@ export function BatchVisualsModal({
                                 type="button"
                                 onClick={() => handleGenerateDiagram(idx)}
                                 disabled={sec.isGeneratingDiagram}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white shadow-xs transition-colors cursor-pointer shrink-0"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground shadow-xs transition-colors cursor-pointer shrink-0"
                               >
                                 {sec.isGeneratingDiagram ? (
                                   <RotateCw className="w-3.5 h-3.5 animate-spin" />
@@ -1535,7 +1530,7 @@ export function BatchVisualsModal({
                                 }
                               }}
                               placeholder="Search images for this section..."
-                              className="w-full pl-8 pr-3 py-2 text-xs bg-zinc-50 dark:bg-[#121827] border border-zinc-200 dark:border-slate-700/80 rounded-xl text-zinc-900 dark:text-slate-100 placeholder-zinc-400 dark:placeholder-slate-500 focus:outline-hidden focus:border-sky-500 focus:ring-1 focus:ring-sky-500/40 transition-colors"
+                              className="w-full pl-8 pr-3 py-2 text-xs bg-zinc-50 dark:bg-[#121827] border border-zinc-200 dark:border-slate-700/80 rounded-xl text-zinc-900 dark:text-slate-100 placeholder-zinc-400 dark:placeholder-slate-500 focus:outline-hidden focus:border-blue-500 focus:ring-1 focus:ring-blue-500/40 transition-colors"
                             />
                           </div>
 
@@ -1543,7 +1538,7 @@ export function BatchVisualsModal({
                             type="button"
                             onClick={() => fetchCandidatesForSection(idx, sec.searchQuery)}
                             disabled={sec.isSearching}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 disabled:opacity-50 text-white shadow-sm shadow-sky-500/20 transition-all cursor-pointer shrink-0"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-400 hover:to-blue-500 disabled:opacity-50 text-white shadow-sm shadow-blue-500/20 transition-all cursor-pointer shrink-0"
                           >
                             {sec.isSearching ? (
                               <RotateCw className="w-3.5 h-3.5 animate-spin" />
@@ -1592,9 +1587,9 @@ export function BatchVisualsModal({
                                         )
                                       )
                                     }
-                                    className={`px-2 py-0.5 rounded-full text-[10px] font-medium transition-colors cursor-pointer ${
+                                    className={`px-2 py-0.5 rounded-full text-2xs font-medium transition-colors cursor-pointer ${
                                       sec.providerFilter === "all"
-                                        ? "bg-sky-600 text-white"
+                                        ? "bg-primary text-primary-foreground"
                                         : "bg-zinc-100 dark:bg-slate-800 text-zinc-600 dark:text-slate-300 hover:bg-zinc-200 dark:hover:bg-slate-700"
                                     }`}
                                   >
@@ -1611,9 +1606,9 @@ export function BatchVisualsModal({
                                           )
                                         )
                                       }
-                                      className={`px-2 py-0.5 rounded-full text-[10px] font-medium uppercase transition-colors cursor-pointer ${
+                                      className={`px-2 py-0.5 rounded-full text-2xs font-medium uppercase transition-colors cursor-pointer ${
                                         sec.providerFilter === prov
-                                          ? "bg-sky-600 text-white"
+                                          ? "bg-primary text-primary-foreground"
                                           : "bg-zinc-100 dark:bg-slate-800 text-zinc-600 dark:text-slate-300 hover:bg-zinc-200 dark:hover:bg-slate-700"
                                       }`}
                                     >
@@ -1623,7 +1618,7 @@ export function BatchVisualsModal({
                                 </>
                               )}
                               {availableProviders.length <= 1 && (
-                                <span className="text-[10px] text-zinc-400 dark:text-slate-500">
+                                <span className="text-2xs text-zinc-400 dark:text-slate-500">
                                   Click an image to review and select
                                 </span>
                               )}
@@ -1631,8 +1626,8 @@ export function BatchVisualsModal({
                           </div>
 
                           {sec.isSearching ? (
-                            <div className="py-8 flex flex-col items-center justify-center gap-2 text-zinc-400 text-xs">
-                              <RotateCw className="w-4 h-4 animate-spin text-sky-500" />
+                            <div className="py-8 flex flex-col items-center justify-center gap-2 text-muted-foreground text-xs">
+                              <RotateCw className="w-4 h-4 animate-spin text-blue-500" />
                               <span className="text-slate-400">Searching and ranking candidates...</span>
                             </div>
                           ) : sec.searchError ? (
@@ -1661,7 +1656,7 @@ export function BatchVisualsModal({
                                     type="button"
                                     onClick={() => handleTriggerAiFallback(idx)}
                                     disabled={sec.isAiGenerating}
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 dark:hover:bg-sky-900/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 transition-colors cursor-pointer"
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 transition-colors cursor-pointer"
                                   >
                                     {sec.isAiGenerating ? (
                                       <RotateCw className="w-3.5 h-3.5 animate-spin" />
@@ -1682,11 +1677,11 @@ export function BatchVisualsModal({
                                 return (
                                   <div
                                     key={cand.id || cIdx}
-                                    onClick={() => handleSelectCandidate(idx, cand)}
+                                    {...pressable(() => handleSelectCandidate(idx, cand))}
                                     className={`group relative rounded-xl overflow-hidden border cursor-pointer transition-all ${
                                       isSelected
-                                        ? "ring-2 ring-sky-500 border-sky-500 shadow-md shadow-sky-500/25"
-                                        : "border-zinc-200 dark:border-slate-800 hover:border-sky-500/60 bg-zinc-50 dark:bg-[#121827]"
+                                        ? "ring-2 ring-blue-500 border-blue-500 shadow-md shadow-blue-500/25"
+                                        : "border-zinc-200 dark:border-slate-800 hover:border-blue-500/60 bg-zinc-50 dark:bg-[#121827]"
                                     }`}
                                   >
                                     {/* Thumbnail Preview — broken images auto-hide instead of showing dead placeholders */}
@@ -1709,13 +1704,13 @@ export function BatchVisualsModal({
                                       />
 
                                       {/* Relevance Score Pill */}
-                                      <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded text-[9px] font-bold font-mono bg-black/75 backdrop-blur-xs text-sky-300">
+                                      <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded text-2xs font-bold font-mono bg-black/75 backdrop-blur-xs text-blue-300">
                                         {cand.relevanceScore}%
                                       </div>
 
                                       {/* Selection Indicator Checkmark */}
                                       {isSelected && (
-                                        <div className="absolute top-1.5 right-1.5 p-1 rounded-full bg-sky-500 text-white shadow-xs">
+                                        <div className="absolute top-1.5 right-1.5 p-1 rounded-full bg-blue-500 text-white shadow-xs">
                                           <Check className="w-3 h-3 stroke-[3]" />
                                         </div>
                                       )}
@@ -1723,24 +1718,24 @@ export function BatchVisualsModal({
 
                                     {/* Card Metadata Info Bar */}
                                     <div className="p-2.5 bg-white dark:bg-[#121827] space-y-1 border-t border-zinc-100 dark:border-slate-800/80">
-                                      <div className="flex items-center justify-between gap-1 text-[10px]">
+                                      <div className="flex items-center justify-between gap-1 text-2xs">
                                         <span className="font-semibold text-zinc-700 dark:text-slate-200 truncate">
                                           {cand.author || "Stock Photo"}
                                         </span>
-                                        <span className="text-zinc-400 dark:text-slate-500 text-[9px] shrink-0 uppercase font-mono">
+                                        <span className="text-zinc-400 dark:text-slate-500 text-2xs shrink-0 uppercase font-mono">
                                           {cand.provider || cand.sourceProvider}
                                         </span>
                                       </div>
 
                                       {/* Dimensions, License Badge & External Attribution Link */}
-                                      <div className="flex items-center justify-between text-[9px] text-zinc-400 dark:text-slate-500 pt-0.5 gap-1">
+                                      <div className="flex items-center justify-between text-2xs text-zinc-400 dark:text-slate-500 pt-0.5 gap-1">
                                         <div className="flex items-center gap-1 min-w-0 truncate">
                                           <span>
                                             {cand.width && cand.height ? `${cand.width}×${cand.height}` : "HD"}
                                           </span>
                                           {cand.license && (
                                             <span
-                                              className={`px-1 py-0.2 rounded text-[8px] font-semibold border uppercase ${
+                                              className={`px-1 py-0.2 rounded text-2xs font-semibold border uppercase ${
                                                 cand.license === "editorial-verify"
                                                   ? "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700/70"
                                                   : "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60"
@@ -1763,7 +1758,7 @@ export function BatchVisualsModal({
                                             rel="noopener noreferrer"
                                             onClick={(e) => e.stopPropagation()}
                                             title="View original on provider site"
-                                            className="text-zinc-400 hover:text-sky-400 transition-colors inline-flex items-center gap-0.5 shrink-0"
+                                            className="text-muted-foreground hover:text-blue-400 transition-colors inline-flex items-center gap-0.5 shrink-0"
                                           >
                                             <span>Source</span>
                                             <ExternalLink className="w-2.5 h-2.5" />
@@ -1792,7 +1787,7 @@ export function BatchVisualsModal({
                                 value={sec.altText}
                                 onChange={(e) => handleAltTextChange(idx, e.target.value)}
                                 placeholder="Describe what this visual illustrates..."
-                                className="w-full px-2.5 py-1.5 text-xs bg-zinc-50 dark:bg-[#121827] border border-zinc-200 dark:border-slate-700/80 rounded-lg text-zinc-900 dark:text-slate-100 focus:outline-hidden focus:border-sky-500 focus:ring-1 focus:ring-sky-500/40"
+                                className="w-full px-2.5 py-1.5 text-xs bg-zinc-50 dark:bg-[#121827] border border-zinc-200 dark:border-slate-700/80 rounded-lg text-zinc-900 dark:text-slate-100 focus:outline-hidden focus:border-blue-500 focus:ring-1 focus:ring-blue-500/40"
                               />
                             </div>
 
@@ -1803,7 +1798,7 @@ export function BatchVisualsModal({
                               className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold shrink-0 transition-all cursor-pointer ${
                                 sec.isApplied
                                   ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 cursor-default"
-                                  : "bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white shadow-sm shadow-sky-500/20"
+                                  : "bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-400 hover:to-blue-500 text-white shadow-sm shadow-blue-500/20"
                               }`}
                             >
                               <Check className="w-3.5 h-3.5" />

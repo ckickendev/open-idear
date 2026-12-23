@@ -47,6 +47,7 @@ interface ContentOutlineEditorProps {
   onRegenerateOutline: () => void;
   onCreateCustomIdea?: (title: string, category?: string) => Promise<any>;
   onUpdateTitle: (title: string) => void;
+  onUpdateOpening: (opening: string) => void;
   onUpdateIntroduction: (intro: string) => void;
   onUpdateConclusion: (conclusion: string) => void;
   onUpdateSectionHeading: (sectionId: string, heading: string) => void;
@@ -68,6 +69,8 @@ interface ContentOutlineEditorProps {
   onToggleFactCheck?: (enabled: boolean) => void;
   enableAEO?: boolean;
   onToggleAEO?: (enabled: boolean) => void;
+  enableEditorPass?: boolean;
+  onToggleEditorPass?: (enabled: boolean) => void;
 }
 
 export function ContentOutlineEditor({
@@ -80,6 +83,7 @@ export function ContentOutlineEditor({
   onRegenerateOutline,
   onCreateCustomIdea,
   onUpdateTitle,
+  onUpdateOpening,
   onUpdateIntroduction,
   onUpdateConclusion,
   onUpdateSectionHeading,
@@ -101,6 +105,8 @@ export function ContentOutlineEditor({
   onToggleFactCheck,
   enableAEO = false,
   onToggleAEO,
+  enableEditorPass = false,
+  onToggleEditorPass,
 }: ContentOutlineEditorProps) {
   const currentIdea = selectedIdeas[activeIdeaIndex] || selectedIdeas[0];
   const [showFaq, setShowFaq] = useState(true);
@@ -155,7 +161,7 @@ export function ContentOutlineEditor({
               }`}
             >
               <span
-                className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                className={`w-4 h-4 rounded-full flex items-center justify-center text-2xs font-bold ${
                   isActive
                     ? "bg-white/20 text-white"
                     : "bg-muted text-muted-foreground"
@@ -315,8 +321,33 @@ export function ContentOutlineEditor({
               value={outline.title}
               onChange={(e) => onUpdateTitle(e.target.value)}
               className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-foreground font-semibold text-base focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all shadow-xs"
-              placeholder="Enter comprehensive article title..."
+              placeholder="Enter the article title..."
             />
+            {(outline.titleOptions?.length ?? 0) > 1 && (
+              <div className="space-y-1.5 pt-1" role="group" aria-label="Suggested titles">
+                <p className="text-xs text-muted-foreground">
+                  Pick a title, or type your own above.
+                </p>
+                {outline.titleOptions?.map((option) => {
+                  const selected = option === outline.title;
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => onUpdateTitle(option)}
+                      className={`w-full text-left px-3.5 py-2.5 rounded-xl border text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+                        selected
+                          ? "border-primary bg-primary/10 text-foreground font-medium"
+                          : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                      }`}
+                    >
+                      {option}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* 2. Introduction */}
@@ -336,6 +367,58 @@ export function ContentOutlineEditor({
               onChange={(e) => onUpdateIntroduction(e.target.value)}
               className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all resize-none shadow-xs"
               placeholder="Outline the hook, problem statement, and key expectations for the reader..."
+            />
+          </div>
+
+          {/* Opening: the exact first paragraph */}
+          <div className="space-y-2">
+            <label
+              htmlFor="article-opening"
+              className="text-sm font-semibold text-foreground flex items-center gap-2"
+            >
+              <Sparkles className="w-4 h-4 text-primary" />
+              First Paragraph
+            </label>
+            <p className="text-xs text-muted-foreground">
+              Pick an opening and edit it if you like. The article will start with exactly this text.
+              Leave it empty to let the AI write it.
+            </p>
+            {brief?.authorInput?.trim() && (
+              <p className="text-xs font-medium text-amber-700 dark:text-amber-400">
+                Check that the title and opening match what you wrote in Your Input. Suggestions can
+                overstate your results.
+              </p>
+            )}
+            {(outline.openingOptions?.length ?? 0) > 0 && (
+              <div className="space-y-1.5" role="group" aria-label="Suggested openings">
+                {outline.openingOptions?.map((option) => {
+                  const selected = option === outline.opening;
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => onUpdateOpening(selected ? "" : option)}
+                      className={`w-full text-left px-3.5 py-2.5 rounded-xl border text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+                        selected
+                          ? "border-primary bg-primary/10 text-foreground font-medium"
+                          : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                      }`}
+                    >
+                      {option}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            <textarea
+              id="article-opening"
+              rows={3}
+              maxLength={2000}
+              value={outline.opening ?? ""}
+              onChange={(e) => onUpdateOpening(e.target.value)}
+              className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all resize-y shadow-xs"
+              placeholder="No opening chosen. The AI will write it."
             />
           </div>
 
@@ -596,6 +679,24 @@ export function ContentOutlineEditor({
           </div>
         </div>
 
+        {onToggleEditorPass && (
+          <label className="px-6 py-3.5 border-t border-border/60 flex items-start gap-3 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={enableEditorPass}
+              onChange={(e) => onToggleEditorPass(e.target.checked)}
+              className="mt-0.5 rounded border-border text-primary focus:ring-primary"
+            />
+            <span className="space-y-0.5">
+              <span className="block text-xs font-semibold text-foreground">Edit the draft after writing</span>
+              <span className="block text-[11px] text-muted-foreground">
+                A second AI cuts filler and repetition, sharpens the opening and removes experiences you never described.
+                It takes longer and costs about as much as writing the article once more.
+              </span>
+            </span>
+          </label>
+        )}
+
         {/* ─── Sprint 4 Research, Fact-Check & AEO Opt-in Controls ──────── */}
         {(onToggleResearch || onToggleFactCheck || onToggleAEO) && (
           <div className="px-6 py-3.5 border-t border-border/60 bg-primary/5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -677,7 +778,7 @@ export function ContentOutlineEditor({
             <button
               type="button"
               onClick={onGenerateArticle}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-blue-600 via-indigo-600 to-primary text-white hover:brightness-105 active:scale-[0.98] shadow-md shadow-primary/20 transition-all cursor-pointer w-full sm:w-auto justify-center"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-blue-600 via-blue-600 to-primary text-white hover:brightness-105 active:scale-[0.98] shadow-md shadow-primary/20 transition-all cursor-pointer w-full sm:w-auto justify-center"
             >
               <Sparkles className="w-4 h-4" />
               <span>

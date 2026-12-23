@@ -1,5 +1,6 @@
 "use client";
 
+import { pressable } from "@/lib/a11y";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -11,7 +12,6 @@ import {
   Clock,
   Smartphone,
   Infinity as InfinityIcon,
-  Award,
 } from "lucide-react";
 import { toast } from "sonner";
 import authenticationStore from "@/store/AuthenticationStore";
@@ -19,13 +19,13 @@ import cartStore from "@/store/CartStore";
 import { courseApi } from "@/features/series/api/course.api";
 import BunnyPlayer from "@/components/video/BunnyPlayer";
 import { Course } from "./types";
+import { useTranslation } from "@/app/hook/useTranslation";
 
 interface CourseSidebarActionProps {
   course: Course;
 }
 
 const formatTotalHours = (seconds: number) => {
-  if (!seconds || seconds <= 0) return "7.5";
   const hours = seconds / 3600;
   return hours % 1 === 0 ? hours.toString() : hours.toFixed(1);
 };
@@ -33,6 +33,7 @@ const formatTotalHours = (seconds: number) => {
 export const CourseSidebarAction: React.FC<CourseSidebarActionProps> = ({
   course,
 }) => {
+  const { t } = useTranslation();
   const router = useRouter();
   const currentUser = authenticationStore((state) => state.currentUser);
   const { items: cartItems, addToCart, fetchCart } = cartStore();
@@ -62,7 +63,6 @@ export const CourseSidebarAction: React.FC<CourseSidebarActionProps> = ({
     firstVideoLesson?.media?.thumbnail || course.thumbnail?.url || "";
 
   const totalDurationSecs =
-    course.totalDuration ||
     course.chapters?.reduce(
       (acc, chap) =>
         acc +
@@ -73,6 +73,7 @@ export const CourseSidebarAction: React.FC<CourseSidebarActionProps> = ({
         ) || 0),
       0
     ) ||
+    course.totalDuration ||
     0;
 
   // Check enrollment status when user is logged in
@@ -113,23 +114,23 @@ export const CourseSidebarAction: React.FC<CourseSidebarActionProps> = ({
 
   const handleAddToCart = async () => {
     if (!currentUser?._id) {
-      toast.warning("Please sign in to add to cart");
+      toast.warning(t("courseDetail.signInCart"));
       return;
     }
     setIsAddingToCart(true);
     const result = await addToCart(course._id);
     if (result.success) {
-      toast.success("Added to cart!");
+      toast.success(t("courseDetail.added"));
       setIsInCart(true);
     } else {
-      toast.error(result.message || "Failed to add to cart");
+      toast.error(result.message || t("courseDetail.addFailed"));
     }
     setIsAddingToCart(false);
   };
 
   const handleBuyNow = async () => {
     if (!currentUser?._id) {
-      toast.warning("Please sign in to purchase course");
+      toast.warning(t("courseDetail.signInBuy"));
       return;
     }
 
@@ -138,7 +139,7 @@ export const CourseSidebarAction: React.FC<CourseSidebarActionProps> = ({
       const result = await addToCart(course._id);
       setIsAddingToCart(false);
       if (!result.success) {
-        toast.error(result.message || "Failed to add to cart");
+        toast.error(result.message || t("courseDetail.addFailed"));
         return;
       }
     }
@@ -147,7 +148,7 @@ export const CourseSidebarAction: React.FC<CourseSidebarActionProps> = ({
 
   const handleEnrollFree = async () => {
     if (!currentUser?._id) {
-      toast.warning("Please sign in to enroll in course");
+      toast.warning(t("courseDetail.signInEnroll"));
       return;
     }
 
@@ -155,14 +156,14 @@ export const CourseSidebarAction: React.FC<CourseSidebarActionProps> = ({
     try {
       const res = await courseApi.enrollCourse(course._id);
       if (res.success) {
-        toast.success("Successfully enrolled in course!");
+        toast.success(t("courseDetail.enrollOk"));
         setIsEnrolled(true);
         router.push(`/courses/${course.slug}/learn`);
       } else {
-        toast.error(res.message || "Failed to enroll in course");
+        toast.error(res.message || t("courseDetail.enrollFailed"));
       }
     } catch (err: any) {
-      toast.error(err.message || "An error occurred");
+      toast.error(err.message || t("courseDetail.enrollFailed"));
     } finally {
       setIsEnrollingFree(false);
     }
@@ -185,16 +186,16 @@ export const CourseSidebarAction: React.FC<CourseSidebarActionProps> = ({
         ) : (
           <div
             className="w-full h-full relative cursor-pointer"
-            onClick={() => {
+            {...pressable(() => {
               if (defaultFirstVideoId) {
                 setIsPlayingSidebarFirstVideo(true);
               } else {
-                toast.info("No video preview available for this course");
+                toast.info(t("courseDetail.noPreview"));
               }
-            }}
+            })}
           >
             <img
-              src={firstVideoPosterUrl || "/default-avatar.png"}
+              src={firstVideoPosterUrl || "/default-series-image.jpg"}
               alt={course.title}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
               onError={(e) => {
@@ -208,7 +209,7 @@ export const CourseSidebarAction: React.FC<CourseSidebarActionProps> = ({
                 <Play fill="currentColor" size={26} className="text-slate-900 ml-1" />
               </div>
               <span className="text-white font-bold text-sm tracking-wide drop-shadow-md">
-                Preview Course
+                {t("courseDetail.previewCourse")}
               </span>
               {firstVideoLesson?.title && (
                 <span className="text-white/90 text-xs mt-1 max-w-[90%] truncate drop-shadow">
@@ -222,9 +223,9 @@ export const CourseSidebarAction: React.FC<CourseSidebarActionProps> = ({
 
       <div className="p-6">
         {/* Price Section */}
-        <div className="flex items-center gap-3 mb-6">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-6 whitespace-nowrap">
           {course.price === 0 || course.isFree ? (
-            <span className="text-3xl font-bold">FREE</span>
+            <span className="text-3xl font-bold">{t("courseDetail.free")}</span>
           ) : course.discountPrice && course.discountPrice > 0 ? (
             <>
               <span className="text-3xl font-bold">
@@ -234,7 +235,9 @@ export const CourseSidebarAction: React.FC<CourseSidebarActionProps> = ({
                 {course.price.toLocaleString()} VND
               </span>
               <span className="text-red-500 text-xs font-bold">
-                {Math.round(((course.price - course.discountPrice) / course.price) * 100)}% Off
+                {t("courseDetail.off", {
+                  percent: Math.round(((course.price - course.discountPrice) / course.price) * 100),
+                })}
               </span>
             </>
           ) : (
@@ -251,7 +254,7 @@ export const CourseSidebarAction: React.FC<CourseSidebarActionProps> = ({
               href={`/courses/${course.slug}/learn`}
               className="w-full block text-center bg-primary text-primary-foreground font-bold py-3.5 rounded-lg hover:bg-primary/90 transition-colors shadow-sm"
             >
-              Go to Course
+              {t("courseDetail.go")}
             </Link>
           ) : course.price === 0 || course.isFree ? (
             <button
@@ -263,10 +266,10 @@ export const CourseSidebarAction: React.FC<CourseSidebarActionProps> = ({
               {isEnrollingFree ? (
                 <>
                   <Loader2 size={18} className="animate-spin" />
-                  <span>Enrolling...</span>
+                  <span>{t("courseDetail.enrolling")}</span>
                 </>
               ) : (
-                <span>Enroll for Free</span>
+                <span>{t("courseDetail.enrollFree")}</span>
               )}
             </button>
           ) : (
@@ -286,12 +289,12 @@ export const CourseSidebarAction: React.FC<CourseSidebarActionProps> = ({
                 ) : isInCart ? (
                   <>
                     <CheckCircle size={18} className="text-emerald-500" />
-                    <span>In Cart</span>
+                    <span>{t("courseDetail.inCart")}</span>
                   </>
                 ) : (
                   <>
                     <ShoppingCart size={18} />
-                    <span>Add to Cart</span>
+                    <span>{t("courseDetail.addToCart")}</span>
                   </>
                 )}
               </button>
@@ -302,7 +305,7 @@ export const CourseSidebarAction: React.FC<CourseSidebarActionProps> = ({
                 disabled={isAddingToCart}
                 className="w-full bg-primary text-primary-foreground font-bold py-3.5 rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
               >
-                Buy Now
+                {t("courseDetail.buyNow")}
               </button>
             </>
           )}
@@ -311,32 +314,32 @@ export const CourseSidebarAction: React.FC<CourseSidebarActionProps> = ({
         {isEnrolled && (
           <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-3 mb-4 flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400">
             <CheckCircle size={16} />
-            <span className="font-medium">You are enrolled in this course</span>
+            <span className="font-medium">{t("courseDetail.enrolled")}</span>
           </div>
         )}
 
         <div className="text-center text-xs text-muted-foreground mb-6">
-          30-Day Money-Back Guarantee
+          {t("courseDetail.guarantee")}
         </div>
 
         {/* Course Features */}
         <div className="space-y-3 pt-4 border-t border-border">
-          <div className="font-bold text-sm">This course includes:</div>
-          <div className="flex items-center gap-3 text-sm text-foreground/80">
-            <Clock size={16} className="text-muted-foreground" />
-            <span>{formatTotalHours(totalDurationSecs)} hours on-demand video</span>
-          </div>
+          <div className="font-bold text-sm">{t("courseDetail.includes")}</div>
+          {totalDurationSecs > 0 && (
+            <div className="flex items-center gap-3 text-sm text-foreground/80">
+              <Clock size={16} className="text-muted-foreground" />
+              <span>
+                {t("courseDetail.hoursVideo", { hours: formatTotalHours(totalDurationSecs) })}
+              </span>
+            </div>
+          )}
           <div className="flex items-center gap-3 text-sm text-foreground/80">
             <Smartphone size={16} className="text-muted-foreground" />
-            <span>Access on mobile and TV</span>
+            <span>{t("courseDetail.devices")}</span>
           </div>
           <div className="flex items-center gap-3 text-sm text-foreground/80">
             <InfinityIcon size={16} className="text-muted-foreground" />
-            <span>Full lifetime access</span>
-          </div>
-          <div className="flex items-center gap-3 text-sm text-foreground/80">
-            <Award size={16} className="text-muted-foreground" />
-            <span>Certificate of completion</span>
+            <span>{t("courseDetail.lifetime")}</span>
           </div>
         </div>
       </div>

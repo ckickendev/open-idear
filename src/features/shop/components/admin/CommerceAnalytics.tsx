@@ -5,7 +5,7 @@
 //  src/features/shop/components/admin/CommerceAnalytics.tsx
 // =============================================================================
 
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   TrendingUp,
   DollarSign,
@@ -173,7 +173,7 @@ export default function CommerceAnalytics() {
             <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
               Inquiry Pipeline Demand
             </span>
-            <span className="rounded-md bg-sky-500/10 p-2 text-sky-600 dark:text-sky-400">
+            <span className="rounded-md bg-blue-500/10 p-2 text-blue-600 dark:text-blue-400">
               <ShoppingBag className="h-4 w-4" />
             </span>
           </div>
@@ -250,7 +250,7 @@ export default function CommerceAnalytics() {
             <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
               Average Order Value (AOV)
             </span>
-            <TrendingUp className="h-4 w-4 text-sky-500" />
+            <TrendingUp className="h-4 w-4 text-blue-500" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-xl font-bold text-neutral-900 dark:text-neutral-100">
@@ -311,7 +311,7 @@ export default function CommerceAnalytics() {
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium">
               <span className="flex items-center gap-1.5 text-neutral-700 dark:text-neutral-300">
-                <Eye className="h-3.5 w-3.5 text-sky-500" />
+                <Eye className="h-3.5 w-3.5 text-blue-500" />
                 1. Product Detail Page Views
               </span>
               <span className="font-bold text-neutral-900 dark:text-neutral-100">
@@ -319,7 +319,7 @@ export default function CommerceAnalytics() {
               </span>
             </div>
             <div className="h-2 w-full rounded-full bg-neutral-100 dark:bg-neutral-800">
-              <div className="h-2 rounded-full bg-sky-500 transition-all duration-500" style={{ width: "100%" }} />
+              <div className="h-2 rounded-full bg-blue-500 transition-all duration-500" style={{ width: "100%" }} />
             </div>
           </div>
 
@@ -327,7 +327,7 @@ export default function CommerceAnalytics() {
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium">
               <span className="flex items-center gap-1.5 text-neutral-700 dark:text-neutral-300">
-                <Layers className="h-3.5 w-3.5 text-indigo-500" />
+                <Layers className="h-3.5 w-3.5 text-blue-500" />
                 2. Article Product Embed Impressions
               </span>
               <span className="font-bold text-neutral-900 dark:text-neutral-100">
@@ -336,7 +336,7 @@ export default function CommerceAnalytics() {
             </div>
             <div className="h-2 w-full rounded-full bg-neutral-100 dark:bg-neutral-800">
               <div
-                className="h-2 rounded-full bg-indigo-500 transition-all duration-500"
+                className="h-2 rounded-full bg-blue-500 transition-all duration-500"
                 style={{
                   width: `${Math.min(
                     100,

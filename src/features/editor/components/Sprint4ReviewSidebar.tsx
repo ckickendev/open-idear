@@ -13,7 +13,7 @@
 //    silently mutates TipTap HTML/Markdown or auto-publishes drafts).
 // =============================================================================
 
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   ShieldAlert,
   ShieldCheck,
@@ -164,7 +164,7 @@ export function Sprint4ReviewSidebar({
           <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
           <span>Fact-Check</span>
           {model.factCheck.available && (
-            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-black/15 dark:bg-white/15">
+            <span className="text-2xs px-1.5 py-0.2 rounded-full bg-black/15 dark:bg-white/15">
               {model.factCheck.counts.total}
             </span>
           )}
@@ -182,7 +182,7 @@ export function Sprint4ReviewSidebar({
           <Gauge className="w-3.5 h-3.5 shrink-0" />
           <span>AEO</span>
           {model.aeo.available && model.aeo.overallScore !== null && (
-            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-black/15 dark:bg-white/15">
+            <span className="text-2xs px-1.5 py-0.2 rounded-full bg-black/15 dark:bg-white/15">
               {model.aeo.overallScore}
             </span>
           )}
@@ -200,7 +200,7 @@ export function Sprint4ReviewSidebar({
           <BookOpen className="w-3.5 h-3.5 shrink-0" />
           <span>Sources</span>
           {model.research.available && (
-            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-black/15 dark:bg-white/15">
+            <span className="text-2xs px-1.5 py-0.2 rounded-full bg-black/15 dark:bg-white/15">
               {model.research.retrievedCount}
             </span>
           )}
@@ -298,7 +298,7 @@ export function Sprint4ReviewSidebar({
                             />
                             <span>{claim.classificationLabel}</span>
                           </span>
-                          <span className="text-[10px] font-mono text-[var(--color-editor-muted)]">
+                          <span className="text-2xs font-mono text-[var(--color-editor-muted)]">
                             {claim.claimId}
                           </span>
                         </div>
@@ -327,13 +327,13 @@ export function Sprint4ReviewSidebar({
 
                         {claim.referencedSourceIds.length > 0 && (
                           <div className="flex flex-wrap items-center gap-1 pt-0.5">
-                            <span className="text-[10px] text-[var(--color-editor-muted)]">
+                            <span className="text-2xs text-[var(--color-editor-muted)]">
                               Sources:
                             </span>
                             {claim.referencedSourceIds.map((srcId) => (
                               <span
                                 key={srcId}
-                                className="px-1.5 py-0.5 rounded bg-[var(--color-editor-bg)] border border-[var(--color-editor-border)] text-[10px] font-mono"
+                                className="px-1.5 py-0.5 rounded bg-[var(--color-editor-bg)] border border-[var(--color-editor-border)] text-2xs font-mono"
                               >
                                 {srcId}
                               </span>
@@ -344,7 +344,7 @@ export function Sprint4ReviewSidebar({
                         {claim.revisionSuggestion && (
                           <div className="mt-1.5 p-2.5 rounded-lg bg-[var(--color-editor-bg)] border border-[var(--color-editor-border)] space-y-1.5">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-editor-muted)]">
+                              <span className="text-2xs font-bold uppercase tracking-wider text-[var(--color-editor-muted)]">
                                 Advisory Revision Suggestion
                               </span>
                               <button
@@ -355,7 +355,7 @@ export function Sprint4ReviewSidebar({
                                     claim.revisionSuggestion!
                                   )
                                 }
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium border border-[var(--color-editor-border)] hover:bg-[var(--color-editor-elevated)] transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-2xs font-medium border border-[var(--color-editor-border)] hover:bg-[var(--color-editor-elevated)] transition-colors cursor-pointer"
                               >
                                 {copiedId === claim.claimId ? (
                                   <>
@@ -478,7 +478,7 @@ export function Sprint4ReviewSidebar({
                         className="p-3 rounded-xl border border-[var(--color-editor-border)] bg-[var(--color-editor-elevated)] space-y-1.5"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-[var(--color-editor-bg)] border border-[var(--color-editor-border)]">
+                          <span className="text-2xs font-bold uppercase px-1.5 py-0.5 rounded bg-[var(--color-editor-bg)] border border-[var(--color-editor-border)]">
                             {sug.priority} priority
                           </span>
                           <button
@@ -489,7 +489,7 @@ export function Sprint4ReviewSidebar({
                                 sug.advisoryEdit
                               )
                             }
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium border border-[var(--color-editor-border)] hover:bg-[var(--color-editor-bg)] transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-2xs font-medium border border-[var(--color-editor-border)] hover:bg-[var(--color-editor-bg)] transition-colors cursor-pointer"
                           >
                             {copiedId === sug.suggestionId ? (
                               <>
@@ -584,11 +584,11 @@ export function Sprint4ReviewSidebar({
                         className="p-3 rounded-xl border border-[var(--color-editor-border)] bg-[var(--color-editor-elevated)] space-y-1.5"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--color-editor-bg)] border border-[var(--color-editor-border)]">
+                          <span className="text-2xs font-mono px-1.5 py-0.5 rounded bg-[var(--color-editor-bg)] border border-[var(--color-editor-border)]">
                             {src.sourceId}
                           </span>
                           <span
-                            className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                            className={`text-2xs font-semibold px-2 py-0.5 rounded-full border ${
                               src.status === "retrieved"
                                 ? TONE_BADGE_CLASSES.emerald
                                 : TONE_BADGE_CLASSES.amber

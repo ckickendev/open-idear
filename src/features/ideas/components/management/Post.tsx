@@ -323,26 +323,26 @@ const Post = () => {
             <div className="hidden sm:block overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="bg-muted/30/80 border-b border-border">
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider w-12">
+                  <tr className="bg-muted/50 border-b border-border">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider w-12">
                       #
                     </th>
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       Title
                     </th>
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider hidden lg:table-cell">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider hidden lg:table-cell">
                       Author
                     </th>
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider hidden lg:table-cell">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider hidden lg:table-cell">
                       Category
                     </th>
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       Status
                     </th>
-                    <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider hidden lg:table-cell">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider hidden lg:table-cell">
                       Created Date
                     </th>
-                    <th className="px-6 py-3.5 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       Actions
                     </th>
                   </tr>
@@ -351,12 +351,12 @@ const Post = () => {
                   {currentPosts.map((post, index) => (
                     <tr
                       key={post._id}
-                      className="hover:bg-muted/30/50 transition-colors duration-100"
+                      className="hover:bg-muted/50 transition-colors duration-100"
                     >
-                      <td className="px-6 py-4 text-sm text-muted-foreground font-medium">
+                      <td className="px-4 py-3.5 text-sm text-muted-foreground font-medium">
                         {startIndex + index + 1}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3.5">
                         <div>
                           <Link
                             href={`/post/${post.slug}`}
@@ -370,15 +370,15 @@ const Post = () => {
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-sm text-muted-foreground hidden lg:table-cell">
+                      <td className="px-4 py-3.5 text-sm text-muted-foreground hidden lg:table-cell">
                         {post.author?.username}
                       </td>
-                      <td className="px-6 py-4 hidden lg:table-cell">
+                      <td className="px-4 py-3.5 hidden lg:table-cell">
                         <StatusBadge variant="neutral">
                           {post.category?.name}
                         </StatusBadge>
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3.5">
                         <StatusBadge
                           variant={post.published ? "success" : "warning"}
                           dot
@@ -386,16 +386,16 @@ const Post = () => {
                           {post.published ? "Approved" : "Pending"}
                         </StatusBadge>
                       </td>
-                      <td className="px-6 py-4 text-sm text-muted-foreground hidden lg:table-cell whitespace-nowrap">
+                      <td className="px-4 py-3.5 text-sm text-muted-foreground hidden lg:table-cell whitespace-nowrap">
                         {convertDate(post.createdAt)}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3.5">
                         <div className="flex items-center justify-end gap-1.5">
                           {listStatus === "trash" ? (
                             <>
                               <button
                                 onClick={() => handleRestorePost(post._id)}
-                                className="px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-admin-primary hover:bg-admin-primary hover:text-white transition-colors font-medium text-xs whitespace-nowrap"
+                                className="px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-admin-primary hover:bg-admin-primary hover:text-white transition-colors font-medium text-xs whitespace-nowrap"
                                 title="Restore post"
                               >
                                 Restore
@@ -415,8 +415,8 @@ const Post = () => {
                                 onClick={() => changePostPublished(post._id)}
                                 className={`p-2 rounded-lg transition-colors ${
                                   post.published
-                                    ? "text-amber-600 hover:bg-amber-50"
-                                    : "text-emerald-600 hover:bg-emerald-50"
+                                    ? "text-amber-700 dark:text-amber-400 hover:bg-amber-500/10"
+                                    : "text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10"
                                 }`}
                                 title={
                                   post.published
@@ -432,7 +432,7 @@ const Post = () => {
                               </button>
                               <button
                                 onClick={() => setConfirmDelete(post._id)}
-                                className="p-2 rounded-lg text-red-500 hover:bg-red-50 transition-colors"
+                                className="p-2 rounded-lg text-red-500 hover:bg-red-500/10 transition-colors"
                                 title="Delete post"
                               >
                                 <Trash2 size={16} />
@@ -452,7 +452,7 @@ const Post = () => {
               {currentPosts.map((post, index) => (
                 <div
                   key={post._id}
-                  className="p-4 hover:bg-muted/30/50 transition-colors"
+                  className="p-4 hover:bg-muted/50 transition-colors"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex-1 min-w-0">
@@ -485,7 +485,7 @@ const Post = () => {
                         <>
                           <button
                             onClick={() => handleRestorePost(post._id)}
-                            className="px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-admin-primary hover:bg-admin-primary hover:text-white transition-colors font-medium text-xs whitespace-nowrap"
+                            className="px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-admin-primary hover:bg-admin-primary hover:text-white transition-colors font-medium text-xs whitespace-nowrap"
                           >
                             Restore
                           </button>
@@ -501,7 +501,7 @@ const Post = () => {
                         <>
                           <button
                             onClick={() => changePostPublished(post._id)}
-                            className={`p-2 rounded-lg ${post.published ? "text-amber-600 hover:bg-amber-50" : "text-emerald-600 hover:bg-emerald-50"}`}
+                            className={`p-2 rounded-lg ${post.published ? "text-amber-700 dark:text-amber-400 hover:bg-amber-500/10" : "text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10"}`}
                           >
                             {post.published ? (
                               <EyeOff size={16} />
@@ -509,9 +509,9 @@ const Post = () => {
                               <Eye size={16} />
                             )}
                           </button>
-                          <button
+                          <button aria-label={t("a11y.delete")}
                             onClick={() => setConfirmDelete(post._id)}
-                            className="p-2 rounded-lg text-red-500 hover:bg-red-50"
+                            className="p-2 rounded-lg text-red-500 hover:bg-red-500/10"
                           >
                             <Trash2 size={16} />
                           </button>

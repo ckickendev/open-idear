@@ -10,7 +10,7 @@
 // =============================================================================
 
 import type { Editor } from "@tiptap/core";
-import { Sparkles, Wand2, BookOpen, FileText, Image as ImageIcon } from "lucide-react";
+import { Sparkles, Wand2, BookOpen, FileText } from "lucide-react";
 import type { AIAssistAction } from "../types/editor.types";
 import {
   aiVisualApi,

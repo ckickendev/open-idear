@@ -29,7 +29,7 @@ import {
 import type { Editor } from "@tiptap/react";
 import type { ResolvedPos } from "@tiptap/pm/model";
 import { toast } from "sonner";
-import { api } from "@/lib/api/axios";
+import { runEditorAction } from "@/features/editor/api/editorAction.api";
 
 export interface BlockActionsState {
   /** DOMRect of the hovered ProseMirror top-level node, or null when none */
@@ -344,7 +344,7 @@ export function useBlockActions({
     setAIActionLabel(actionLabel);
 
     try {
-      const res = await api.post("/api/editor/action", {
+      const res = await runEditorAction({
         action,
         context: {
           selectedText: range.text,
@@ -374,7 +374,7 @@ export function useBlockActions({
           .run();
         toast.success(`${actionLabel} applied!`);
       } else {
-        toast.error(`${actionLabel} failed. Please try again.`);
+        toast.error(res.message || `${actionLabel} failed. Please try again.`);
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Network error";

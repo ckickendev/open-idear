@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Sparkles, Loader2, BookOpen, AlertCircle, Copy, Check, X, FileText } from "lucide-react";
+import { Sparkles, BookOpen, Copy, Check, X, FileText } from "lucide-react";
 import { type PlannerResponse } from "../api/ai.api";
 import AIErrorBanner from "./AIErrorBanner";
 import AIProgressIndicator from "./AIProgressIndicator";
@@ -325,7 +325,7 @@ export const AIPlannerView: React.FC<AIPlannerViewProps> = ({
             <h3 className="text-sm font-bold leading-tight">{outline.title}</h3>
             
             <div className="flex flex-wrap items-center gap-2 mt-2">
-              <span className="text-[10px] font-semibold tracking-wider uppercase bg-[var(--color-editor-accent)]/10 text-[var(--color-editor-accent)] px-2 py-0.5 rounded-full">
+              <span className="text-2xs font-semibold tracking-wider uppercase bg-[var(--color-editor-accent)]/10 text-[var(--color-editor-accent)] px-2 py-0.5 rounded-full">
                 {outline.difficulty}
               </span>
               <span className="flex items-center gap-1 text-xs text-[var(--color-editor-secondary)]">
@@ -389,7 +389,7 @@ export const AIPlannerView: React.FC<AIPlannerViewProps> = ({
                   className={`flex flex-col gap-1 ${item.level === 3 ? "pl-4 border-l border-dashed border-[var(--color-editor-border)]" : ""}`}
                 >
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold text-[var(--color-editor-secondary)]">
+                    <span className="text-2xs font-bold text-[var(--color-editor-secondary)]">
                       H{item.level}
                     </span>
                     <h5 className="text-xs font-semibold">{item.title}</h5>

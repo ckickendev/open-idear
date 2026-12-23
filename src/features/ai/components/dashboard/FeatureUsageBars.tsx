@@ -76,7 +76,7 @@ export const FeatureUsageBars: React.FC<FeatureUsageBarsProps> = ({
                     <span className="font-medium text-foreground truncate">
                       {item.name}
                     </span>
-                    <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded-sm bg-muted text-muted-foreground font-mono">
+                    <span className="text-2xs uppercase tracking-wider px-1.5 py-0.5 rounded-sm bg-muted text-muted-foreground font-mono">
                       {item.category}
                     </span>
                   </div>
@@ -94,7 +94,7 @@ export const FeatureUsageBars: React.FC<FeatureUsageBarsProps> = ({
                 {/* Progress bar */}
                 <div className="relative h-2 w-full overflow-hidden rounded-full bg-muted">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-500 dark:from-blue-500 dark:to-indigo-400 transition-all duration-500 ease-out"
+                    className="h-full rounded-full bg-gradient-to-r from-blue-600 to-blue-500 dark:from-blue-500 dark:to-blue-400 transition-all duration-500 ease-out"
                     style={{ width: `${Math.min(100, Math.max(2, item.percentage))}%` }}
                   />
                 </div>

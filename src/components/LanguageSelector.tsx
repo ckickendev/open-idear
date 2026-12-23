@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
-import { ChevronDown, Globe } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { Check, ChevronDown, Globe } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useLanguageStore } from "@/store/useLanguage";
 
@@ -19,14 +19,10 @@ const LanguageSelector = () => {
     vi: {
       code: "vi",
       name: "Tiếng Việt",
-      flag: "🇻🇳",
-      nativeName: "Vietnamese",
     },
     en: {
       code: "en",
       name: "English",
-      flag: "🇺🇸",
-      nativeName: "English",
     },
   };
 
@@ -76,86 +72,54 @@ const LanguageSelector = () => {
   const currentLang = languages[lang] || languages.en;
 
   return (
-    <div className="relative" ref={dropdownRef}>
-      {/* Main Button */}
+    <div
+      className="relative"
+      ref={dropdownRef}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") setIsOpen(false);
+      }}
+    >
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`
- group relative flex items-center gap-2 px-3 py-2
- bg-background/80 backdrop-blur-lg border border-white/20 
- rounded-lg shadow-md hover:shadow-lg
- transition-all duration-200 ease-out
- hover:scale-105 hover:bg-background/90
- ${isOpen ? "ring-2 ring-blue-500/20 scale-105" : ""}
- `}
+        aria-haspopup="menu"
+        aria-expanded={isOpen}
+        aria-label={`Language: ${currentLang.name}`}
+        className="inline-flex h-10 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
       >
-        {/* Globe Icon Background */}
-        <div className="absolute inset-0 bg-gradient-to-r from-blue-500/5 to-purple-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
-
-        {/* Flag */}
-        <span className="text-lg transform group-hover:scale-110 transition-transform duration-150">
-          {currentLang.flag}
-        </span>
-
-        {/* Language Code */}
-        <span className="text-foreground font-medium text-sm uppercase tracking-wide">
-          {currentLang.code}
-        </span>
-
-        {/* Chevron */}
+        <Globe className="size-4" aria-hidden="true" />
+        <span className="uppercase">{currentLang.code}</span>
         <ChevronDown
-          className={`w-4 h-4 text-muted-foreground transition-transform duration-200 ${
-            isOpen ? "rotate-180" : ""
-          }`}
+          aria-hidden="true"
+          className={`size-3.5 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
         />
       </button>
 
-      {/* Dropdown Menu */}
-      <div
-        className={`
- absolute top-full right-0 mt-2 py-1 w-40
- bg-background/95 backdrop-blur-xl border border-white/20
- rounded-lg shadow-xl z-50
- transform transition-all duration-200 ease-out origin-top-right
- ${
-   isOpen
-     ? "opacity-100 scale-100 translate-y-0"
-     : "opacity-0 scale-95 -translate-y-2 pointer-events-none"
- }
- `}
-      >
-        {Object.entries(languages).map(([key, language]) => (
-          <button
-            key={key}
-            onClick={() => handleLanguageSelect(key as "vi" | "en")}
-            className={`
- w-full flex items-center gap-2 px-3 py-2
- hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50
- transition-all duration-150 text-left
- ${lang === key ? "bg-blue-50 border-r-2 border-blue-500" : ""}
- `}
-          >
-            {/* Flag */}
-            <span className="text-lg transform hover:scale-110 transition-transform duration-150">
-              {language.flag}
-            </span>
-
-            {/* Language Name */}
-            <span
-              className={`font-medium text-sm ${
-                lang === key ? "text-blue-700" : "text-foreground"
-              }`}
-            >
-              {language.name}
-            </span>
-
-            {/* Selected Indicator */}
-            {lang === key && (
-              <div className="w-1.5 h-1.5 bg-blue-500 rounded-full ml-auto animate-pulse" />
-            )}
-          </button>
-        ))}
-      </div>
+      {isOpen && (
+        <div
+          role="menu"
+          className="absolute top-full right-0 z-50 mt-2 w-44 rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-lg animate-in fade-in-0 zoom-in-95 duration-150"
+        >
+          {Object.entries(languages).map(([key, language]) => {
+            const isSelected = lang === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                role="menuitemradio"
+                aria-checked={isSelected}
+                onClick={() => handleLanguageSelect(key as "vi" | "en")}
+                className={`flex h-10 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm font-medium transition-colors hover:bg-accent ${
+                  isSelected ? "text-primary" : "text-foreground"
+                }`}
+              >
+                <span className="flex-1">{language.name}</span>
+                {isSelected && <Check className="size-4" aria-hidden="true" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };

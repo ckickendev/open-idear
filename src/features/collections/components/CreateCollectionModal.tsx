@@ -72,7 +72,7 @@ export default function CreateCollectionModal({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-zinc-100 dark:border-zinc-800">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400">
+            <div className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400">
               <FolderPlus size={20} />
             </div>
             <div>
@@ -84,10 +84,10 @@ export default function CreateCollectionModal({
               </p>
             </div>
           </div>
-          <button
+          <button aria-label="Close"
             type="button"
             onClick={onClose}
-            className="p-1.5 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            className="p-1.5 text-muted-foreground hover:text-zinc-600 dark:hover:text-zinc-200 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
           >
             <X size={18} />
           </button>
@@ -105,7 +105,7 @@ export default function CreateCollectionModal({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Backend Interview, AI Engineering, System Design..."
-              className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+              className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
             />
           </div>
 
@@ -118,7 +118,7 @@ export default function CreateCollectionModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="What is this collection about? (e.g. Curated papers, deep dives, and patterns)"
-              className="w-full px-3.5 py-2 text-sm bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 resize-none"
+              className="w-full px-3.5 py-2 text-sm bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 resize-none"
             />
           </div>
 
@@ -153,15 +153,15 @@ export default function CreateCollectionModal({
                   onClick={() => setVisibility(opt.id)}
                   className={`p-3 rounded-xl border text-left flex flex-col justify-between transition-all ${
                     visibility === opt.id
-                      ? "border-indigo-600 bg-indigo-50/50 dark:bg-indigo-950/30 text-indigo-900 dark:text-indigo-200 shadow-xs"
+                      ? "border-blue-600 bg-blue-50/50 dark:bg-blue-950/30 text-blue-900 dark:text-blue-200 shadow-xs"
                       : "border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400"
                   }`}
                 >
                   <div
                     className={
                       visibility === opt.id
-                        ? "text-indigo-600 dark:text-indigo-400"
-                        : "text-zinc-400"
+                        ? "text-blue-600 dark:text-blue-400"
+                        : "text-muted-foreground"
                     }
                   >
                     {opt.icon}
@@ -170,7 +170,7 @@ export default function CreateCollectionModal({
                     <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                       {opt.label}
                     </p>
-                    <p className="text-[10px] text-zinc-500 dark:text-zinc-400 leading-tight mt-0.5">
+                    <p className="text-2xs text-zinc-500 dark:text-zinc-400 leading-tight mt-0.5">
                       {opt.desc}
                     </p>
                   </div>
@@ -190,7 +190,7 @@ export default function CreateCollectionModal({
             <button
               type="submit"
               disabled={!title.trim() || isSubmitting}
-              className="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="px-5 py-2 bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground text-xs font-semibold rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               {isSubmitting ? (
                 <>

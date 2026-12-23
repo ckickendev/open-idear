@@ -10,7 +10,6 @@
 //  - Modern layout styled with sleek icons and visual interactive indicators.
 // =============================================================================
 
-import React from "react";
 import {
   Monitor,
   Tablet,

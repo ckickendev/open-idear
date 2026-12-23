@@ -34,6 +34,16 @@ const ContentBriefSchema = z.object({
   length: z.string().trim().min(1).max(200),
   category: z.string().trim().min(1).max(200),
   objective: z.string().trim().min(1).max(500),
+  format: z.string().trim().max(100).optional(),
+  authorInput: z.string().max(4000).optional(),
+  angle: z
+    .object({
+      reader: z.string().max(500).optional(),
+      question: z.string().max(500).optional(),
+      opinion: z.string().max(500).optional(),
+      surprise: z.string().max(500).optional(),
+    })
+    .optional(),
 });
 
 const RequestSchema = z.object({

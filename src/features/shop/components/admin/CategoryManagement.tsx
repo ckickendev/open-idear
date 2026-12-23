@@ -324,7 +324,7 @@ export default function CategoryManagement() {
               <h3 className="font-semibold text-foreground text-base">
                 {modalMode === "create" ? "Add Hardware Category" : "Edit Hardware Category"}
               </h3>
-              <button
+              <button aria-label="Close"
                 onClick={() => setShowModal(false)}
                 className="text-muted-foreground hover:text-foreground p-1 rounded-lg hover:bg-accent"
               >

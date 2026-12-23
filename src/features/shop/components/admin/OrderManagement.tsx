@@ -5,7 +5,7 @@
 //  src/features/shop/components/admin/OrderManagement.tsx
 // =============================================================================
 
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ShoppingBag,
   Eye,
@@ -51,8 +51,8 @@ const STATUS_CONFIG: Record<
 > = {
   inquiry_received: {
     label: "Inquiry Received",
-    badgeClass: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/20",
-    dotClass: "bg-sky-500",
+    badgeClass: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20",
+    dotClass: "bg-blue-500",
   },
   contacted: {
     label: "Customer Contacted",
@@ -384,7 +384,7 @@ export default function OrderManagement() {
                           {order.customer.contactMethod}
                         </span>
                         {order.customer.deliveryArea && (
-                          <span className="text-[10px] text-muted-foreground/80 truncate block max-w-[150px]">
+                          <span className="text-2xs text-muted-foreground/80 truncate block max-w-[150px]">
                             {order.customer.deliveryArea}
                           </span>
                         )}
@@ -403,12 +403,12 @@ export default function OrderManagement() {
                       {/* Fulfillment */}
                       <td className="py-3.5 px-4">
                         {firstItem?.fulfillmentMode === "supplier_order" ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-2xs font-semibold bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20">
                             <Package className="h-3 w-3" />
                             Supplier Order
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-2xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
                             <Box className="h-3 w-3" />
                             Stock Item
                           </span>
@@ -495,7 +495,7 @@ export default function OrderManagement() {
                 </p>
               </div>
 
-              <button
+              <button aria-label="Close"
                 type="button"
                 onClick={() => setSelectedOrder(null)}
                 className="text-muted-foreground hover:text-foreground text-sm font-bold cursor-pointer"
@@ -587,7 +587,7 @@ export default function OrderManagement() {
                           <p className="text-muted-foreground font-mono text-[11px]">
                             SKU: {item.sku}
                           </p>
-                          <span className="inline-block mt-0.5 text-[10px] font-medium text-muted-foreground">
+                          <span className="inline-block mt-0.5 text-2xs font-medium text-muted-foreground">
                             {item.fulfillmentMode === "supplier_order"
                               ? "Supplier Order"
                               : "Physical Stock"}
@@ -779,7 +779,7 @@ export default function OrderManagement() {
                   Item: {selectedOrder.items[verifyingItemIdx]?.name}
                 </p>
               </div>
-              <button
+              <button aria-label="Close"
                 type="button"
                 onClick={() => setVerifyingItemIdx(null)}
                 className="text-muted-foreground hover:text-foreground text-sm font-bold cursor-pointer"
@@ -819,7 +819,7 @@ export default function OrderManagement() {
                   onChange={(e) => setSupplierCost(e.target.value)}
                   className="w-full px-3 py-2 bg-card border border-border rounded-lg text-foreground focus:ring-1 focus:ring-primary focus:outline-hidden"
                 />
-                <span className="text-[10px] text-muted-foreground mt-0.5 block">
+                <span className="text-2xs text-muted-foreground mt-0.5 block">
                   Confidential internal cost for profit calculations. Never displayed to customers.
                 </span>
               </div>

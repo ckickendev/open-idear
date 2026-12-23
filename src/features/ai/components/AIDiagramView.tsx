@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Sparkles,
   Loader2,
@@ -16,7 +16,6 @@ import {
   ArrowRightLeft,
   Database,
   Network,
-  HelpCircle,
   CornerDownLeft,
 } from "lucide-react";
 import { useAIDiagram } from "../hooks/useAIDiagram";
@@ -104,8 +103,8 @@ function MermaidRenderer({ code }: { code: string }) {
   if (renderError) {
     return (
       <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-400 rounded-lg text-xs leading-relaxed font-mono">
-        ⚠️ Render error: {renderError}
-        <p className="mt-2 text-[10px] text-muted-foreground">The generated Mermaid code has syntax errors or the CDN is blocked.</p>
+        Render error: {renderError}
+        <p className="mt-2 text-2xs text-muted-foreground">The generated Mermaid code has syntax errors or the CDN is blocked.</p>
       </div>
     );
   }
@@ -180,7 +179,7 @@ export const AIDiagramView: React.FC<AIDiagramViewProps> = ({
       {/* Header */}
       <div className="flex items-center justify-between border-b border-[var(--color-editor-border)] pb-4">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center shadow-md">
+          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500 to-blue-600 flex items-center justify-center shadow-md">
             <Network className="w-3.5 h-3.5 text-white" />
           </div>
           <h2 className="text-base font-semibold">AI Diagram Generator</h2>
@@ -240,7 +239,7 @@ export const AIDiagramView: React.FC<AIDiagramViewProps> = ({
                   >
                     <Icon className={`w-3.5 h-3.5 ${isSelected ? "text-[var(--color-editor-accent)]" : ""}`} />
                     <span className="text-[11px] font-semibold mt-1">{t.label}</span>
-                    <span className="text-[9px] leading-normal opacity-80 block mt-0.5">{t.description}</span>
+                    <span className="text-2xs leading-normal opacity-80 block mt-0.5">{t.description}</span>
                   </button>
                 );
               })}
@@ -262,7 +261,7 @@ export const AIDiagramView: React.FC<AIDiagramViewProps> = ({
           </div>
 
           {/* Information box */}
-          <div className="flex gap-2 p-3 bg-muted/20 border border-[var(--color-editor-border)] rounded-lg text-[10px] leading-relaxed text-[var(--color-editor-secondary)]">
+          <div className="flex gap-2 p-3 bg-muted/20 border border-[var(--color-editor-border)] rounded-lg text-2xs leading-relaxed text-[var(--color-editor-secondary)]">
             <Info className="w-4 h-4 shrink-0 text-[var(--color-editor-accent)]" />
             <span>AI analyzes your current article text in the editor canvas and generates standard renderable Mermaid diagrams.</span>
           </div>
@@ -271,7 +270,7 @@ export const AIDiagramView: React.FC<AIDiagramViewProps> = ({
           <button
             onClick={handleGenerate}
             disabled={!editorContent || !editorContent.trim()}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-600 text-white hover:from-violet-600 hover:to-indigo-700 transition-all cursor-pointer font-semibold disabled:opacity-50 disabled:cursor-not-allowed text-sm shadow-lg shadow-violet-500/20 active:scale-[0.99]"
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-violet-500 to-blue-600 text-white hover:from-violet-600 hover:to-blue-700 transition-all cursor-pointer font-semibold disabled:opacity-50 disabled:cursor-not-allowed text-sm shadow-lg shadow-violet-500/20 active:scale-[0.99]"
           >
             <Wand2 className="w-4 h-4" />
             Generate Diagram
@@ -283,7 +282,7 @@ export const AIDiagramView: React.FC<AIDiagramViewProps> = ({
       {agent.isGenerating && (
         <div className="flex flex-col items-center justify-center py-16 gap-4 animate-[fade-in_0.15s_ease-out]">
           <div className="relative w-16 h-16">
-            <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-violet-500 to-indigo-600 animate-spin opacity-30" />
+            <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-violet-500 to-blue-600 animate-spin opacity-30" />
             <div className="absolute inset-1 rounded-full bg-[var(--color-editor-bg)] flex items-center justify-center">
               <Network className="w-6 h-6 text-violet-400 animate-pulse" />
             </div>
@@ -308,11 +307,11 @@ export const AIDiagramView: React.FC<AIDiagramViewProps> = ({
           {/* Header metadata */}
           <div className="p-3 bg-muted/20 border border-[var(--color-editor-border)] rounded-xl space-y-1">
             <h4 className="text-xs font-bold text-[var(--color-editor-text)] truncate">{agent.result.title}</h4>
-            <p className="text-[10px] text-[var(--color-editor-secondary)] leading-relaxed">{agent.result.description}</p>
+            <p className="text-2xs text-[var(--color-editor-secondary)] leading-relaxed">{agent.result.description}</p>
           </div>
 
           {/* Visual / Code Tabs */}
-          <div className="flex border-b border-[var(--color-editor-border)] text-[10px] font-bold tracking-wider uppercase mb-1">
+          <div className="flex border-b border-[var(--color-editor-border)] text-2xs font-bold tracking-wider uppercase mb-1">
             <button
               onClick={() => setActivePreviewTab("visual")}
               className={`flex-1 py-2 text-center border-b-2 transition-all cursor-pointer ${
@@ -342,7 +341,7 @@ export const AIDiagramView: React.FC<AIDiagramViewProps> = ({
             <MermaidRenderer code={agent.result.mermaidCode} />
           ) : (
             <div className="relative">
-              <pre className="p-3.5 bg-[#1e1e2e] text-[#cdd6f4] rounded-xl border border-[var(--color-editor-border)] text-[10px] font-mono whitespace-pre-wrap overflow-x-auto leading-relaxed max-h-56">
+              <pre className="p-3.5 bg-[#1e1e2e] text-[#cdd6f4] rounded-xl border border-[var(--color-editor-border)] text-2xs font-mono whitespace-pre-wrap overflow-x-auto leading-relaxed max-h-56">
                 {agent.result.mermaidCode}
               </pre>
               <button
