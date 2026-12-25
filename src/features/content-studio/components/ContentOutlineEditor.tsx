@@ -31,6 +31,7 @@ import {
   CheckCircle2,
   ExternalLink,
 } from "lucide-react";
+import { filledAuthorInput } from "../utils/authorInput";
 import type {
   ContentIdea,
   ContentBrief,
@@ -383,7 +384,7 @@ export function ContentOutlineEditor({
               Pick an opening and edit it if you like. The article will start with exactly this text.
               Leave it empty to let the AI write it.
             </p>
-            {brief?.authorInput?.trim() && (
+            {filledAuthorInput(brief?.authorInput) && (
               <p className="text-xs font-medium text-amber-700 dark:text-amber-400">
                 Check that the title and opening match what you wrote in Your Input. Suggestions can
                 overstate your results.

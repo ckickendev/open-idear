@@ -86,6 +86,7 @@ export default function ContentStudioPage() {
     availableCategories,
     updateCurrentBriefField,
     regenerateBriefSuggestions,
+    briefError,
     proceedToBrief,
     backToIdeas,
     proceedToOutline,
@@ -374,6 +375,7 @@ export default function ContentStudioPage() {
                 idea={currentIdea}
                 brief={currentBrief}
                 isLoadingBrief={isGeneratingBrief}
+                briefError={briefError}
                 onUpdateField={updateCurrentBriefField}
                 onRegenerateSuggestions={regenerateBriefSuggestions}
                 onBack={backToIdeas}

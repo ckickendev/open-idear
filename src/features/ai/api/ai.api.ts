@@ -1,6 +1,7 @@
 import { ENV } from "@/api/const";
 import { getToken } from "@/lib/api/axios";
 import { api } from "@/lib/api/axios";
+import { unwrapEnvelope } from "@/lib/api/unwrapEnvelope";
 
 export interface PlannerRequest {
   readonly topic: string;
@@ -125,30 +126,39 @@ export const aiApi = {
   /**
    * Generate 1–4 AI images and save them directly to the Media Library.
    */
-  generateImage: (payload: ImageGenerationRequest) => {
-    return api.post<ImageGenerationResponse>("/ai/v1/image/generate", payload);
+  generateImage: async (payload: ImageGenerationRequest) => {
+    return unwrapEnvelope<ImageGenerationResponse>(await api.post("/ai/v1/image/generate", payload));
   },
 
   /**
    * Returns all registered image generation providers with availability status.
    */
-  getImageProviders: () => {
-    return api.get<{ providers: ImageProviderMeta[] }>("/ai/v1/image/providers");
+  getImageProviders: async () => {
+    return unwrapEnvelope<{ providers: ImageProviderMeta[] }>(await api.get("/ai/v1/image/providers"));
   },
 
   /**
    * Edit an existing Media Library image and save as a NEW asset.
    * Never overwrites the original.
    */
-  editImage: (payload: ImageEditRequest) => {
-    return api.post<ImageEditResponse>("/ai/v1/image/edit", payload);
+  editImage: async (payload: ImageEditRequest) => {
+    return unwrapEnvelope<ImageEditResponse>(await api.post("/ai/v1/image/edit", payload));
+  },
+
+  /**
+   * Suggests alt text and a caption for an article image. Saves nothing.
+   */
+  describeImage: async (payload: ImageTextRequest, signal?: AbortSignal) => {
+    return unwrapEnvelope<ImageTextSuggestionResponse>(
+      await api.post("/ai/v1/images/describe", payload, { signal }),
+    );
   },
 
   /**
    * Generates a Mermaid diagram from article content.
    */
-  generateDiagram: (payload: DiagramRequest) => {
-    return api.post<DiagramResponse>("/ai/v1/diagram/generate", payload);
+  generateDiagram: async (payload: DiagramRequest) => {
+    return unwrapEnvelope<DiagramResponse>(await api.post("/ai/v1/diagram/generate", payload));
   },
 
   /**
@@ -268,6 +278,18 @@ export interface ImageEditResponse {
   readonly operation: EditOperation;
   readonly summary: string;
   readonly sourceMediaId: string;
+}
+
+export interface ImageTextRequest {
+  imageUrl: string;
+  locale: "en" | "vi";
+  /** Article text around the image */
+  context?: string;
+}
+
+export interface ImageTextSuggestionResponse {
+  readonly alt: string;
+  readonly caption: string;
 }
 
 // ─── Diagram Generation Types ──────────────────────────────────────────────────

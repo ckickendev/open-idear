@@ -226,6 +226,8 @@ export interface ContentBrief {
   angle?: ContentAngle;
   /** The author's own experience, results, prices or opinion. The AI must use it. */
   authorInput?: string;
+  /** Lines with blanks (___) that help the author fill in Your Input. Never sent back to the AI. */
+  inputStarters?: string[];
 }
 
 export interface GenerateBriefRequest {

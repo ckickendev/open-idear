@@ -1,5 +1,3 @@
-"use client";
-
 // =============================================================================
 //  ARTICLE COMPARISON TABLE BLOCK COMPONENT
 //  src/features/article/components/ArticleComparisonTable.tsx

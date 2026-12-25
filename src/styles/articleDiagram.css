@@ -1,0 +1,54 @@
+/* Mermaid diagrams drawn by features/diagram */
+
+figure.article-diagram {
+  margin: 2rem 0;
+  padding: 1rem;
+  overflow-x: auto;
+  border: 1px solid rgb(128 128 128 / 0.3);
+  border-radius: 0.75rem;
+  background: #ffffff;
+}
+
+.dark figure.article-diagram,
+.preview-dark figure.article-diagram {
+  background: #1f2020;
+}
+
+.preview-light:not(.is-reader) figure.article-diagram {
+  background: #ffffff;
+}
+
+figure.article-diagram img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 0;
+}
+
+/* Wide diagrams scroll sideways on phones instead of shrinking until unreadable */
+@media (max-width: 639px) {
+  figure.article-diagram img {
+    max-width: max(100%, 36rem);
+  }
+}
+
+/* The code stays in the page; it only steps aside once its picture is shown */
+pre.has-diagram {
+  display: none;
+}
+
+.mermaid-block figure.article-diagram {
+  margin: -1rem 0 1.75rem;
+}
+
+.mermaid-block__error {
+  margin: -1rem 0 1.75rem;
+  font-size: 0.8125rem;
+  color: #b91c1c;
+}
+
+.dark .mermaid-block__error {
+  color: #fca5a5;
+}

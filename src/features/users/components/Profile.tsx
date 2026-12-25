@@ -110,7 +110,7 @@ export default function Profile() {
           className="w-10 h-10 relative rounded-full bg-accent flex items-center justify-center overflow-hidden border-2 border-green-400 hover:opacity-90"
         >
           <Image
-            src={userInfo.avatar}
+            src={userInfo.avatar || "/icon/profile/hippo.png"}
             alt="Profile avatar image"
             fill
             sizes="40px"
@@ -135,7 +135,7 @@ export default function Profile() {
               <div className="flex items-center space-x-3">
                 <div className="w-10 h-10 rounded-full bg-accent overflow-hidden flex-shrink-0">
                   <Image
-                    src={userInfo.avatar}
+                    src={userInfo.avatar || "/icon/profile/hippo.png"}
                     alt="Profile avatar image"
                     width={40}
                     height={40}

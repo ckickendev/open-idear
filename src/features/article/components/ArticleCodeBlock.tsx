@@ -15,6 +15,8 @@
 import { useState } from "react";
 import type { CodeBlock } from "../types/article.types";
 import { Copy, Check } from "lucide-react";
+import MermaidDiagram from "@/features/diagram/MermaidDiagram";
+import { isMermaidLanguage } from "@/features/diagram/renderMermaid";
 
 interface ArticleCodeBlockProps {
   block: CodeBlock;
@@ -40,7 +42,7 @@ export default function ArticleCodeBlock({ block }: ArticleCodeBlockProps) {
     (!hasFilename ||
       block.language?.toLowerCase() !== block.filename?.toLowerCase());
 
-  return (
+  const codeView = (
     <div
       id={`block-${block.id}`}
       className="ed-code"
@@ -92,5 +94,11 @@ export default function ArticleCodeBlock({ block }: ArticleCodeBlockProps) {
         </code>
       </pre>
     </div>
+  );
+
+  return isMermaidLanguage(block.language) ? (
+    <MermaidDiagram code={block.code} fallback={codeView} />
+  ) : (
+    codeView
   );
 }

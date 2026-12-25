@@ -335,7 +335,7 @@ const Category = () => {
                         <a
                           href={
                             category.background_image ||
-                            `background/category/${category._id}.png`
+                            `/background/category/${category._id}.jpg`
                           }
                           target="_blank"
                           rel="noopener noreferrer"

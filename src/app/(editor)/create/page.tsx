@@ -13,7 +13,6 @@ import EditorAuthGate from "./EditorAuthGate";
  *   - usePostEditor()     → Editor instance lifecycle
  *   - useAutoSave()       → Debounced save with hash comparison
  *   - usePublishPost()    → Publish workflow with validation
- *   - useImageUpload()    → CDN-first image upload
  *   - useEditorShortcuts()→ ⌘+S, ⌘+Enter, ⌘+Shift+P
  *   - useContentMetrics() → Word count, reading time, heading analysis
  *

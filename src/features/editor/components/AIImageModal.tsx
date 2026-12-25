@@ -34,7 +34,9 @@ import {
   type GeneratedIllustrationAsset,
   type VisualIntent,
   type ImageSearchResult,
+  aiImageErrorKey,
 } from "@/features/ai-visual";
+import { useTranslation } from "@/app/hook/useTranslation";
 import { InternetImageSearchTab } from "./InternetImageSearchTab";
 import {
   STYLE_PRESETS,
@@ -108,6 +110,8 @@ export function AIImageModal({
       "The selected text describes component boundaries, service interactions, and system architecture.",
   });
   const [showIntentSelector, setShowIntentSelector] = useState(false);
+
+  const { t } = useTranslation();
 
   // Mode & Tabs State (Sprint 4: AI Generation vs Internet Search)
   const [activeTab, setActiveTab] = useState<"ai_generate" | "internet_search">("ai_generate");
@@ -354,13 +358,15 @@ export function AIImageModal({
         }
 
         console.error("[AIImageModal] Generation failed:", err);
-        const friendlyMessage =
-          err.response?.data?.error ||
-          err.message ||
-          "Failed to generate image. Please check your prompt and try again.";
+        const friendlyMessage: string = t(aiImageErrorKey(err));
         setErrorMessage(friendlyMessage);
         setModalState("error");
-        toast.error(friendlyMessage);
+        toast.error(friendlyMessage, {
+          action: {
+            label: t("editor.image.search_online"),
+            onClick: () => setActiveTab("internet_search"),
+          },
+        });
       }
     },
     [
@@ -374,6 +380,7 @@ export function AIImageModal({
       altText,
       activeIntent,
       contextType,
+      t,
     ]
   );
 
@@ -470,6 +477,9 @@ export function AIImageModal({
         model: selectedInternetAsset.sourceProvider || "internet-stock",
         width: selectedInternetAsset.width,
         height: selectedInternetAsset.height,
+        author: selectedInternetAsset.author,
+        attributionUrl: selectedInternetAsset.attributionUrl || selectedInternetAsset.sourceUrl,
+        sourceProvider: selectedInternetAsset.sourceProvider,
       };
 
       onInsert(
@@ -980,17 +990,26 @@ export function AIImageModal({
               {modalState === "error" && (
                 <div className="flex flex-col items-center justify-center p-6 text-center space-y-2 text-rose-300" aria-live="polite">
                   <AlertCircle className="w-8 h-8 text-rose-500" />
-                  <p className="text-xs font-semibold text-rose-200">Generation Failed</p>
+                  <p className="text-xs font-semibold text-rose-200">{t("editor.image.ai_failed_title")}</p>
                   <p className="text-[11px] text-rose-300/80 max-w-sm">
-                    {errorMessage || "Unable to complete image generation."}
+                    {errorMessage}
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => handleGenerate(false)}
-                    className="mt-2 px-3 py-1.5 rounded-lg bg-rose-950/80 border border-rose-800 text-rose-200 hover:bg-rose-900 text-xs font-medium cursor-pointer"
-                  >
-                    Retry Generation
-                  </button>
+                  <div className="mt-2 flex flex-wrap justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("internet_search")}
+                      className="px-3 py-1.5 rounded-lg bg-white text-zinc-900 hover:bg-zinc-200 text-xs font-semibold cursor-pointer focus-visible:ring-2 focus-visible:ring-violet-400"
+                    >
+                      {t("editor.image.search_online")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleGenerate(false)}
+                      className="px-3 py-1.5 rounded-lg bg-rose-950/80 border border-rose-800 text-rose-200 hover:bg-rose-900 text-xs font-medium cursor-pointer focus-visible:ring-2 focus-visible:ring-violet-400"
+                    >
+                      {t("editor.image.retry")}
+                    </button>
+                  </div>
                 </div>
               )}
             </div>

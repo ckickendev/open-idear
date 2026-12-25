@@ -8,7 +8,11 @@
 
 import { api } from "@/lib/api/axios";
 import type { ArticleBlock } from "@/features/article/types/article.types";
-import type { ImageSuggestion, VisualSuggestion } from "@/features/ai-visual";
+import {
+  AIImageUnavailableError,
+  type ImageSuggestion,
+  type VisualSuggestion,
+} from "@/features/ai-visual";
 
 // ─── Request ──────────────────────────────────────────────────────────────────
 
@@ -101,6 +105,9 @@ export const publisherApi = {
   regenerateCoverImage: async (payload: { title: string; keywords?: string[]; customPrompt?: string; source?: "internet" | "ai" }): Promise<CoverImageResult> => {
     const res = await api.post<{ status: string; data: CoverImageResult }>("/ai/v1/publisher/cover-image", payload);
     if (!res.success) {
+      if (res.code?.startsWith("IMAGE_")) {
+        throw new AIImageUnavailableError(res.message ?? "AI image unavailable", res.code);
+      }
       throw new Error(res.message ?? "Failed to regenerate cover image");
     }
     const envelope = res.data as any;

@@ -1,4 +1,6 @@
-import { api } from "@/lib/api/axios";
+import type { AxiosRequestConfig } from "axios";
+import { api as rawApi } from "@/lib/api/axios";
+import { unwrapEnvelope } from "@/lib/api/unwrapEnvelope";
 import type {
   MediaAsset,
   MediaFolder,
@@ -20,6 +22,18 @@ import type {
 // ═══════════════════════════════════════════════════════════════════
 
 const BASE = "/media/v2";
+
+// Every /media/v2 answer is wrapped in { status, data }
+const api = {
+  get: async <T>(url: string, config?: AxiosRequestConfig) =>
+    unwrapEnvelope<T>(await rawApi.get(url, config)),
+  post: async <T>(url: string, body?: unknown, config?: AxiosRequestConfig) =>
+    unwrapEnvelope<T>(await rawApi.post(url, body, config)),
+  patch: async <T>(url: string, body?: unknown) =>
+    unwrapEnvelope<T>(await rawApi.patch(url, body)),
+  delete: async <T = unknown>(url: string, config?: AxiosRequestConfig) =>
+    unwrapEnvelope<T>(await rawApi.delete(url, config)),
+};
 
 // ─── Asset Endpoints ────────────────────────────────────────────
 

@@ -28,6 +28,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { useMediaAI } from "../hooks/useMediaAI";
+import { MediaImage } from "./MediaImage";
 import { mediaLibraryApi } from "../api/mediaLibrary.api";
 import { useMediaLibraryStore } from "../store/mediaLibraryStore";
 import type { MediaAsset, MediaUsageEntry } from "../types/mediaLibrary.types";
@@ -228,10 +229,11 @@ export function MediaDetailPanel({
     setTags((prev) => prev.filter((t) => t !== tag));
   }, []);
 
-  const previewUrl = media.urls.thumbnail_lg || media.urls.webp || media.urls.original;
+  // Inserting a file that no longer loads would leave a broken image in the article
+  const [isUnavailable, setIsUnavailable] = useState(false);
 
   return (
-    <div className="w-[360px] flex-shrink-0 border-l border-border flex flex-col bg-background h-full overflow-hidden">
+    <div className="flex-1 min-w-0 lg:flex-none lg:w-[360px] border-l border-border flex flex-col bg-background h-full overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-border">
         <button
@@ -256,7 +258,8 @@ export function MediaDetailPanel({
           <button
             type="button"
             onClick={() => onInsert(media)}
-            className="px-4 py-1.5 rounded-lg text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/95 transition-colors cursor-pointer"
+            disabled={isUnavailable}
+            className="px-4 py-1.5 rounded-lg text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/95 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
             Insert
           </button>
@@ -297,16 +300,24 @@ export function MediaDetailPanel({
         </button>
       </div>
 
-      <ScrollArea className="flex-1">
+      <ScrollArea className="flex-1 min-h-0">
         <div className="p-4 space-y-5">
           {/* Preview Image */}
           <div className="rounded-xl overflow-hidden bg-muted/30 border border-border relative group">
-            <img
-              src={previewUrl}
+            <MediaImage
+              media={media}
+              prefer={["thumbnail_lg", "webp"]}
               alt={altText || media.originalFilename}
               className="w-full object-contain max-h-56 mx-auto"
+              onUnavailable={() => setIsUnavailable(true)}
             />
           </div>
+          {isUnavailable && (
+            <p role="alert" className="text-xs text-destructive">
+              This image file can no longer be loaded, so it cannot be inserted. Pick another image,
+              or delete this one.
+            </p>
+          )}
 
           {/* ════════ OVERVIEW TAB ════════ */}
           {activeTab === "overview" && (

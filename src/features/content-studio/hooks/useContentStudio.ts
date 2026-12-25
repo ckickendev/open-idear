@@ -30,6 +30,7 @@ import {
   useContentStudioStore,
   type ContentStudioStep,
 } from "../store/contentStudioStore";
+import { briefForAI, filledAuthorInput } from "../utils/authorInput";
 import type {
   ContentGoal,
   ContentIdea,
@@ -315,7 +316,7 @@ export function useContentStudio(): UseContentStudioReturn {
       store.setBriefError(null);
 
       try {
-        const authorInput = useContentStudioStore.getState().briefs[idea.id]?.authorInput?.trim();
+        const authorInput = filledAuthorInput(useContentStudioStore.getState().briefs[idea.id]?.authorInput);
         const brief = await contentStudioApi.generateBrief({
           idea,
           ...(authorInput ? { authorInput } : {}),
@@ -397,7 +398,7 @@ export function useContentStudio(): UseContentStudioReturn {
 
         const outline = await contentStudioApi.generateOutline({
           idea,
-          contentBrief: planningBrief,
+          contentBrief: briefForAI(planningBrief),
           language: store.language,
         });
 
@@ -462,12 +463,17 @@ export function useContentStudio(): UseContentStudioReturn {
 
   const regenerateBriefSuggestions = useCallback(async () => {
     if (!currentIdea) return;
-    toast.info("Regenerating AI brief specifications...");
     const updated = await generateBriefForIdea(currentIdea, true);
-    if (updated) {
-      toast.success("Brief suggestions updated!");
+    if (!updated) return;
+    // The author's experience cannot be suggested, so an empty box gets lines to complete
+    const written = useContentStudioStore.getState().briefs[currentIdea.id]?.authorInput?.trim();
+    if (!written && updated.inputStarters?.length) {
+      store.updateBriefField(currentIdea.id, "authorInput", updated.inputStarters.join("\n"));
+      toast.success("Everything is filled in. Complete the ___ lines in Your Input if they fit you.");
+    } else {
+      toast.success("Everything is filled in. Your Input was not changed.");
     }
-  }, [currentIdea, generateBriefForIdea]);
+  }, [currentIdea, generateBriefForIdea, store]);
 
   const backToIdeas = useCallback(() => {
     if (abortControllerRef.current) {
@@ -490,21 +496,8 @@ export function useContentStudio(): UseContentStudioReturn {
     if (brief && (!store.outlines[currentIdea.id] || briefChanged)) {
       await generateOutlineForIdea(currentIdea, brief, true);
     }
-
-    // Auto-generate outlines for other selected ideas in parallel/background so switching tabs is instant
-    selectedIdeas.forEach(async (otherIdea) => {
-      if (otherIdea.id !== currentIdea.id && !store.outlines[otherIdea.id]) {
-        const otherBrief = store.briefs[otherIdea.id] || {
-          targetAudience: otherIdea.targetAudience ? [otherIdea.targetAudience] : ["Beginner PC builders"],
-          tone: "Practical",
-          length: "Medium — 1,500–2,500 words",
-          category: otherIdea.category || "PC Hardware",
-          objective: otherIdea.searchIntent === "commercial" ? "Help users make a purchase decision" : "Explain",
-        };
-        await generateOutlineForIdea(otherIdea, otherBrief);
-      }
-    });
-  }, [currentIdea, currentBrief, selectedIdeas, store, generateOutlineForIdea]);
+    // The other ideas get their outline when the author opens them: each one costs AI requests
+  }, [currentIdea, currentBrief, store, generateOutlineForIdea]);
 
   const createCustomIdea = useCallback(
     async (title: string, category?: string) => {
@@ -748,7 +741,7 @@ export function useContentStudio(): UseContentStudioReturn {
         const pipelineRes = await contentStudioApi.generateArticlePipeline(
           {
             idea: currentIdea,
-            contentBrief: currentBrief,
+            contentBrief: briefForAI(currentBrief),
             outline: currentOutline,
             additionalInstructions,
             enableResearch: store.enableResearch,
@@ -816,7 +809,7 @@ export function useContentStudio(): UseContentStudioReturn {
           const stream = await aiApi.runWriterStream(
             {
               outline: currentOutline,
-              brief: currentBrief,
+              brief: briefForAI(currentBrief),
               additionalInstructions,
               language: store.language,
               enableEditorPass: store.enableEditorPass,
@@ -852,6 +845,9 @@ export function useContentStudio(): UseContentStudioReturn {
                 if (parsed.chunk) {
                   articleMarkdown += parsed.chunk;
                   setStreamChunkText((prev) => (prev + parsed.chunk).slice(-400));
+                }
+                if (parsed.modelFallback) {
+                  toast.info("Your model has reached its request limit, so Flash Lite is writing this article.");
                 }
                 if (parsed.stage === "editing") {
                   draftIsComplete = true;

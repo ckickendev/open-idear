@@ -1,5 +1,3 @@
-"use client";
-
 // =============================================================================
 //  ARTICLE CTA BLOCK COMPONENT
 //  src/features/article/components/ArticleCTA.tsx
@@ -12,7 +10,7 @@
 import { Sparkles } from "lucide-react";
 import type { CTABlock } from "../types/article.types";
 import { ArrowRight } from "lucide-react";
-import { sanitizeSafeUrl } from "@/lib/security/sanitizeHtml";
+import { sanitizeSafeUrl } from "@/lib/security/safeUrl";
 
 interface ArticleCTAProps {
   block: CTABlock;

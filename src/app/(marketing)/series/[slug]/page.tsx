@@ -15,8 +15,6 @@ export default async function MainPage({
       const res = await axios.get(
         `${ENV.ROOT_API}/series/getSeriesBySlug?slug=${slug}`,
       );
-      console.log("series data to display", res.data);
-
       return res.data.data;
     } catch (error) {
       console.error("Error fetching post:", error);
@@ -30,12 +28,12 @@ export default async function MainPage({
     <div className="min-h-screen bg-background">
       {/* Hero Section */}
       <div
-        className="relative h-100 bg-cover bg-center"
+        className="relative h-100 bg-slate-900 bg-cover bg-center"
         style={{
-          backgroundImage: `url(${seriesData?.image?.url || `default-series-image.png`})`,
+          backgroundImage: `url(${seriesData?.image?.url || "/default-series-image.jpg"})`,
         }}
       >
-        <div className="absolute inset-0 bg-background/30" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/50 to-black/25" />
         <div className="relative max-w-7xl mx-auto px-4 h-full flex flex-col justify-center">
           <h1 className="text-5xl md:text-6xl font-bold text-white mb-4">
             {seriesData.title}

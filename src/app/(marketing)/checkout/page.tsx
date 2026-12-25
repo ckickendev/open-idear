@@ -16,12 +16,16 @@ import {
   Lock,
   Landmark,
   XCircle,
+  Clock,
 } from "lucide-react";
 import cartStore, { CartItem } from "@/store/CartStore";
 import { paymentApi } from "@/features/series/api/payment.api";
 import authenticationStore from "@/store/AuthenticationStore";
 import { toast } from "sonner";
 import { useTranslation } from "@/app/hook/useTranslation";
+
+const STATUS_CHECKS = 8;
+const STATUS_CHECK_DELAY_MS = 2500;
 
 type PaymentGateway = "demo" | "payos" | "stripe" | "momo";
 
@@ -257,6 +261,67 @@ const PaymentCancelled = () => {
   );
 };
 
+// ─── Payment Not Confirmed / Failed ─────────────────────────────────────────
+
+const PaymentIssue = ({
+  kind,
+  orderCode,
+  onCheckAgain,
+}: {
+  kind: "pending" | "failed";
+  orderCode: string;
+  onCheckAgain: () => void;
+}) => {
+  const { t } = useTranslation();
+  const isPending = kind === "pending";
+  const Icon = isPending ? Clock : XCircle;
+
+  return (
+    <div className="min-h-[70vh] flex items-center justify-center p-4">
+      <div className="text-center max-w-md" role="status">
+        <div className="w-24 h-24 bg-amber-500/10 rounded-full flex items-center justify-center mx-auto mb-8">
+          <Icon size={48} className="text-amber-500" aria-hidden="true" />
+        </div>
+        <h1 className="text-3xl font-extrabold text-foreground mb-3">
+          {t(isPending ? "checkoutPage.pendingTitle" : "checkoutPage.failedTitle")}
+        </h1>
+        <p className="text-muted-foreground mb-4 leading-relaxed">
+          {t(isPending ? "checkoutPage.pendingDesc" : "checkoutPage.failedDesc")}
+        </p>
+        <p className="text-sm text-muted-foreground mb-8">
+          {t("checkoutPage.orderCode")}{" "}
+          <span className="font-mono font-semibold text-foreground">{orderCode}</span>
+        </p>
+        <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          {isPending ? (
+            <button
+              type="button"
+              onClick={onCheckAgain}
+              className="bg-primary text-primary-foreground font-bold px-8 py-3.5 rounded-xl hover:bg-primary/90 transition-colors"
+            >
+              {t("checkoutPage.checkAgain")}
+            </button>
+          ) : (
+            // Full load on purpose: it clears the old order from the page
+            <a
+              href="/checkout"
+              className="bg-primary text-primary-foreground font-bold px-8 py-3.5 rounded-xl hover:bg-primary/90 transition-colors"
+            >
+              {t("checkoutPage.retry")}
+            </a>
+          )}
+          <Link
+            href="/help/support-inbox"
+            className="border border-border text-foreground/80 font-bold px-8 py-3.5 rounded-xl hover:bg-muted/30 transition-colors"
+          >
+            {t("checkoutPage.contactSupport")}
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 // ─── Main Checkout Page ─────────────────────────────────────────────────────
 
 const CheckoutPageInner = () => {
@@ -272,6 +337,8 @@ const CheckoutPageInner = () => {
   const [paymentSuccess, setPaymentSuccess] = useState(false);
   const [paymentCancelled, setPaymentCancelled] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
+  const [paymentIssue, setPaymentIssue] = useState<"pending" | "failed" | null>(null);
+  const [checkRound, setCheckRound] = useState(0);
   const [removingId, setRemovingId] = useState<string | null>(null);
 
   // Calculate totals
@@ -290,35 +357,45 @@ const CheckoutPageInner = () => {
     const status = searchParams.get("status");
     const orderCode = searchParams.get("orderCode");
 
-    if (status && orderCode && currentUser?._id) {
-      if (status === "success") {
-        // Verify payment with backend
-        setIsVerifying(true);
-        paymentApi
-          .getPaymentStatus(orderCode)
-          .then((res) => {
-            const paymentData = res.data?.data;
-            if (paymentData?.status === "paid") {
-              clearLocalCart();
-              setPaymentSuccess(true);
-            } else {
-              // Payment not yet confirmed by webhook — show success anyway
-              // (webhook might take a few seconds)
-              clearLocalCart();
-              setPaymentSuccess(true);
-            }
-          })
-          .catch(() => {
-            toast.info(t("checkoutPage.verifyingToast"));
-            clearLocalCart();
-            setPaymentSuccess(true);
-          })
-          .finally(() => setIsVerifying(false));
-      } else if (status === "cancel") {
-        setPaymentCancelled(true);
-      }
+    if (!status || !orderCode || !currentUser?._id) return;
+    if (status === "cancel") {
+      setPaymentCancelled(true);
+      return;
     }
-  }, [searchParams, currentUser?._id]);
+    if (status !== "success") return;
+
+    // The bank confirms to our server a few seconds after the redirect, so ask
+    // again for a while. Only a "paid" answer counts as a successful payment.
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    setIsVerifying(true);
+    setPaymentIssue(null);
+
+    const check = async (attempt: number) => {
+      const res = await paymentApi.getPaymentStatus(orderCode);
+      if (stopped) return;
+      const paymentState = res.success ? res.data?.data?.status : undefined;
+
+      if (paymentState === "paid") {
+        clearLocalCart();
+        setPaymentSuccess(true);
+      } else if (paymentState && paymentState !== "pending") {
+        setPaymentIssue("failed");
+      } else if (attempt < STATUS_CHECKS) {
+        timer = setTimeout(() => check(attempt + 1), STATUS_CHECK_DELAY_MS);
+        return;
+      } else {
+        setPaymentIssue("pending");
+      }
+      setIsVerifying(false);
+    };
+    check(1);
+
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [searchParams, currentUser?._id, checkRound]);
 
   useEffect(() => {
     if (!currentUser?._id) {
@@ -412,6 +489,17 @@ const CheckoutPageInner = () => {
   // Payment success view
   if (paymentSuccess) {
     return <PaymentSuccess />;
+  }
+
+  // Not confirmed yet, or refused by the bank
+  if (paymentIssue) {
+    return (
+      <PaymentIssue
+        kind={paymentIssue}
+        orderCode={searchParams.get("orderCode") || ""}
+        onCheckAgain={() => setCheckRound((round) => round + 1)}
+      />
+    );
   }
 
   // Payment cancelled view

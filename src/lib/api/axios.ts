@@ -143,6 +143,7 @@ export interface ApiResponse<T = any> {
   data: T;
   status: number;
   message?: string;
+  code?: string;
 }
 
 const extractErrorMessage = (error: any): string => {
@@ -215,6 +216,7 @@ export const api = {
         data: null as any,
         status: error?.response?.status ?? 0,
         message: extractErrorMessage(error),
+        code: error?.response?.data?.code,
       };
     }
   },

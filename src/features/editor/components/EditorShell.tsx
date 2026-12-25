@@ -12,7 +12,6 @@ import "@/styles/editor.css";
 import { usePostEditor } from "../hooks/usePostEditor";
 import { useAutoSave } from "@/features/autosave/hooks/useAutoSave";
 import { usePublishPost } from "@/features/publish/hooks/usePublishPost";
-import { useImageUpload } from "@/features/media/hooks/useImageUpload";
 import { mediaLibraryApi } from "@/features/media-library/api/mediaLibrary.api";
 import { useEditorShortcuts } from "../hooks/useEditorShortcuts";
 import { useContentMetrics } from "@/features/seo/hooks/useContentMetrics";
@@ -67,6 +66,21 @@ import { showImageInsertedToast } from "./ImageInsertedToast";
 import { aiVisualApi, type ImageSearchResult, type GeneratedIllustrationAsset } from "@/features/ai-visual";
 import type { ImportedAssetRecord } from "@/features/ai-visual/types/aiVisual.types";
 import { useBlockActions } from "../hooks/useBlockActions";
+import ImageCheckNotice from "./ImageCheckNotice";
+import type { ArticleImage } from "../utils/imageChecks";
+import { hasPendingImageUploads, uploadImagesIntoEditor } from "../extensions/imageUpload";
+import {
+  IMAGE_ACTION_EVENT,
+  findImagePos,
+  insertImage,
+  mediaAssetToImage,
+  placeBlockAtCursor,
+  swapEditedImage,
+  type ImageActionDetail,
+  type ImageDetails,
+  type ImageTarget,
+} from "../utils/editorImage";
+import { getEditableAsset, uploadArticleImage } from "../utils/articleImageAssets";
 
 // ─── Lazy-Loaded Modals & Secondary Modes ───────────────────────────────────
 const HtmlEditor = dynamic(() => import("@/app/(editor)/create/HtmlEditor"), { ssr: false });
@@ -218,9 +232,8 @@ export default function EditorShell() {
   const [postListOpen, setPostListOpen] = useState(true);
   const [publishDrawerOpen, setPublishDrawerOpen] = useState(false);
   const [showImageUpload, setShowImageUpload] = useState(false);
-  const [imageInsertPosition, setImageInsertPosition] = useState<number | null>(
-    null,
-  );
+  // Where the image picked in the Media Library goes
+  const [imageTarget, setImageTarget] = useState<ImageTarget | null>(null);
 
   // Responsive & persisted state for postListOpen
   useEffect(() => {
@@ -308,6 +321,22 @@ export default function EditorShell() {
     };
   }, []);
 
+  /** Adds an image to the article and records where the library asset is used. */
+  const addImage = (image: ImageDetails, target: ImageTarget): number | undefined => {
+    if (!editor || !image.src) return undefined;
+    // Temporary ids, such as the one of a pasted link, are not library assets
+    const mediaId = isMongoObjectId(image.mediaId) ? image.mediaId : undefined;
+    const pos = insertImage(editor, { ...image, mediaId }, target);
+    trackImageUsage(mediaId);
+    return pos;
+  };
+
+  const trackImageUsage = (mediaId?: string) => {
+    if (postId && mediaId) {
+      mediaLibraryApi.addUsage(mediaId, "post", postId, "content").catch(() => {});
+    }
+  };
+
   const handleSelectAssetForPlaceholder = (
     asset: ImageSearchResult,
     altText: string,
@@ -322,33 +351,17 @@ export default function EditorShell() {
     const targetId  = importedAsset?._id || (asset.source === "asset_library" ? asset.id : undefined);
     const pos = assetPickerContext?.placeholderPos;
 
-    if (typeof pos === "number" && pos >= 0) {
-      try {
-        editor
-          .chain()
-          .focus()
-          .setNodeSelection(pos)
-          .deleteSelection()
-          .insertContentAt(pos, {
-            type: "image",
-            attrs: {
-              src: targetUrl,
-              alt: targetAlt,
-              ...(targetId ? { "data-media-id": targetId } : {}),
-            },
-          })
-          .run();
-      } catch (err) {
-        editor.chain().focus().setImage({ src: targetUrl, alt: targetAlt }).run();
-      }
-    } else {
-      editor.chain().focus().setImage({ src: targetUrl, alt: targetAlt }).run();
-    }
-
-    // Track media library usage (only for existing library assets)
-    if (postId && asset.source === "asset_library" && isMongoObjectId(asset.id)) {
-      mediaLibraryApi.addUsage(asset.id, "post", postId, "content").catch(() => {});
-    }
+    const insertedPos = addImage(
+      {
+        src: targetUrl,
+        alt: targetAlt,
+        mediaId: targetId,
+        author: asset.author,
+        attributionUrl: asset.attributionUrl || asset.sourceUrl,
+        provider: asset.sourceProvider,
+      },
+      typeof pos === "number" && pos >= 0 ? { type: "replace", pos } : { type: "cursor" },
+    );
 
     // Telemetry: visual_search_selected
     aiVisualApi.trackAnalytics({
@@ -360,7 +373,7 @@ export default function EditorShell() {
 
     // Show post-insertion action bar
     showImageInsertedToast({
-      pos,
+      pos: insertedPos,
       currentAlt: targetAlt,
       heading:    assetPickerContext?.heading,
       searchQuery: assetPickerContext?.searchQuery,
@@ -425,10 +438,6 @@ export default function EditorShell() {
     contextType?: any;
   }>({ prompt: "" });
 
-  // ─── Image Upload Hook ───────────────────────────────────────────────
-
-  const imageUpload = useImageUpload();
-
   // ─── Editor Hook ──────────────────────────────────────────────────────
 
   const {
@@ -448,33 +457,12 @@ export default function EditorShell() {
         autoSave.markDirty();
       }
     },
-    onImageFile: async (file, pos, currentEditor) => {
-      const toastId = toast.loading(`Uploading ${file.name}...`);
-      const asset = await imageUpload.upload(file, file.name);
-      if (!asset?.url) {
-        toast.error(imageUpload.error || "Failed to upload image.", { id: toastId });
-        return;
-      }
-      const safePos = Math.max(0, Math.min(pos, currentEditor.state.doc.content.size));
-      currentEditor
-        .chain()
-        .focus()
-        .insertContentAt(safePos, {
-          type: "image",
-          attrs: {
-            src: asset.url,
-            alt: asset.description || file.name,
-            ...(asset._id ? { "data-media-id": asset._id } : {}),
-          },
-        })
-        .run();
-      if (postId && isMongoObjectId(asset._id)) {
-        mediaLibraryApi.addUsage(asset._id, "post", postId, "content").catch(() => {});
-      }
-      if (postId) {
-        autoSave.markDirty();
-      }
-      toast.success("Image uploaded and inserted!", { id: toastId });
+    onImageFiles: (files, pos, currentEditor) => {
+      void uploadImagesIntoEditor(currentEditor, files, pos, async (file) => {
+        const image = await uploadArticleImage(file, t);
+        trackImageUsage(image.mediaId);
+        return image;
+      });
     },
   });
 
@@ -636,6 +624,44 @@ export default function EditorShell() {
 
   const [sourceAssetToEdit, setSourceAssetToEdit] = useState<import("@/features/media-library/types/mediaLibrary.types").MediaAsset | null>(null);
   const [selectingSourceForEdit, setSelectingSourceForEdit] = useState(false);
+  // The article image being edited, or null when the source came from the library
+  const [imageEditTarget, setImageEditTarget] = useState<{ pos: number; src: string } | null>(null);
+  const imageEditRequestRef = useRef(0);
+
+  // ─── Image toolbar: Replace and Edit with AI ──────────────────────────
+  useEffect(() => {
+    const handleImageAction = async (e: Event) => {
+      const { action, pos, src, mediaId } = (e as CustomEvent<ImageActionDetail>).detail;
+      if (action === "replace") {
+        setSelectingSourceForEdit(false);
+        setImageTarget({ type: "replace", pos, src });
+        setShowImageUpload(true);
+        return;
+      }
+
+      const request = ++imageEditRequestRef.current;
+      setFocusMode(false); // Side panels are hidden in focus mode
+      setSourceAssetToEdit(null);
+      setImageEditTarget(null);
+      const toastId = toast.loading(t("editor.image.edit_preparing"));
+      const asset = await getEditableAsset(src, mediaId);
+      if (request !== imageEditRequestRef.current) {
+        toast.dismiss(toastId);
+        return;
+      }
+      if (!asset) {
+        toast.error(t("editor.image.edit_unavailable"), { id: toastId });
+        return;
+      }
+      toast.dismiss(toastId);
+      setSourceAssetToEdit(asset);
+      setImageEditTarget({ pos, src });
+      setActiveSidePanel("image-edit");
+    };
+
+    window.addEventListener(IMAGE_ACTION_EVENT, handleImageAction);
+    return () => window.removeEventListener(IMAGE_ACTION_EVENT, handleImageAction);
+  }, [t]);
 
   // ─── Keyboard Shortcuts ──────────────────────────────────────────────
 
@@ -1007,58 +1033,35 @@ export default function EditorShell() {
   // ─── AI Image Gen Integration ─────────────────────────────────────────
 
   const handleImageGenerated = (media: any) => {
-    if (!editor) return;
-    const position = editor.state.doc.content.size;
-    const imgUrl = media.urls?.webp || media.urls?.original;
-    const imgAlt = media.altText || media.description || "AI generated image";
-    editor
-      .chain()
-      .focus()
-      .insertContentAt(position, {
-        type: "image",
-        attrs: { src: imgUrl, alt: imgAlt, "data-media-id": media._id },
-      })
-      .run();
-
-    if (postId && isMongoObjectId(media._id)) {
-      mediaLibraryApi.addUsage(media._id, "post", postId, "content").catch(() => {});
-    }
+    const image = mediaAssetToImage(media);
+    addImage({ ...image, alt: image.alt || media.description || "" }, { type: "cursor" });
     setActiveSidePanel(null);
   };
 
   const handleImageEdited = (media: any) => {
     if (!editor) return;
-    const position = editor.state.doc.content.size;
-    const imgUrl = media.urls?.webp || media.urls?.original;
-    const imgAlt = media.altText || media.description || "AI edited image";
-    editor
-      .chain()
-      .focus()
-      .insertContentAt(position, {
-        type: "image",
-        attrs: { src: imgUrl, alt: imgAlt, "data-media-id": media._id },
-      })
-      .run();
-
-    if (postId && isMongoObjectId(media._id)) {
-      mediaLibraryApi.addUsage(media._id, "post", postId, "content").catch(() => {});
+    const image = mediaAssetToImage(media);
+    if (imageEditTarget && swapEditedImage(editor, imageEditTarget, image)) {
+      trackImageUsage(image.mediaId);
+      toast.success(t("editor.image.edited_swapped"));
+    } else {
+      // The edited asset's own alt is a label such as "Cropped — photo.png"
+      addImage({ ...image, alt: sourceAssetToEdit?.altText || "" }, { type: "cursor" });
     }
     setActiveSidePanel(null);
     setSourceAssetToEdit(null);
+    setImageEditTarget(null);
   };
 
   const handleInsertDiagram = (mermaidCode: string, title: string) => {
     if (!editor) return;
-    const position = editor.state.doc.content.size;
-    editor
-      .chain()
-      .focus()
-      .insertContentAt(position, {
-        type: "codeBlock",
-        attrs: { language: "mermaid" },
-        content: mermaidCode ? [{ type: "text", text: mermaidCode }] : [],
-      })
-      .run();
+    const { schema } = editor;
+    const block = schema.nodes.codeBlock.create(
+      { language: "mermaid" },
+      mermaidCode ? schema.text(mermaidCode) : null,
+    );
+    editor.view.dispatch(placeBlockAtCursor(editor.state, block).tr.scrollIntoView());
+    editor.view.focus();
     setActiveSidePanel(null);
   };
 
@@ -1089,51 +1092,18 @@ export default function EditorShell() {
   const handleInsertAIImage = useCallback(
     (asset: GeneratedIllustrationAsset, customAlt?: string, customCaption?: string) => {
       if (!editor) return;
-      const imgUrl = asset.url;
-      const imgAlt = customAlt || asset.alt || asset.prompt || "AI generated illustration";
-      const mediaId = asset._id;
-      const isPersistentMedia = isMongoObjectId(mediaId);
-
-      const { from, to, $to } = editor.state.selection;
-      const hasActiveSelection = from !== to;
-
-      if (hasActiveSelection) {
-        // Safe insertion: insert AFTER the selected block rather than destroying selected text
-        const insertPos = $to.end();
-        editor
-          .chain()
-          .focus()
-          .setTextSelection(insertPos)
-          .insertContentAt(insertPos, {
-            type: "image",
-            attrs: {
-              src: imgUrl,
-              alt: imgAlt,
-              ...(isPersistentMedia ? { "data-media-id": mediaId } : {}),
-              ...(customCaption ? { caption: customCaption, title: customCaption } : {}),
-            },
-          })
-          .run();
-      } else {
-        // Normal cursor insertion
-        editor
-          .chain()
-          .focus()
-          .insertContent({
-            type: "image",
-            attrs: {
-              src: imgUrl,
-              alt: imgAlt,
-              ...(isPersistentMedia ? { "data-media-id": mediaId } : {}),
-              ...(customCaption ? { caption: customCaption, title: customCaption } : {}),
-            },
-          })
-          .run();
-      }
-
-      if (postId && isPersistentMedia) {
-        mediaLibraryApi.addUsage(mediaId, "post", postId, "content").catch(() => {});
-      }
+      addImage(
+        {
+          src: asset.url,
+          alt: customAlt || asset.alt || asset.prompt || "AI generated illustration",
+          mediaId: asset._id,
+          caption: customCaption,
+          author: asset.author,
+          attributionUrl: asset.attributionUrl,
+          provider: asset.sourceProvider,
+        },
+        { type: "cursor" },
+      );
 
       // Telemetry: ai_image_inserted
       trackAiImageTelemetry("ai_image_inserted", {
@@ -1157,6 +1127,22 @@ export default function EditorShell() {
       editor.commands.setContent(rawHtml);
       setMode("visual");
     }
+  };
+
+  /** From the publish drawer: shows an image or an empty image slot in the article. */
+  const showImageInArticle = (image: ArticleImage) => {
+    if (!editor) return;
+    setPublishDrawerOpen(false);
+    if (mode === "html") applyHtml();
+    else setMode("visual");
+    // Wait until the drawer is gone and the article is back on screen
+    setTimeout(() => {
+      const pos = image.src ? findImagePos(editor.state.doc, image.pos, image.src) : image.pos;
+      if (pos === null || !editor.state.doc.nodeAt(pos)) return;
+      editor.chain().focus(undefined, { scrollIntoView: false }).setNodeSelection(pos).run();
+      const element = editor.view.nodeDOM(pos);
+      if (element instanceof HTMLElement) element.scrollIntoView({ block: "center" });
+    }, 100);
   };
 
   const toggleHtmlMode = () => {
@@ -1206,7 +1192,7 @@ export default function EditorShell() {
           .run();
         break;
       case "image":
-        setImageInsertPosition(position);
+        setImageTarget({ type: "cursor" });
         setShowImageUpload(true);
         break;
       case "link": {
@@ -1305,39 +1291,20 @@ export default function EditorShell() {
   const handleMediaSelected = (media: any) => {
     if (selectingSourceForEdit) {
       setSourceAssetToEdit(media);
+      setImageEditTarget(null);
       setSelectingSourceForEdit(false);
       setShowImageUpload(false);
       return;
     }
 
-    if (editor && imageInsertPosition !== null) {
-      const imgUrl = media.urls?.webp || media.urls?.original || media.url;
-      const imgAlt = media.altText || media.description || "";
-      editor
-        .chain()
-        .focus()
-        .insertContentAt(imageInsertPosition, {
-          type: "image",
-          attrs: {
-            src: imgUrl,
-            alt: imgAlt,
-            "data-media-id": media._id,
-          },
-        })
-        .run();
-
-      // Track usage
-      if (postId && isMongoObjectId(media._id)) {
-        mediaLibraryApi.addUsage(media._id, "post", postId, "content").catch(() => {});
-      }
-    }
+    if (imageTarget) addImage(mediaAssetToImage(media), imageTarget);
     setShowImageUpload(false);
-    setImageInsertPosition(null);
+    setImageTarget(null);
   };
 
   const handleImageUploadedPublic = (image: any) => {
     setShowImageUpload(false);
-    setImageInsertPosition(null);
+    setImageTarget(null);
     const imgVal = image?._id || image?.url || (typeof image === "string" ? image : null);
     setImagePublic(imgVal);
   };
@@ -1357,6 +1324,10 @@ export default function EditorShell() {
   // ─── Publish ─────────────────────────────────────────────────────────
 
   const onPublishHandle = async () => {
+    if (hasPendingImageUploads(editor)) {
+      toast.error(t("editor.image.publish_wait"));
+      return;
+    }
     // Always flush any pending edits (or create draft if not yet saved) before publishing
     let targetPostId = postId;
     if (!targetPostId || autoSave.hasUnsavedChanges) {
@@ -1879,7 +1850,7 @@ export default function EditorShell() {
                 /* Visual editor */
                 <div className="animate-[fade-in_0.15s_ease-out] relative">
                   {/* Editor canvas */}
-                  <EditorCanvas editor={editor} />
+                  <EditorCanvas editor={editor} locale={editorLocale} />
 
                   {/* Contextual AI Assist Bubble Menu */}
                   {editor && (
@@ -1913,6 +1884,7 @@ export default function EditorShell() {
                   {blockActions.hoveredBlockRect && (
                     <BlockActionMenu
                       blockRect={blockActions.hoveredBlockRect}
+                      showAIActions={blockActions.hoveredHasText}
                       isAIWorking={blockActions.isAIWorking}
                       aiActionLabel={blockActions.aiActionLabel}
                       onMoveUp={blockActions.moveHoveredUp}
@@ -1973,6 +1945,7 @@ export default function EditorShell() {
             onImageEdited={handleImageEdited}
             onCancelImageEdit={() => {
               setSourceAssetToEdit(null);
+              setImageEditTarget(null);
               setSelectingSourceForEdit(false);
               setActiveSidePanel(null);
             }}
@@ -1995,6 +1968,7 @@ export default function EditorShell() {
             onClose={() => setPublishDrawerOpen(false)}
             onPublish={onPublishHandle}
             onUnpublish={handleUnpublish}
+            notice={editor && <ImageCheckNotice editor={editor} onOpenImage={showImageInArticle} />}
             activeLocale={editorLocale}
             isPublished={!!postId && publishHook.isPublished}
             categories={categories}
@@ -2041,7 +2015,7 @@ export default function EditorShell() {
             isOpen={showImageUpload}
             onClose={() => {
               setShowImageUpload(false);
-              setImageInsertPosition(null);
+              setImageTarget(null);
             }}
             onSelect={handleMediaSelected}
             allowDrag={true}

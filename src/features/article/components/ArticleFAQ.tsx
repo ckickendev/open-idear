@@ -1,5 +1,3 @@
-"use client";
-
 // =============================================================================
 //  ARTICLE FAQ BLOCK COMPONENT
 //  src/features/article/components/ArticleFAQ.tsx

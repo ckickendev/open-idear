@@ -2,11 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ENV } from "@/api/const";
-import {
-  ArticleRenderer,
-  EditorialLayout,
-  ArticleMeta,
-} from "@/features/article";
+import ArticleRenderer from "@/features/article/components/ArticleRenderer";
+import EditorialLayout from "@/features/article/layout/EditorialLayout";
+import ArticleMeta from "@/features/article/components/ArticleMeta";
 import { VersionSnapshotHeader } from "./VersionSnapshotHeader";
 import "@/styles/editorial.css";
 

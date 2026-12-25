@@ -2,6 +2,7 @@
 
 import React, { memo } from "react";
 import { Heart, MoreVertical, Check, Loader2, AlertCircle } from "lucide-react";
+import { MediaImage } from "./MediaImage";
 import type { MediaGridItemProps } from "../types/mediaLibrary.types";
 
 // ═══════════════════════════════════════════════════════════════════
@@ -17,11 +18,6 @@ function MediaGridItemComponent({
   onDragStart,
   viewMode,
 }: MediaGridItemProps) {
-  const thumbnailUrl =
-    viewMode === "grid"
-      ? media.urls.thumbnail_md || media.urls.thumbnail_sm || media.urls.webp
-      : media.urls.thumbnail_sm || media.urls.webp;
-
   const fileSizeLabel = formatBytes(media.fileSize);
 
   if (viewMode === "list") {
@@ -58,11 +54,11 @@ function MediaGridItemComponent({
 
         {/* Thumbnail */}
         <div className="flex-shrink-0 w-10 h-10 rounded-md overflow-hidden bg-muted">
-          <img
-            src={thumbnailUrl || media.urls.original}
+          <MediaImage
+            media={media}
+            prefer={["thumbnail_sm", "webp"]}
             alt={media.altText || media.originalFilename}
             className="w-full h-full object-cover"
-            loading="lazy"
           />
         </div>
 
@@ -101,16 +97,19 @@ function MediaGridItemComponent({
 
   // Grid view
   return (
-    <button
-      type="button"
+    <div
       className={`
         group relative aspect-square rounded-xl overflow-hidden
-        transition-all duration-200 cursor-pointer
+        transition-all duration-200
         ${isSelected
           ? "ring-2 ring-primary ring-offset-2 ring-offset-background scale-[0.97]"
           : "hover:ring-1 hover:ring-border hover:shadow-md"
         }
       `}
+    >
+    <button
+      type="button"
+      className="block size-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary rounded-xl"
       onClick={() => onSelect(media)}
       onDoubleClick={() => onDoubleClick(media)}
       onContextMenu={(e) => onContextMenu(e, media)}
@@ -118,11 +117,11 @@ function MediaGridItemComponent({
       onDragStart={(e) => onDragStart?.(e, media)}
     >
       {/* Image */}
-      <img
-        src={thumbnailUrl || media.urls.original}
+      <MediaImage
+        media={media}
+        prefer={["thumbnail_md", "thumbnail_sm", "webp"]}
         alt={media.altText || media.originalFilename}
         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-        loading="lazy"
       />
 
       {/* AI Processing Overlay */}
@@ -184,10 +183,12 @@ function MediaGridItemComponent({
         </p>
       </div>
 
+    </button>
+
       {/* More menu trigger (only on hover) */}
       <button aria-label="More actions"
         type="button"
-        className="absolute top-2 right-2 p-1 rounded-full bg-background/80 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-background"
+        className="absolute top-2 right-2 p-1 rounded-full bg-background/80 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity hover:bg-background"
         onClick={(e) => {
           e.stopPropagation();
           onContextMenu(e as unknown as React.MouseEvent, media);
@@ -195,7 +196,7 @@ function MediaGridItemComponent({
       >
         <MoreVertical size={12} className="text-foreground" />
       </button>
-    </button>
+    </div>
   );
 }
 

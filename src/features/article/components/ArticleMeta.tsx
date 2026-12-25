@@ -27,6 +27,7 @@ import React from "react";
 import Link from "next/link";
 import { Calendar, Clock } from "lucide-react";
 import { normalizeArticleTags } from "../utils/normalizeArticleTags";
+import { fixedBoxSources } from "@/lib/images/responsiveImage";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
 
@@ -260,6 +261,7 @@ export default function ArticleMeta({
           <div className="relative w-full aspect-[16/9] md:aspect-[21/9] rounded-2xl overflow-hidden border border-border/40 shadow-xl shadow-black/5 dark:shadow-black/30 group">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
+              {...fixedBoxSources(coverImage.url, "(max-width: 1100px) 100vw, 1060px")}
               src={coverImage.url}
               alt={title}
               className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"

@@ -6,6 +6,8 @@ import type { Editor } from "@tiptap/react";
 
 interface EditorCanvasProps {
   editor: Editor | null;
+  /** Language of the article; also used for spell check and AI image text */
+  locale: "en" | "vi";
   onDragOver?: (e: React.DragEvent) => void;
   onDrop?: (e: React.DragEvent) => void;
 }
@@ -18,6 +20,7 @@ interface EditorCanvasProps {
  */
 const EditorCanvas: React.FC<EditorCanvasProps> = ({
   editor,
+  locale,
   onDragOver,
   onDrop,
 }) => {
@@ -45,6 +48,7 @@ const EditorCanvas: React.FC<EditorCanvasProps> = ({
   return (
     <div
       ref={containerRef}
+      lang={locale}
       className="mt-1 min-h-[60vh]"
       onDragOver={handleDragOver}
       onDrop={handleDrop}

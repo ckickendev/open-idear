@@ -166,7 +166,6 @@ Shared helpers are in `lib/ai/serverAuth.ts`: token check, proxy, safe image URL
 | `autosave` | `useAutoSave` |
 | `publish` | `usePublishPost` is live. Most other components are not mounted (section 8) |
 | `media-library` | The current library: `MediaLibraryModal`, `MediaDetailPanel`, upload, folders |
-| `media` | Older asset module. Only `useImageUpload` is still in use |
 | `preview` | `LivePreviewSystem` inside the editor |
 | `ideas` | `post.api.ts`, home feed blocks, admin post table |
 | `series` | Series **and courses**: `course.api.ts`, `payment.api.ts`, `course.types.ts`, admin tables |
@@ -353,9 +352,9 @@ Topic → ideas → brief → outline → writing → open in editor. The first 
 
 - **Two writing prompts, one voice.** `writer.v2.md` is the normal streaming path. `writer.v1.md` is used when research, fact-check or AEO is on. Section "2b. HUMAN VOICE" must be the same text in both; `tests/writerVoice.test.js` checks this.
 - **No template ideas.** If the AI returns no usable ideas, the backend retries once, then returns an error that the page shows with a "Try again" button.
-- **Planning uses Helium.** Ideas, briefs and outlines go through `ai/content-studio/planning-execution.ts`, which switches to Flash Lite when Helium's daily quota runs out. On Google's free tier that quota is only 20 requests a day, shared with article writing.
+- **Planning uses Helium.** Ideas, briefs and outlines go through `ai/content-studio/planning-execution.ts`, which switches to Flash Lite when Helium's daily quota runs out. On Google's free tier that quota is only 20 requests a day, shared with article writing. `WriterAgent` also switches to Flash Lite when the chosen model has no quota.
 - **Angle and format.** The brief holds an `angle` (reader, question, opinion, surprise) and a `format`. The structure for each format is in `content-studio-outline.v1.md`. To add a format, change that prompt, `content-studio-brief.v1.md`, `ARTICLE_FORMATS` (backend) and `FORMAT_OPTIONS` (frontend).
-- **Your Input.** `brief.authorInput` is the author's own experience, results or prices. It goes to the brief, outline and writer prompts, which must use it and add nothing to it. The AI never writes this field, and regenerating the brief keeps it.
+- **Your Input.** `brief.authorInput` is the author's own experience, results or prices. It goes to the brief, outline and writer prompts, which must use it and add nothing to it. The AI never writes this field, and regenerating the brief keeps it. "Fill everything with AI" only puts lines with blanks (`___`) in an empty box; `utils/authorInput.ts` removes unfinished lines before anything is sent to the AI.
 - **Writing style.** Authors save up to three example articles per language in Profile Settings (`features/writing-style/`, backend `/writing-style`, collection `writing_styles`). `writingStyle.services.js` adds excerpts to the writer and outline prompts for articles in the same language. The examples pass on style only, never facts or stories.
 - **Editor pass.** With "Edit the draft after writing" on (the default), a second AI edits the finished draft: `ai/content-studio/article-editor.ts` and `content-studio-editor.v1.md`. It uses the author's selected model, or Helium, and falls back to Flash Lite without quota. Code and images are taken out first, and each edited section is checked for lost or invented numbers, links, tables and first-person claims. A section that fails keeps its draft text, so the pass can never lose an article. The stream sends `stage: "editing"` and then `edit`.
 - **Broken streams.** Gemini stops in the middle of an article when it is overloaded (the SDK used to report this as "Failed to parse stream"). With `resumeOnBreak`, `executeStream` sends only finished blocks and continues after the last one (`ai/execution/streamResume.ts`). Use it only for Markdown text.
@@ -365,6 +364,24 @@ Topic → ideas → brief → outline → writing → open in editor. The first 
 ### 7.3 Images in articles
 
 `POST /ai/v1/visuals/classify` picks one of seven types: `SEARCH_IMAGE`, `GENERATE_IMAGE`, `DIAGRAM`, `SCREENSHOT`, `CHART`, `CODE_VISUAL`, `NO_VISUAL`. The author reviews a preview and approves it before anything is inserted. Stock images are imported to Cloudinary with their licence and credit. Insert through `editorAnchorUtils.ts`, which handles positions and duplicates.
+
+**Editing.** `ImageNodeView.tsx` shows the caption field and the toolbar (size, alt, replace, edit with AI). Build and place image nodes only with `utils/editorImage.ts`, so alt, caption, credit and media id are never dropped. Pasted files upload to the Media Library; `extensions/imageUpload.ts` shows a card meanwhile, which is not part of the saved article.
+
+**Reading.** `promoteImagesToFigures` in `lib/security/sanitizeHtml.ts` turns those attributes into a `<figure>`. A new image attribute must be allowed there **and** in the backend's `utils/articleContract.js`, or it is lost.
+
+**Before publishing,** `ImageCheckNotice.tsx` lists images that do not load, are very small, have no alt text, or are empty slots. It only advises.
+
+**Smaller images.** The editor records each image's real `width` and `height` when it loads. The article page uses them to reserve space, and `lib/images/responsiveImage.ts` offers phones smaller copies made by Cloudinary, Unsplash or Pexels from the URL. Older articles get their sizes the next time they are saved in the editor.
+
+**AI alt text and captions.** `POST /ai/v1/images/describe` looks at one image and returns suggestions. `ImageTextSuggestion.tsx` lets the author edit them; nothing changes until they press Use. Only images on our own Cloudinary account and the stock sites listed in `imageImport.service.ts` can be opened.
+
+**When AI cannot make an image,** the backend answers 503 with `IMAGE_QUOTA_EXCEEDED` or `IMAGE_PROVIDER_UNAVAILABLE`, and the editor offers image search. Never replace a failed AI image with a drawn or stock picture.
+
+**Mermaid diagrams** are saved as code blocks with the language `mermaid`. `features/diagram/renderMermaid.ts` draws them for the article, preview, editor and AI diagram panel. If the code has a mistake, the code is shown.
+
+**Translation** freezes `<img>` tags but sends the caption and alt text along (`ai/workflow/translationChunker.ts`). Text inside Mermaid code is not translated.
+
+**AI editing** only accepts the author's own `media_asset`. `utils/articleImageAssets.ts` copies other images into the library first.
 
 ### 7.4 Course video
 
@@ -431,6 +448,8 @@ An AI model selector: `GET /ai/v1/models`, an Anthropic provider, `useAIModel.ts
 
 ### Code that no page uses
 
+**Keep article pages light.** Published articles are sanitized on the server (`features/article/components/HTMLRenderer.tsx`), so readers do not download `sanitize-html`. On article pages, import files directly instead of from `@/features/article` or `@/features/article/versioning`, and use `lib/security/safeUrl.ts` in browser code. `SanitizedHtmlView` has two modes: `reader` for published articles and `preview` for the editor, which blocks links.
+
 Unused files, imports and npm packages were removed on 2026-12-23. One file is kept on purpose: no page imports `features/editor/api/publishing.api.ts`, but `wp43StudioEditorHandoff.test.ts` reads its source.
 
 
@@ -442,6 +461,7 @@ Unused files, imports and npm packages were removed on 2026-12-23. One file is k
 
 ```bash
 npx tsc --noEmit --skipLibCheck     # must pass (it did on 2026-12-22)
+npm test                            # every frontend test file
 npm run test:editor                 # editor and locale content
 npm run test:sprint5                # bilingual hardening
 npm run test:bilingual              # locale routing and SEO
@@ -450,7 +470,7 @@ npm run test:sprint3                # Bunny upload
 npm run test:shop                   # shop
 ```
 
-More tests sit in `features/*/__tests__` and `lib/**/__tests__`. Run one with `node --experimental-strip-types <file>`. These tests cannot resolve `@/`, so code they import must use relative paths.
+More tests sit in `features/*/__tests__` and `lib/**/__tests__`. `npm test` runs all of them and understands `@/` imports (`scripts/test-resolve.mjs`).
 
 ### Backend
 
@@ -462,12 +482,12 @@ export MONGO_URL="mongodb://127.0.0.1:1/offline" NODE_ENV=test GEMINI_API_KEY= A
 node -r ts-node/register tests/<name>.test.js
 ```
 
-Result on 2026-12-22, run this way without the five live-database tests: 66 of 68 files passed.
+Result on 2026-12-23, run this way in a copy without `.env`: 79 of 82 files passed.
 
 | Failing test | Cause |
 |---|---|
-| `multilingualAI.test.ts` | Also fails on commit `0eb452f` |
-| `wp3SecondaryPathHardening.test.js` (SP6) | Passes on `0eb452f`; fails only with the uncommitted AI changes |
+| `globalSearch.test.js`, `hotPosts.db.test.js` | Need a database |
+| `aiIllustrationGeneration.test.ts` | Needs an image API key |
 
 ### Fixing a bug
 

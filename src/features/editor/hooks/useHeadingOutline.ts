@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback } from "react";
+import { slugifyHeading } from "@/lib/utils/slugifyHeading";
 
 export interface HeadingItem {
   readonly id: string;
@@ -8,26 +9,6 @@ export interface HeadingItem {
   readonly level: number;
 }
 
-/**
- * Converts heading text to clean, URL-safe slug ID.
- * Handles Vietnamese accents and special characters gracefully.
- */
-export function slugifyHeading(text: string, index: number = 0): string {
-  if (!text) return `heading-${index}`;
-
-  const cleanText = text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d")
-    .replace(/Đ/g, "D")
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-");
-
-  return cleanText ? `heading-${cleanText}` : `heading-${index}`;
-}
 
 /**
  * Clean string for fuzzy text matching.

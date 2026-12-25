@@ -10,15 +10,11 @@
 
 import sanitizeHtmlLib from "sanitize-html";
 import { marked } from "marked";
+import { headingHtmlToText } from "../utils/slugifyHeading.ts";
+import { sanitizeSafeUrl } from "./safeUrl.ts";
+import { articleImageSources, type ArticleImageSize } from "../images/responsiveImage.ts";
 
-const BLOCKED_PROTOCOLS = [
-  "javascript:",
-  "vbscript:",
-  "data:",
-  "file:",
-  "blob:",
-  "about:",
-];
+export { sanitizeSafeUrl };
 
 const ALLOWED_TIPTAP_NODE_TYPES = new Set([
   "image-placeholder",
@@ -26,64 +22,13 @@ const ALLOWED_TIPTAP_NODE_TYPES = new Set([
   "product-embed",
 ]);
 
+/** Same sizes as open-idear-be/utils/articleContract.js. No value means full width. */
+const ALLOWED_IMAGE_SIZES = new Set(["small", "medium"]);
+
 const SAFE_COLOR_REGEX =
   /^(?:#[0-9a-fA-F]{3,8}|rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)|rgba\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*(?:0|1|0?\.\d+)\s*\)|hsl\(\s*\d{1,3}\s*,\s*\d{1,3}%\s*,\s*\d{1,3}%\s*\)|[a-zA-Z]{3,20})$/;
 
 const SAFE_TEXT_ALIGN_REGEX = /^(?:left|right|center|justify)$/;
-
-const SAFE_HASH_ANCHOR_REGEX = /^#[A-Za-z0-9_.:-]+$/;
-
-const MAX_URL_LENGTH = 2048;
-
-/**
- * Validates a URL for `<a href>`, `<img src>`, lightbox images, and CTA links.
- * Allows only `https://`, `http://`, safe root-relative `/path` (rejecting `//` and `/\`),
- * and optional `#anchor` fragments for intra-article links.
- * Returns `""` when unsafe or malformed.
- */
-export function sanitizeSafeUrl(
-  rawUrl: unknown,
-  options: { allowHashAnchor?: boolean } = {}
-): string {
-  if (typeof rawUrl !== "string") return "";
-  const trimmed = rawUrl.trim();
-  if (!trimmed || trimmed.length > MAX_URL_LENGTH) return "";
-
-  // Reject ASCII control characters (e.g. "java\tscript:", "\x00javascript:")
-  if (/[\u0000-\u001F\u007F]/.test(trimmed)) {
-    return "";
-  }
-
-  const normalizedProbe = trimmed.replace(/\s+/g, "").toLowerCase();
-  if (BLOCKED_PROTOCOLS.some((proto) => normalizedProbe.startsWith(proto))) {
-    return "";
-  }
-
-  // Optional intra-document anchor links (#section-1)
-  if (options.allowHashAnchor && trimmed.startsWith("#")) {
-    return SAFE_HASH_ANCHOR_REGEX.test(trimmed) ? trimmed : "";
-  }
-
-  // Reject protocol-relative "//evil.com" and browser-normalized "/\evil.com"
-  if (trimmed.startsWith("//") || trimmed.startsWith("/\\") || trimmed.startsWith("\\")) {
-    return "";
-  }
-
-  // Allow safe root-relative paths "/post/my-slug", "/uploads/hero.webp"
-  if (trimmed.startsWith("/")) {
-    return trimmed;
-  }
-
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-      return trimmed;
-    }
-    return "";
-  } catch {
-    return "";
-  }
-}
 
 const COMMON_GLOBAL_ATTRS = [
   "id",
@@ -165,6 +110,10 @@ const ARTICLE_SANITIZE_OPTIONS: sanitizeHtmlLib.IOptions = {
       "loading",
       "decoding",
       "data-media-id",
+      "data-attribution-url",
+      "data-provider",
+      "data-caption",
+      "data-size",
       "data-unsafe-remove",
     ],
     ol: [...COMMON_GLOBAL_ATTRS, "start", "type", "reversed"],
@@ -241,6 +190,15 @@ const ARTICLE_SANITIZE_OPTIONS: sanitizeHtmlLib.IOptions = {
         };
       }
       nextAttribs.src = safeSrc;
+      const safeCredit = sanitizeSafeUrl(attribs["data-attribution-url"]);
+      if (safeCredit) {
+        nextAttribs["data-attribution-url"] = safeCredit;
+      } else {
+        delete nextAttribs["data-attribution-url"];
+      }
+      if (!ALLOWED_IMAGE_SIZES.has(attribs["data-size"])) {
+        delete nextAttribs["data-size"];
+      }
       return { tagName: "img", attribs: nextAttribs };
     },
     div: (_tagName, attribs) => {
@@ -331,6 +289,82 @@ function defaultSlugifyHeading(text: string, fallbackIndex: number): string {
   return base ? `${base}-${fallbackIndex}` : `section-${fallbackIndex}`;
 }
 
+const CREDIT_PARAGRAPH_REGEX =
+  /^\s*<p[^>]*>\s*(?:<em>)?\s*(?:photo by|image by|taken by|source:|nguồn:)/i;
+
+/**
+ * Lets images load late, and lets phones pick a smaller copy. The input must
+ * already be sanitized. `src` stays the original, which the lightbox shows.
+ */
+export function addResponsiveSources(sanitizedHtml: string): string {
+  return sanitizedHtml.replace(/<img\b[^>]*>/gi, (img: string) => {
+    const attr = (name: string) => img.match(new RegExp(`\\s${name}="([^"]*)"`, "i"))?.[1] || "";
+    const sources = articleImageSources(
+      attr("src").replace(/&amp;/g, "&"),
+      /^\d+$/.test(attr("width")) && attr("height") ? Number(attr("width")) : undefined,
+      (attr("data-size") || null) as ArticleImageSize,
+    );
+    const added = [
+      attr("loading") ? "" : 'loading="lazy"',
+      attr("decoding") ? "" : 'decoding="async"',
+      sources ? `srcset="${sources.srcSet.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"` : "",
+      sources?.sizes ? `sizes="${sources.sizes}"` : "",
+    ].filter(Boolean);
+    return added.length ? img.replace(/^<img/i, `<img ${added.join(" ")}`) : img;
+  });
+}
+
+/**
+ * Turns article images that carry a caption, a credit or a size into a `<figure>`.
+ * The input must already be sanitized: attribute values are escaped there, so
+ * they can be reused as text. Other images are left as they are.
+ */
+export function promoteImagesToFigures(sanitizedHtml: string): string {
+  return sanitizedHtml.replace(
+    /<p>\s*(<img\b[^>]*>)\s*<\/p>|<img\b[^>]*>/gi,
+    (match: string, imgInParagraph: string | undefined, offset: number, whole: string) => {
+      const img = imgInParagraph || match;
+      const attr = (name: string) =>
+        (img.match(new RegExp(`\\s${name}="([^"]*)"`, "i"))?.[1] || "").trim();
+
+      const caption = attr("data-caption");
+      const size = attr("data-size");
+      const creditUrl = attr("data-attribution-url");
+      const title = attr("title");
+      const provider = attr("data-provider");
+
+      let credit = "";
+      if (/^(?:photo|image) by /i.test(title)) credit = title;
+      else if (creditUrl) credit = provider ? `Source: ${provider}` : "Source";
+
+      // Older articles hold the credit as text, in the caption or the next paragraph
+      if (
+        credit &&
+        (caption.toLowerCase().includes(credit.toLowerCase()) ||
+          CREDIT_PARAGRAPH_REGEX.test(whole.slice(offset + match.length, offset + match.length + 200)))
+      ) {
+        credit = "";
+      }
+
+      if (!caption && !credit && !size) return match;
+
+      const creditHtml = credit
+        ? `<span class="article-figure__credit">${
+            creditUrl
+              ? `<a href="${creditUrl}" target="_blank" rel="noopener noreferrer">${credit}</a>`
+              : credit
+          }</span>`
+        : "";
+      const captionHtml =
+        caption || creditHtml
+          ? `<figcaption>${[caption, creditHtml].filter(Boolean).join(" ")}</figcaption>`
+          : "";
+      const sizeClass = size ? ` article-figure--${size}` : "";
+      return `<figure class="article-figure${sizeClass}">${img}${captionHtml}</figure>`;
+    }
+  );
+}
+
 /**
  * Canonical rendering pipeline for `HtmlRenderer` / `HTMLRenderer`:
  * 1. Sanitizes untrusted stored HTML once via `sanitizeArticleHtml`.
@@ -356,6 +390,7 @@ export function buildSanitizedHtmlSegments(
     /<table([^>]*)>([\s\S]*?)<\/table>/g,
     '<div class="responsive-table-wrapper"><table class="preview-table"$1>$2</table></div>'
   );
+  parsed = promoteImagesToFigures(addResponsiveSources(parsed));
 
   let headingCount = 0;
   parsed = parsed.replace(
@@ -364,7 +399,7 @@ export function buildSanitizedHtmlSegments(
       if (/\bid=["']/i.test(attrs)) {
         return match;
       }
-      const cleanText = innerText.replace(/<[^>]*>/g, "").trim();
+      const cleanText = headingHtmlToText(innerText);
       const safeId = slugifyFn(cleanText, headingCount++).replace(/[^A-Za-z0-9_-]/g, "");
       return `<${tag}${attrs} id="${safeId || `section-${headingCount}`}">${innerText}</${tag}>`;
     }

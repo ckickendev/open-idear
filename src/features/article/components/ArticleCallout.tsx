@@ -1,5 +1,3 @@
-"use client";
-
 // =============================================================================
 //  ARTICLE CALLOUT BLOCK COMPONENT
 //  src/features/article/components/ArticleCallout.tsx

@@ -35,6 +35,8 @@ import {
 interface BlockActionMenuProps {
   /** Bounding rect of the hovered block (viewport-relative) */
   blockRect: DOMRect;
+  /** Hide the AI writing actions for blocks without text, such as images */
+  showAIActions: boolean;
   /** Whether an AI action is currently running */
   isAIWorking: boolean;
   /** Label of the running AI action */
@@ -56,6 +58,7 @@ const OFFSET_X = 6;   // px gap between block left edge and menu
 
 export const BlockActionMenu: React.FC<BlockActionMenuProps> = ({
   blockRect,
+  showAIActions,
   isAIWorking,
   aiActionLabel,
   onMoveUp,
@@ -163,11 +166,12 @@ export const BlockActionMenu: React.FC<BlockActionMenuProps> = ({
           <Trash2 size={13} />
         </button>
 
-        {/* Divider */}
-        <div className="w-4 h-px bg-[var(--color-editor-border)] mx-auto my-0.5" />
+        {showAIActions && (
+          <div className="w-4 h-px bg-[var(--color-editor-border)] mx-auto my-0.5" />
+        )}
 
         {/* AI Wand — opens AI submenu */}
-        {!isAIWorking ? (
+        {!showAIActions ? null : !isAIWorking ? (
           <button
             type="button"
             className={aiBtnClass}
@@ -186,7 +190,7 @@ export const BlockActionMenu: React.FC<BlockActionMenuProps> = ({
       </div>
 
       {/* AI submenu — pops to the right of the main menu */}
-      {showAIMenu && !isAIWorking && (
+      {showAIMenu && showAIActions && !isAIWorking && (
         <div
           className="absolute top-0 left-full ml-1.5 flex flex-col gap-0.5 p-1.5 rounded-xl bg-[var(--color-editor-surface)] border border-[var(--color-editor-border)] shadow-lg shadow-black/10 animate-[fade-in_0.1s_ease-out] w-32"
           role="menu"

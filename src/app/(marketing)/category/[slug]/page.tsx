@@ -125,16 +125,16 @@ export default async function CategoryList({ params }: CategoryPageProps) {
       : [];
 
   const category = categoryPayload.category;
-  const bgImg = `${process.env.NEXT_PUBLIC_APP_URL || ""}/background/category/${category._id}.png`;
+  const bgImg = `${process.env.NEXT_PUBLIC_APP_URL || ""}/background/category/${category._id}.jpg`;
 
   return (
     <div className="min-h-screen bg-background">
       {/* Hero Section */}
       <div
-        className="relative h-96 bg-cover bg-center"
+        className="relative h-96 bg-slate-900 bg-cover bg-center"
         style={{ backgroundImage: `url(${bgImg})` }}
       >
-        <div className="absolute inset-0 bg-background/30 backdrop-blur-[2px]" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/50 to-black/25" />
         <div className="relative max-w-7xl mx-auto px-4 h-full flex flex-col justify-center">
           <h1 className="text-5xl md:text-6xl font-bold text-white mb-4 drop-shadow">
             {category.name}

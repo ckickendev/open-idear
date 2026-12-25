@@ -245,7 +245,7 @@ export const useContentStudioStore = create<ContentStudioState>()(
             ...brief,
             // Keep an angle the author may have edited
             format: existing.format ?? brief.format,
-            angle: existing.angle ?? brief.angle,
+            angle: Object.values(existing.angle ?? {}).some(Boolean) ? existing.angle : brief.angle,
             authorInput: existing.authorInput ?? brief.authorInput,
             targetAudience: Array.from(
               new Set([

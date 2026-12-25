@@ -8,6 +8,8 @@ export interface ApiResponse<T = unknown> {
   data: T;
   status: number;
   message?: string;
+  /** Machine-readable reason sent by the backend, when there is one */
+  code?: string;
 }
 
 export interface PaginatedResponse<T> {

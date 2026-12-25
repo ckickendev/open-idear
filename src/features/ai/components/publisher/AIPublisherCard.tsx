@@ -198,11 +198,11 @@ export const AIPublisherCard: React.FC<AIPublisherCardProps> = ({
             };
             updateStepStatus("cover_image", "completed", "Unsplash photo selected");
           } else {
-            updateStepStatus("cover_image", "completed", "Asset ready");
+            updateStepStatus("cover_image", "completed", resolvedCoverImage?.url ? "Asset ready" : "No cover image found");
           }
         } catch (stockErr) {
           console.warn("[AIPublisherCard] Stock photo search error:", stockErr);
-          updateStepStatus("cover_image", "completed", "Asset ready");
+          updateStepStatus("cover_image", "completed", resolvedCoverImage?.url ? "Asset ready" : "No cover image found");
         }
       } else if (coverSource === "none") {
         resolvedCoverImage = null;
@@ -306,10 +306,10 @@ export const AIPublisherCard: React.FC<AIPublisherCardProps> = ({
             };
             updateStepStatus("cover_image", "completed", "Unsplash photo selected");
           } else {
-            updateStepStatus("cover_image", "completed", "Asset ready");
+            updateStepStatus("cover_image", "completed", resolvedCoverImage?.url ? "Asset ready" : "No cover image found");
           }
         } catch {
-          updateStepStatus("cover_image", "completed", "Asset ready");
+          updateStepStatus("cover_image", "completed", resolvedCoverImage?.url ? "Asset ready" : "No cover image found");
         }
       } else if (coverSource === "none") {
         resolvedCoverImage = null;
@@ -320,7 +320,7 @@ export const AIPublisherCard: React.FC<AIPublisherCardProps> = ({
         updateStepStatus(
           "cover_image",
           "completed",
-          resData.coverImage?.url ? "Cover uploaded" : "Cover asset ready"
+          resData.coverImage?.url ? "Cover uploaded" : "No cover image was created"
         );
       }
 

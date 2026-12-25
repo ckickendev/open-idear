@@ -34,6 +34,8 @@ import { runEditorAction } from "@/features/editor/api/editorAction.api";
 export interface BlockActionsState {
   /** DOMRect of the hovered ProseMirror top-level node, or null when none */
   hoveredBlockRect: DOMRect | null;
+  /** Whether the hovered block has text the AI actions can work on */
+  hoveredHasText: boolean;
   /** Whether an AI action is in progress */
   isAIWorking: boolean;
   /** Which AI action label is running (for UX feedback) */
@@ -133,6 +135,7 @@ export function useBlockActions({
   enabled = true,
 }: UseBlockActionsOptions): BlockActionsState {
   const [hoveredBlockRect, setHoveredBlockRect] = useState<DOMRect | null>(null);
+  const [hoveredHasText, setHoveredHasText] = useState(true);
   const [isAIWorking, setIsAIWorking] = useState(false);
   const [aiActionLabel, setAIActionLabel] = useState("");
 
@@ -204,6 +207,7 @@ export function useBlockActions({
           return;
         }
 
+        setHoveredHasText(!block.node.isAtom);
         setHoveredBlockRect(domEl.getBoundingClientRect());
       });
     },
@@ -405,6 +409,7 @@ export function useBlockActions({
 
   return {
     hoveredBlockRect,
+    hoveredHasText,
     isAIWorking,
     aiActionLabel,
     duplicateHovered,

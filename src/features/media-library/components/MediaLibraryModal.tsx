@@ -215,8 +215,9 @@ export function MediaLibraryModal({
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
+        showCloseButton={false}
         className="
-          max-w-6xl w-[95vw] h-[85vh] p-0
+          sm:max-w-[min(72rem,calc(100%-2rem))] h-[85vh] p-0
           flex flex-col overflow-hidden
           gap-0
         "
@@ -254,7 +255,7 @@ export function MediaLibraryModal({
         <TooltipProvider>
           <div className="flex flex-1 min-h-0">
             {/* Left sidebar — hidden on mobile */}
-            <div className="hidden md:block">
+            <div className="hidden md:flex">
               <MediaSidebar
                 folders={folders}
                 activeFilter={activeFilter}
@@ -266,7 +267,10 @@ export function MediaLibraryModal({
             </div>
 
             {/* Center content */}
-            <div className="flex-1 flex flex-col min-w-0">
+            {/* On narrow screens the details take this space until "Back" */}
+            <div
+              className={`flex-1 flex-col min-w-0 ${detailMedia ? "hidden lg:flex" : "flex"}`}
+            >
               {/* Search + controls */}
               <MediaSearchBar
                 searchQuery={searchQuery}
@@ -326,7 +330,7 @@ export function MediaLibraryModal({
               )}
 
               {/* Media grid */}
-              <ScrollArea className="flex-1">
+              <ScrollArea className="flex-1 min-h-0">
                 <div className="p-4">
                   <MediaGrid
                     media={media}
@@ -359,6 +363,7 @@ export function MediaLibraryModal({
             {/* Right detail panel */}
             {detailMedia && (
               <MediaDetailPanel
+                key={detailMedia._id}
                 media={detailMedia}
                 onClose={() => setDetailMedia(null)}
                 onInsert={handleInsert}

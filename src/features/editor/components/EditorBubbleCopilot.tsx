@@ -256,6 +256,8 @@ export function EditorBubbleCopilot({
       }}
       shouldShow={({ editor: currentEditor }) => {
         if (bubbleView !== "icon") return true;
+        // Images have their own toolbar
+        if (currentEditor.isActive("image")) return false;
         return currentEditor.isFocused && mode === "visual";
       }}
     >

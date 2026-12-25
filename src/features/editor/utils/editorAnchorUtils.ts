@@ -14,6 +14,7 @@
 
 import type { Editor } from "@tiptap/core";
 import { sanitizeHeadingSubject } from "./headingSanitizer.ts";
+import { buildImageAttrs } from "./editorImage.ts";
 
 /**
  * Escapes regex special characters.
@@ -284,22 +285,12 @@ export function insertImageIntoTiptapAtAnchor(
     return false;
   }
 
-  const imageAttrs: Record<string, any> = {
+  const imageAttrs = buildImageAttrs({
     src: imageUrl,
     alt: altText || sanitizeHeadingSubject(heading) || "Section visual",
-  };
-  if (attribution?.author) {
-    imageAttrs.title = `Photo by ${attribution.author}${attribution.provider ? ` on ${attribution.provider}` : ""}`;
-  }
-  if (attribution?.attributionUrl) {
-    imageAttrs["data-attribution-url"] = attribution.attributionUrl;
-  }
-  if (attribution?.provider) {
-    imageAttrs["data-provider"] = attribution.provider;
-  }
-  if (assetId) {
-    imageAttrs["data-media-id"] = assetId;
-  }
+    mediaId: assetId,
+    ...attribution,
+  });
 
   try {
     if (replaceExistingPos !== null) {

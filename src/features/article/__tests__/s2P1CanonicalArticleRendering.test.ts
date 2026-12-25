@@ -30,9 +30,11 @@ import {
   hasMeaningfulSanitizedHtml,
 } from "../utils/resolveCanonicalArticleContent.ts";
 import { normalizeArticleTags } from "../utils/normalizeArticleTags.ts";
+import { slugifyHeading } from "../../../lib/utils/slugifyHeading.ts";
 import {
   buildCanonicalTableOfContents,
   buildTableOfContents,
+  buildTableOfContentsFromHtml,
 } from "../utils/buildTableOfContents.ts";
 import {
   buildSanitizedHtmlSegments,
@@ -334,6 +336,19 @@ runTest("4. Empty TipTap stubs (<p></p>, <p><br></p>) or stripped invalid HTML f
       `Expected fallback to markdown for htmlContent=${JSON.stringify(emptyOrInvalidHtml)}`
     );
     assert.ok(toMarkdown.html.includes("Recovered From Legacy Markdown"));
+  }
+});
+
+// Table of contents links must point at ids that exist in the article
+runTest("Table of contents ids match rendered heading ids, including '&' and Vietnamese", () => {
+  const html = "<h2>Part 1 &amp; 2</h2><p>a</p><h3>Đọc &quot;hiểu&quot;</h3><p>b</p>";
+  const rendered = buildSanitizedHtmlSegments(html, slugifyHeading)
+    .map((segment) => segment.content || "")
+    .join("");
+  const items = buildTableOfContentsFromHtml(html);
+  assert.equal(items.length, 2);
+  for (const item of items) {
+    assert.ok(rendered.includes(`id="${item.id}"`), `Missing heading id ${item.id}`);
   }
 });
 

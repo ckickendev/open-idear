@@ -25,6 +25,7 @@ export interface ExtractedEditorImage {
   dataAttributionUrl?: string;
   dataProvider?: string;
   caption?: string;
+  size?: string;
   attributionLine?: string; // e.g. "*Photo by Đào Hiếu on unsplash*"
   sectionHeading?: string;  // text of preceding heading if any
   sectionLevel?: number;    // e.g. 1, 2, 3
@@ -78,6 +79,7 @@ export function extractImagesFromEditor(editor: Editor | null | undefined): Extr
       const dataAttributionUrl = node.attrs?.["data-attribution-url"] || undefined;
       const dataProvider = node.attrs?.["data-provider"] || undefined;
       let caption = node.attrs?.caption || undefined;
+      const size = node.attrs?.["data-size"] || undefined;
       let attributionLine = "";
 
       // Check next sibling node in document for an attribution paragraph
@@ -129,6 +131,7 @@ export function extractImagesFromEditor(editor: Editor | null | undefined): Extr
         dataAttributionUrl,
         dataProvider,
         caption,
+        size,
         attributionLine,
         sectionHeading: currentHeading,
         sectionLevel: currentLevel,
@@ -232,6 +235,39 @@ export function preserveImagesInMarkdown(
   return updatedMarkdown;
 }
 
+function escapeAttribute(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+/**
+ * Markdown only carries an image's URL and alt text. This puts the caption, size
+ * and media id back on the matching `<img>` tags. Credits travel as their own line.
+ */
+export function restoreImageDetails(html: string, images: ExtractedEditorImage[]): string {
+  return html.replace(/<img\b[^>]*>/gi, (tag) => {
+    const src = tag.match(/\ssrc="([^"]*)"/i)?.[1];
+    const image = images.find((img) => img.src === src || escapeAttribute(img.src) === src);
+    if (!image) return tag;
+
+    const isCredit =
+      image.caption && image.attributionLine?.replace(/[*_]/g, "").trim() === image.caption.trim();
+    const details: Record<string, string | undefined> = {
+      "data-caption": isCredit ? undefined : image.caption,
+      "data-size": image.size,
+      "data-media-id": image.mediaId,
+    };
+    const extra = Object.entries(details)
+      .filter(([name, value]) => value && !tag.includes(`${name}=`))
+      .map(([name, value]) => ` ${name}="${escapeAttribute(value!)}"`)
+      .join("");
+    return tag.replace(/^<img/i, () => `<img${extra}`);
+  });
+}
+
 /**
  * Filters out AI visual suggestion placeholders for headings where an existing
  * user-placed image is already preserved, preventing duplicate blank placeholder blocks.
@@ -284,7 +320,10 @@ export function mergeAiDraftWithExistingEditorImages(
 
   const mergedMarkdown = preserveImagesInMarkdown(newMarkdown, existingImages);
   const filteredSuggestions = filterSuggestionsForPreservedImages(suggestions, existingImages);
-  const html = toEditorHtml(mergedMarkdown, filteredSuggestions);
+  const html = restoreImageDetails(
+    toEditorHtml(mergedMarkdown, filteredSuggestions),
+    existingImages,
+  );
 
   return {
     html,

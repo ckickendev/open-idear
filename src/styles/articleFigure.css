@@ -1,0 +1,32 @@
+/* Article images with a caption, credit or size.
+   Markup comes from promoteImagesToFigures (lib/security/sanitizeHtml.ts). */
+
+figure.article-figure {
+  margin: 2rem auto;
+}
+
+figure.article-figure img {
+  margin: 0 auto;
+}
+
+figure.article-figure figcaption {
+  margin-top: 0.75rem;
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+figure.article-figure .article-figure__credit {
+  opacity: 0.8;
+}
+
+/* Sizes apply from tablet up; phones always use the full width */
+@media (min-width: 640px) {
+  figure.article-figure--small {
+    width: 50%;
+  }
+
+  figure.article-figure--medium {
+    width: 75%;
+  }
+}

@@ -24,7 +24,7 @@ export function usePostEditor(
     initialContent = "",
     placeholder = "Start writing your ideas...",
     onContentChange,
-    onImageFile,
+    onImageFiles,
   } = options;
 
   // True ref for the content-change callback so TipTap's onUpdate
@@ -34,17 +34,17 @@ export function usePostEditor(
     onContentChangeRef.current = onContentChange;
   }, [onContentChange]);
 
-  const onImageFileRef = useRef(onImageFile);
+  const onImageFilesRef = useRef(onImageFiles);
   useEffect(() => {
-    onImageFileRef.current = onImageFile;
-  }, [onImageFile]);
+    onImageFilesRef.current = onImageFiles;
+  }, [onImageFiles]);
 
   const editor = useEditor({
     extensions: createEditorExtensions({
       placeholder,
       imageCallbacks: {
-        onImageFile: (file, pos, currentEditor) => {
-          onImageFileRef.current?.(file, pos, currentEditor);
+        onImageFiles: (files, pos, currentEditor) => {
+          onImageFilesRef.current?.(files, pos, currentEditor);
         },
       },
     }),

@@ -21,6 +21,23 @@ import type {
   BatchSearchResponse,
 } from "../types/aiVisual.types";
 
+/** The backend could not make a real AI image; suggest searching for one instead. */
+export class AIImageUnavailableError extends Error {
+  readonly quotaExceeded: boolean;
+
+  constructor(message: string, code: string) {
+    super(message);
+    this.name = "AIImageUnavailableError";
+    this.quotaExceeded = code === "IMAGE_QUOTA_EXCEEDED";
+  }
+}
+
+/** Text key (under `editor.image`) for a failed AI image. */
+export function aiImageErrorKey(error: unknown): string {
+  if (!(error instanceof AIImageUnavailableError)) return "editor.image.ai_failed";
+  return error.quotaExceeded ? "editor.image.ai_quota" : "editor.image.ai_unavailable";
+}
+
 /**
  * `api.post` / `api.get` normalize errors into `{ success: false, message }`
  * instead of rejecting. This helper checks `res.success` explicitly and only
@@ -45,6 +62,11 @@ async function postWithFallback<T>(
 
   // Only try legacy fallback on 404 or server/network errors; do not double-submit on 400/401/403/429
   if (primary.status && primary.status >= 400 && primary.status < 500 && primary.status !== 404) {
+    return primary;
+  }
+
+  // The backend answered with a known reason; asking again would only repeat it
+  if (primary.code) {
     return primary;
   }
 
@@ -192,6 +214,9 @@ export const aiVisualApi = {
     );
     if (res.success && res.data?.data) {
       return res.data.data;
+    }
+    if (res.code?.startsWith("IMAGE_")) {
+      throw new AIImageUnavailableError(res.message || "AI image unavailable", res.code);
     }
     throw new Error(res.message || "Invalid response from illustration generator");
   },

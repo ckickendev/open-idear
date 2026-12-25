@@ -142,6 +142,8 @@ export function EditorSidePanels({
       {activeSidePanel === "image-edit" && (
         <aside className="w-80 border-l border-[var(--color-editor-border)] bg-[var(--color-editor-bg)] h-full overflow-y-auto p-5 shrink-0 animate-[slide-left_0.2s_ease-out] z-30">
           <AIImageEditorView
+            // A new source starts clean, without the result of the previous image
+            key={sourceAssetToEdit?._id ?? "none"}
             sourceAsset={sourceAssetToEdit}
             onSelectSourceTrigger={onSelectSourceForEdit}
             onInsertEditedImage={onImageEdited}

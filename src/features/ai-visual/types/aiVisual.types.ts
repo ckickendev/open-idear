@@ -275,6 +275,10 @@ export interface GeneratedIllustrationAsset {
   isReused?: boolean;
   width?: number;
   height?: number;
+  /** Credit, set when the image comes from a stock photo site */
+  author?: string;
+  attributionUrl?: string;
+  sourceProvider?: string;
 }
 
 export interface GenerateIllustrationResponse {

@@ -16,6 +16,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { NodeViewWrapper, type NodeViewProps } from "@tiptap/react";
+import { insertImage } from "../utils/editorImage";
 import {
   Sparkles,
   Search,
@@ -44,7 +45,9 @@ import {
   type GeneratedIllustrationAsset,
   type VisualType,
   type VisualRecommendation,
+  aiImageErrorKey,
 } from "@/features/ai-visual";
+import { useTranslation } from "@/app/hook/useTranslation";
 import { toast } from "sonner";
 
 const PRESET_OPTIONS: Array<{
@@ -138,6 +141,7 @@ export function ImagePlaceholderView({
   const { heading, searchQuery, imagePrompt, alt } = node.attrs;
 
   // ─── Recommendation State ──────────────────────────────────────────────────
+  const { t } = useTranslation();
   const [recommendation, setRecommendation] = useState<VisualRecommendation>({
     heading: heading || "Section Visual",
     visualType: (node.attrs.visualType as VisualType) || "diagram",
@@ -258,7 +262,7 @@ export function ImagePlaceholderView({
         return;
       }
       console.error("[ImagePlaceholderView] Generation failed:", err);
-      setErrorMessage(err.message || "Failed to generate illustration. Please try again.");
+      setErrorMessage(t(aiImageErrorKey(err)));
       setStatus("error");
     }
   };
@@ -306,31 +310,16 @@ export function ImagePlaceholderView({
     });
 
     const pos = typeof getPos === "function" ? getPos() : undefined;
-    const targetAlt = generatedAsset.alt || alt || heading || "Technical illustration";
-
-    if (typeof pos === "number" && pos >= 0) {
-      try {
-        editor
-          .chain()
-          .focus()
-          .setNodeSelection(pos)
-          .deleteSelection()
-          .insertContentAt(pos, {
-            type: "image",
-            attrs: {
-              src: generatedAsset.url,
-              alt: targetAlt,
-              "data-media-id": generatedAsset._id,
-            },
-          })
-          .run();
-        toast.success("Visual accepted and inserted!");
-      } catch (err) {
-        editor.chain().focus().setImage({ src: generatedAsset.url, alt: targetAlt }).run();
-      }
-    } else {
-      editor.chain().focus().setImage({ src: generatedAsset.url, alt: targetAlt }).run();
-    }
+    insertImage(
+      editor,
+      {
+        src: generatedAsset.url,
+        alt: generatedAsset.alt || alt || heading || "Technical illustration",
+        mediaId: generatedAsset._id,
+      },
+      typeof pos === "number" ? { type: "replace", pos } : { type: "cursor" },
+    );
+    toast.success("Visual accepted and inserted!");
   };
 
   const handleRegenerate = () => {
@@ -606,20 +595,20 @@ export function ImagePlaceholderView({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => handleGenerate(true)}
+                onClick={() => handleOpenSearch()}
                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 transition-colors cursor-pointer"
               >
-                <RotateCw className="w-3.5 h-3.5" />
-                <span>Retry Generation</span>
+                <Search className="w-3.5 h-3.5" />
+                <span>{t("editor.image.search_online")}</span>
               </button>
 
               <button
                 type="button"
-                onClick={() => handleOpenSearch()}
+                onClick={() => handleGenerate(true)}
                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors cursor-pointer"
               >
-                <Search className="w-3.5 h-3.5" />
-                <span>Search Existing Assets</span>
+                <RotateCw className="w-3.5 h-3.5" />
+                <span>{t("editor.image.retry")}</span>
               </button>
             </div>
           </div>

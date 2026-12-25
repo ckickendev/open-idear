@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState } from "react";
+import MermaidDiagram from "@/features/diagram/MermaidDiagram";
 import {
   Sparkles,
   Loader2,
@@ -32,89 +33,6 @@ const DIAGRAM_TYPES: { value: DiagramType; label: string; description: string; i
   { value: "class",        label: "Class Diagram",   description: "Object-oriented structures", icon: FileCode },
   { value: "architecture", label: "Architecture",    description: "subgraph topology dependencies", icon: Network },
 ];
-
-// ─── Mermaid Live Renderer ───────────────────────────────────────────────────
-
-function MermaidRenderer({ code }: { code: string }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [renderError, setRenderError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!code || !containerRef.current) return;
-    setRenderError(null);
-
-    // Create unique ID for this render and assign textContent safely (never raw innerHTML)
-    const uniqueId = `mermaid-${Math.random().toString(36).slice(2, 11)}`;
-    const mermaidNode = document.createElement("div");
-    mermaidNode.className = "mermaid";
-    mermaidNode.id = uniqueId;
-    mermaidNode.textContent = code;
-    containerRef.current.replaceChildren(mermaidNode);
-
-    const initializeAndRender = () => {
-      try {
-        const m = (window as any).mermaid;
-        m.initialize({
-          startOnLoad: false,
-          theme: "dark",
-          securityLevel: "strict",
-          themeVariables: {
-            background: "#1e1e2e",
-            primaryColor: "#cba6f7",
-            primaryTextColor: "#cdd6f4",
-            lineColor: "#f5e0dc",
-          }
-        });
-        
-        m.run({
-          nodes: [containerRef.current?.querySelector(".mermaid")]
-        }).catch((err: any) => {
-          console.warn("Mermaid run error:", err);
-          // If first run fails, fallback to raw text container styling
-        });
-      } catch (err: any) {
-        setRenderError(err.message || "Mermaid rendering engine initialization failed.");
-      }
-    };
-
-    if ((window as any).mermaid) {
-      initializeAndRender();
-    } else {
-      // Deduplicate and pin Mermaid CDN script version
-      const existingScript = document.getElementById(
-        "openidear-mermaid-cdn",
-      ) as HTMLScriptElement | null;
-      if (existingScript) {
-        existingScript.addEventListener("load", initializeAndRender, { once: true });
-        return () => {
-          existingScript.removeEventListener("load", initializeAndRender);
-        };
-      }
-      const script = document.createElement("script");
-      script.id = "openidear-mermaid-cdn";
-      script.src = "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js";
-      script.async = true;
-      script.onload = initializeAndRender;
-      script.onerror = () => setRenderError("Failed to load Mermaid.js engine from CDN.");
-      document.body.appendChild(script);
-    }
-  }, [code]);
-
-  if (renderError) {
-    return (
-      <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-400 rounded-lg text-xs leading-relaxed font-mono">
-        Render error: {renderError}
-        <p className="mt-2 text-2xs text-muted-foreground">The generated Mermaid code has syntax errors or the CDN is blocked.</p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="w-full bg-[#11111b] border border-[var(--color-editor-border)] rounded-xl p-4 overflow-x-auto flex justify-center items-center min-h-[220px]">
-      <div ref={containerRef} className="w-full h-full flex justify-center" />
-    </div>
-  );
-}
 
 // ─── Main View ───────────────────────────────────────────────────────────────
 
@@ -338,7 +256,14 @@ export const AIDiagramView: React.FC<AIDiagramViewProps> = ({
 
           {/* Rendering Container */}
           {activePreviewTab === "visual" ? (
-            <MermaidRenderer code={agent.result.mermaidCode} />
+            <MermaidDiagram
+              code={agent.result.mermaidCode}
+              fallback={
+                <pre className="p-3.5 rounded-xl border border-[var(--color-editor-border)] text-2xs font-mono whitespace-pre-wrap">
+                  {agent.result.mermaidCode}
+                </pre>
+              }
+            />
           ) : (
             <div className="relative">
               <pre className="p-3.5 bg-[#1e1e2e] text-[#cdd6f4] rounded-xl border border-[var(--color-editor-border)] text-2xs font-mono whitespace-pre-wrap overflow-x-auto leading-relaxed max-h-56">

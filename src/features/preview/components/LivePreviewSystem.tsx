@@ -15,7 +15,7 @@ import { toast } from "sonner";
 import PreviewToolbar from "./PreviewToolbar";
 import HtmlRenderer from "./HtmlRenderer";
 import { StickyOutlineNav } from "@/features/editor";
-import { sanitizeArticleHtml } from "@/lib/security/sanitizeHtml";
+import { promoteImagesToFigures, sanitizeArticleHtml } from "@/lib/security/sanitizeHtml";
 
 function escapeHtmlText(text: string): string {
   return text
@@ -78,7 +78,7 @@ export default function LivePreviewSystem({ html, title }: LivePreviewSystemProp
           if (win) {
             const safeWindowTitle = escapeHtmlText(title || "Draft Preview");
             const safeHeadingTitle = escapeHtmlText(title || "Untitled Draft");
-            const safeBodyHtml = sanitizeArticleHtml(html);
+            const safeBodyHtml = promoteImagesToFigures(sanitizeArticleHtml(html));
             win.document.write(`
               <html>
                 <head>

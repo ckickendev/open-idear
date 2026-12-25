@@ -1,5 +1,3 @@
-"use client";
-
 // =============================================================================
 //  ARTICLE QUOTE BLOCK COMPONENT
 //  src/features/article/components/ArticleQuote.tsx

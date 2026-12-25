@@ -32,21 +32,7 @@ import {
   resolveCanonicalArticleContent,
   type CanonicalArticleContentInput,
 } from "./resolveCanonicalArticleContent.ts";
-
-function slugifyHtmlHeadingForToc(text: string, index: number = 0): string {
-  if (!text) return `heading-${index}`;
-  const cleanText = text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d")
-    .replace(/Đ/g, "D")
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-");
-  return cleanText ? `heading-${cleanText}` : `heading-${index}`;
-}
+import { headingHtmlToText, slugifyHeading } from "../../../lib/utils/slugifyHeading.ts";
 
 // ─── Public Types ─────────────────────────────────────────────────────────────
 
@@ -129,19 +115,11 @@ export function buildTableOfContentsFromHtml(html: string): TableOfContentsItem[
     const innerHtml = match[3] || "";
 
     const existingIdMatch = attrs.match(/\bid=["']([^"']+)["']/i);
-    const plainText = innerHtml
-      .replace(/<[^>]*>/g, "")
-      .replace(/&nbsp;/gi, " ")
-      .replace(/&amp;/gi, "&")
-      .replace(/&lt;/gi, "<")
-      .replace(/&gt;/gi, ">")
-      .replace(/&quot;/gi, '"')
-      .replace(/&#39;/gi, "'")
-      .trim();
+    const plainText = headingHtmlToText(innerHtml);
 
     const resolvedId = existingIdMatch
       ? existingIdMatch[1]
-      : slugifyHtmlHeadingForToc(plainText, headingCount++).replace(/[^A-Za-z0-9_-]/g, "");
+      : slugifyHeading(plainText, headingCount++).replace(/[^A-Za-z0-9_-]/g, "");
 
     if ((tag === "h2" || tag === "h3") && plainText) {
       const displayText =

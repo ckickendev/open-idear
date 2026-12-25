@@ -4,12 +4,10 @@ import HotPost from "@/features/ideas/components/hot_post/HotPost";
 import CommentSection from "./CommentSection";
 import PostSidebarActions from "./PostSideBarActions";
 import ArticleLocaleSync from "@/components/ArticleLocaleSync";
-import {
-  ArticleRenderer,
-  EditorialLayout,
-  ArticleMeta,
-  ArticleVersionAction,
-} from "@/features/article";
+import ArticleRenderer from "@/features/article/components/ArticleRenderer";
+import EditorialLayout from "@/features/article/layout/EditorialLayout";
+import ArticleMeta from "@/features/article/components/ArticleMeta";
+import { ArticleVersionAction } from "@/features/article/versioning/components/ArticleVersionAction";
 import TableOfContents from "@/features/article/components/TableOfContents";
 import ReadingProgress from "@/features/article/components/ReadingProgress";
 import { buildCanonicalTableOfContents } from "@/features/article/utils/buildTableOfContents";

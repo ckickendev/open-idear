@@ -12,7 +12,7 @@ import authenticationStore from "@/store/AuthenticationStore";
 import { apiClient } from "@/lib/api/axios";
 import { toast } from "sonner";
 import Link from "next/link";
-import { ArticleVersionAction } from "@/features/article/versioning";
+import { ArticleVersionAction } from "@/features/article/versioning/components/ArticleVersionAction";
 import { SaveToCollectionModal } from "@/features/collections";
 import { useTranslation } from "@/app/hook/useTranslation";
 

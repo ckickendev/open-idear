@@ -42,7 +42,9 @@ import {
   rankCandidateImages,
   type SectionAnalysis,
   type RankedCandidate,
+  aiImageErrorKey,
 } from "@/features/ai-visual";
+import { useTranslation } from "@/app/hook/useTranslation";
 import { toast } from "sonner";
 import { normalizeMarkdownHeadings } from "@/features/ai/utils/markdownParser";
 import {
@@ -117,6 +119,7 @@ export function BatchVisualsModal({
   editor,
   onOpenAiFallback,
 }: BatchVisualsModalProps) {
+  const { t } = useTranslation();
   const [sections, setSections] = useState<SectionVisualState[]>([]);
   const [isScanning, setIsScanning] = useState(false);
   const [currentMarkdown, setCurrentMarkdown] = useState(markdown);
@@ -925,7 +928,7 @@ export function BatchVisualsModal({
       }
     } catch (err: any) {
       console.error("[BatchVisualsModal] AI Fallback failed:", err);
-      toast.error(err.message || "Failed to generate AI visual.");
+      toast.error(t(aiImageErrorKey(err)));
       setSections((prev) =>
         prev.map((s, idx) => (idx === sectionIndex ? { ...s, isAiGenerating: false } : s))
       );

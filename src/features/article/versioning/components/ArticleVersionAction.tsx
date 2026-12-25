@@ -12,11 +12,17 @@
 // =============================================================================
 
 import React, { useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { History, GitCommit } from "lucide-react";
 import authenticationStore from "@/store/AuthenticationStore";
-import { VersionHistoryDrawer } from "./VersionHistoryDrawer";
 import { useTranslation } from "@/app/hook/useTranslation";
+
+// Loaded on first open: it brings the diff viewer and the HTML sanitizer with it
+const VersionHistoryDrawer = dynamic(
+  () => import("./VersionHistoryDrawer").then((m) => m.VersionHistoryDrawer),
+  { ssr: false },
+);
 
 interface ArticleVersionActionProps {
   readonly slug: string;
@@ -37,6 +43,7 @@ export const ArticleVersionAction: React.FC<ArticleVersionActionProps> = ({
 }) => {
   const { t } = useTranslation();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerLoaded, setDrawerLoaded] = useState(false);
   const router = useRouter();
   const currentUser = authenticationStore((state) => state.currentUser);
 
@@ -52,13 +59,18 @@ export const ArticleVersionAction: React.FC<ArticleVersionActionProps> = ({
     router.refresh();
   };
 
+  const openDrawer = () => {
+    setDrawerLoaded(true);
+    setDrawerOpen(true);
+  };
+
   return (
     <>
       {variant === "sidebar" ? (
         /* Sidebar Action Icon */
         <div className="flex flex-col items-center">
           <button
-            onClick={() => setDrawerOpen(true)}
+            onClick={openDrawer}
             id="version-history-sidebar-btn"
             className="p-3 rounded-full bg-muted text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-all duration-200 hover:scale-110 cursor-pointer shadow-xs"
             title={`Version History (v${currentVersion})`}
@@ -73,7 +85,7 @@ export const ArticleVersionAction: React.FC<ArticleVersionActionProps> = ({
       ) : variant === "button" ? (
         /* Full Header Action Button */
         <button
-          onClick={() => setDrawerOpen(true)}
+          onClick={openDrawer}
           id="version-history-header-btn"
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-muted hover:bg-muted/80 text-foreground border border-border/80 transition-all cursor-pointer shadow-xs hover:border-border"
           title="Open article version history"
@@ -87,7 +99,7 @@ export const ArticleVersionAction: React.FC<ArticleVersionActionProps> = ({
       ) : (
         /* Badge Pill Variant (ideal for publication metadata row) */
         <button
-          onClick={() => setDrawerOpen(true)}
+          onClick={openDrawer}
           id="version-history-pill-btn"
           className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-muted/60 hover:bg-muted text-foreground/80 hover:text-foreground border border-border/70 transition-all cursor-pointer select-none"
           title="Click to view full revision history & compare versions"
@@ -100,16 +112,18 @@ export const ArticleVersionAction: React.FC<ArticleVersionActionProps> = ({
       )}
 
       {/* Slide-over History Drawer */}
-      <VersionHistoryDrawer
-        slug={slug}
-        postId={postId}
-        isOpen={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        currentContent={currentContent}
-        currentVersion={currentVersion}
-        isOwner={isOwner}
-        onVersionRestored={handleVersionRestored}
-      />
+      {drawerLoaded && (
+        <VersionHistoryDrawer
+          slug={slug}
+          postId={postId}
+          isOpen={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
+          currentContent={currentContent}
+          currentVersion={currentVersion}
+          isOwner={isOwner}
+          onVersionRestored={handleVersionRestored}
+        />
+      )}
     </>
   );
 };

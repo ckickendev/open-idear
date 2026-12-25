@@ -1,10 +1,9 @@
-"use client";
-
 // =============================================================================
 //  ARTICLE RENDERER
 //  src/features/article/components/ArticleRenderer.tsx
 //
 //  Master renderer that maps ArticleBlock[] → React components.
+//  Server component: keep hooks out, so the sanitizer is not sent to readers.
 //
 //  Sprint 3.4 Improvements:
 //  - Inline HTML markup rendering in paragraphs, headings, and lists.
@@ -13,7 +12,6 @@
 //  - Smooth block rhythm and consistent typography.
 // =============================================================================
 
-import React from "react";
 import "@/styles/editorial.css";
 import type { ArticleBlock, ContentVersion } from "../types/article.types";
 
@@ -21,6 +19,7 @@ import type { ArticleBlock, ContentVersion } from "../types/article.types";
 
 import ArticleCallout from "./ArticleCallout";
 import ArticleCodeBlock from "./ArticleCodeBlock";
+import { fixedBoxSources } from "@/lib/images/responsiveImage";
 import ArticleComparisonTable from "./ArticleComparisonTable";
 import ArticleFAQ from "./ArticleFAQ";
 import ArticleCTA from "./ArticleCTA";
@@ -71,9 +70,7 @@ import {
 // ─── Inline Primitive Renderers ───────────────────────────────────────────
 
 function ArticleParagraph({ content, id }: { content: string; id: string }) {
-  const parsedHtml = React.useMemo(() => {
-    return renderSanitizedParagraphBlockHtml(content);
-  }, [content]);
+  const parsedHtml = renderSanitizedParagraphBlockHtml(content);
 
   return (
     <div
@@ -94,9 +91,7 @@ function ArticleHeading({
   id: string;
 }) {
   const anchorHref = `#block-${id}`;
-  const parsedContent = React.useMemo(() => {
-    return renderSanitizedInlineBlockHtml(content);
-  }, [content]);
+  const parsedContent = renderSanitizedInlineBlockHtml(content);
 
   const cleanLabel = content.replace(/<[^>]*>/g, "").replace(/[#*`_~]/g, "");
 
@@ -126,10 +121,10 @@ function ArticleImage({
 }: {
   block: Extract<ArticleBlock, { type: "image" }>;
 }) {
-  const safeSrc = React.useMemo(() => sanitizeSafeUrl(block.src), [block.src]);
-  const captionHtml = React.useMemo(() => {
-    return block.caption ? renderSanitizedInlineBlockHtml(block.caption) : null;
-  }, [block.caption]);
+  const safeSrc = sanitizeSafeUrl(block.src);
+  const captionHtml = block.caption
+    ? renderSanitizedInlineBlockHtml(block.caption)
+    : null;
 
   if (!safeSrc) {
     return null;
@@ -140,6 +135,7 @@ function ArticleImage({
       <div className="ed-image__wrap">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
+          {...fixedBoxSources(safeSrc, "(max-width: 800px) 100vw, 760px")}
           src={safeSrc}
           alt={block.alt || ""}
           width={block.width}
@@ -238,16 +234,12 @@ export default function ArticleRenderer({
   markdownContent = "",
   isDark = false,
 }: ArticleRendererProps) {
-  const renderPlan = React.useMemo(
-    () =>
-      resolveCanonicalArticleContent({
-        contentVersion,
-        blocks,
-        htmlContent,
-        markdownContent,
-      }),
-    [contentVersion, blocks, htmlContent, markdownContent]
-  );
+  const renderPlan = resolveCanonicalArticleContent({
+    contentVersion,
+    blocks,
+    htmlContent,
+    markdownContent,
+  });
 
   // ── Structured Block Branch (only when no authoritative rich HTML is present) ──
   if (renderPlan.mode === "blocks" && renderPlan.blocks && renderPlan.blocks.length > 0) {

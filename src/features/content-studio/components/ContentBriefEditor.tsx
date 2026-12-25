@@ -9,7 +9,8 @@
 //  - Multi-select audience tags with add/remove + suggested audience chips.
 //  - Dropdowns for Tone, Length, Category, and Objective.
 //  - Supports single idea editing and tabbed multiple idea workflows.
-//  - "Regenerate suggestions" button refreshes AI values without losing context.
+//  - "Fill everything with AI" fills every field; Your Input gets lines to complete,
+//    because the AI must not make up the author's experience.
 // =============================================================================
 
 import { useState, KeyboardEvent } from "react";
@@ -18,7 +19,7 @@ import {
   ArrowRight,
   Plus,
   X,
-  RefreshCw,
+  Sparkles,
   Loader2,
   Tag,
   Target,
@@ -35,6 +36,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { WritingStyleToggle } from "@/features/writing-style/components/WritingStyleToggle";
+import { hasBlanks } from "../utils/authorInput";
 import type {
   ContentIdea,
   ContentBrief,
@@ -80,6 +82,8 @@ interface ContentBriefEditorProps {
   idea: ContentIdea;
   brief: ContentBrief | null;
   isLoadingBrief: boolean;
+  /** Why the last AI suggestions failed */
+  briefError?: string | null;
   onUpdateField: <K extends keyof ContentBrief>(
     field: K,
     value: ContentBrief[K]
@@ -99,6 +103,7 @@ export function ContentBriefEditor({
   idea,
   brief,
   isLoadingBrief,
+  briefError,
   onUpdateField,
   onRegenerateSuggestions,
   onBack,
@@ -229,30 +234,38 @@ export function ContentBriefEditor({
               </p>
             </div>
 
-            {/* Regenerate suggestions button */}
             <Button
               type="button"
-              variant="outline"
               size="sm"
               onClick={onRegenerateSuggestions}
               disabled={isLoadingBrief}
-              className="text-xs h-9 rounded-xl border-border/80 hover:bg-muted font-medium flex-shrink-0 cursor-pointer"
+              title="Fills every field below. Text you wrote in Your Input is kept."
+              className="text-xs h-9 rounded-xl font-semibold flex-shrink-0 cursor-pointer"
             >
-              <RefreshCw
-                size={13}
-                className={`mr-1.5 ${
-                  isLoadingBrief ? "animate-spin text-primary" : "text-muted-foreground"
-                }`}
-              />
-              <span>Regenerate suggestions</span>
+              {isLoadingBrief ? (
+                <Loader2 size={13} className="mr-1.5 animate-spin" />
+              ) : (
+                <Sparkles size={13} className="mr-1.5" />
+              )}
+              <span>{isLoadingBrief ? "Filling in..." : "Fill everything with AI"}</span>
             </Button>
           </div>
+
+          {briefError && !isLoadingBrief && (
+            <p
+              role="alert"
+              className="text-xs text-destructive border border-destructive/30 bg-destructive/10 rounded-xl px-4 py-3"
+            >
+              The AI could not fill in this page: {briefError} Press &ldquo;Fill everything with AI&rdquo; to
+              try again, or fill in the fields yourself.
+            </p>
+          )}
 
           {isLoadingBrief ? (
             <div className="py-12 flex flex-col items-center justify-center gap-3 text-muted-foreground">
               <Loader2 size={24} className="animate-spin text-primary" />
               <p className="text-sm font-medium">
-                Synthesizing strategic brief specifications...
+                Filling in your brief...
               </p>
             </div>
           ) : (
@@ -284,7 +297,7 @@ export function ContentBriefEditor({
                   ))}
 
                   {/* Persona Input */}
-                  <div className="flex items-center gap-1 flex-1 min-w-[200px]">
+                  <div className="flex items-center gap-1 flex-1 basis-[200px] min-w-0">
                     <input
                       type="text"
                       value={customAudienceInput}
@@ -295,7 +308,7 @@ export function ContentBriefEditor({
                           ? "Type target persona (e.g. Beginner PC builders) and press Add..."
                           : "Add another persona..."
                       }
-                      className="text-xs bg-transparent border-0 px-2 py-1 focus:outline-none flex-1 text-foreground placeholder:text-muted-foreground/60"
+                      className="text-xs bg-transparent border-0 px-2 py-1 focus:outline-none flex-1 min-w-0 text-foreground placeholder:text-muted-foreground/60"
                     />
                     <Button
                       type="button"
@@ -364,11 +377,18 @@ export function ContentBriefEditor({
                   }
                   className="w-full text-sm bg-background border border-border/80 rounded-xl px-3.5 py-2.5 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary resize-y"
                 />
-                {currentAuthorInput.trim() && (
-                  <p className="text-xs text-muted-foreground">
-                    To base the angle below on your input, press &ldquo;Regenerate suggestions&rdquo;. Your
-                    input stays, but the other fields are replaced.
+                {hasBlanks(currentAuthorInput) ? (
+                  <p className="text-xs text-amber-700 dark:text-amber-400">
+                    Replace each ___ with your own facts and delete lines that do not fit. The AI never sees
+                    a line that still has ___.
                   </p>
+                ) : (
+                  currentAuthorInput.trim() && (
+                    <p className="text-xs text-muted-foreground">
+                      To base the angle below on your input, press &ldquo;Fill everything with AI&rdquo; again.
+                      Your input stays, but the other fields are replaced.
+                    </p>
+                  )
                 )}
               </div>
 

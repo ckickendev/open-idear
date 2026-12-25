@@ -16,6 +16,7 @@ import ImageUpload from "./ImageUpload";
 import CoverImagePicker from "./CoverImagePicker";
 import { AIPublisherPanel, type AIPublisherResult } from "@/features/ai/components/AIPublisherPanel";
 import { publisherApi, type CoverImageResult } from "@/features/ai/api/publisher.api";
+import { AIImageUnavailableError, aiImageErrorKey } from "@/features/ai-visual";
 import { useTranslation } from "@/app/hook/useTranslation";
 
 interface PublishDrawerProps {
@@ -53,6 +54,8 @@ interface PublishDrawerProps {
   isPublished?: boolean;
   /** Unpublish callback for active locale */
   onUnpublish?: () => void;
+  /** Advice shown first, such as the image check */
+  notice?: React.ReactNode;
 }
 
 const BG_PRESETS = [
@@ -88,6 +91,7 @@ const PublishDrawer: React.FC<PublishDrawerProps> = ({
   activeLocale = "en",
   isPublished = false,
   onUnpublish,
+  notice,
 }) => {
   const { t } = useTranslation();
   const [aiCoverImage, setAiCoverImage] = useState<CoverImageResult | null>(null);
@@ -146,7 +150,11 @@ const PublishDrawer: React.FC<PublishDrawerProps> = ({
       }
       toast.success(t("editor.publish_drawer.cover_success"));
     } catch (err: any) {
-      toast.error(err?.message || t("editor.publish_drawer.cover_error"));
+      toast.error(
+        err instanceof AIImageUnavailableError
+          ? t(aiImageErrorKey(err))
+          : err?.message || t("editor.publish_drawer.cover_error"),
+      );
     } finally {
       setIsRegeneratingCover(false);
     }
@@ -307,6 +315,8 @@ const PublishDrawer: React.FC<PublishDrawerProps> = ({
 
         {/* Content — scrollable */}
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+          {notice}
+
           {/* Top Section: AI Publisher Panel */}
           <AIPublisherPanel
             initialTopic={initialTopic}

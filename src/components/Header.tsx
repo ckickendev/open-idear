@@ -1,7 +1,7 @@
 "use client";
 import { ENV } from "@/api/const";
 import { useEffect, useState } from "react";
-import { AuthenPage } from "./authen/AuthenPage";
+import dynamic from "next/dynamic";
 import Profile from "@/features/users/components/Profile";
 import axios from "axios";
 import { getHeadersToken, getToken, removeToken } from "@/lib/api/axios";
@@ -16,7 +16,19 @@ import { useLanguageStore } from "@/store/useLanguage";
 import Image from "next/image";
 import { Menu, ShoppingCart, BookOpen, Search, X } from "lucide-react";
 import { HeaderSearchDropdown } from "@/features/search/components/HeaderSearchDropdown";
-import { CommandPalette } from "@/features/search/components/CommandPalette";
+
+// Loaded when opened, so pages do not ship the forms and the search palette
+const AuthenPage = dynamic(
+  () => import("./authen/AuthenPage").then((m) => m.AuthenPage),
+  { ssr: false },
+);
+const CommandPalette = dynamic(
+  () =>
+    import("@/features/search/components/CommandPalette").then(
+      (m) => m.CommandPalette,
+    ),
+  { ssr: false },
+);
 
 export default function Header() {
   const router = useRouter();
@@ -313,10 +325,12 @@ export default function Header() {
         </nav>
       )}
 
-      <CommandPalette
-        isOpen={isCommandPaletteOpen}
-        onClose={() => setIsCommandPaletteOpen(false)}
-      />
+      {isCommandPaletteOpen && (
+        <CommandPalette
+          isOpen
+          onClose={() => setIsCommandPaletteOpen(false)}
+        />
+      )}
     </header>
   );
 }

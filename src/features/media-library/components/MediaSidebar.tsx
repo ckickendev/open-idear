@@ -48,7 +48,7 @@ export function MediaSidebar({
 }: MediaSidebarProps) {
   return (
     <div className="w-56 flex-shrink-0 border-r border-border flex flex-col">
-      <ScrollArea className="flex-1 py-3">
+      <ScrollArea className="flex-1 min-h-0 py-3">
         {/* Quick Filters */}
         <div className="px-2 mb-4">
           {QUICK_FILTERS.map((filter) => (
