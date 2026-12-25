@@ -206,6 +206,24 @@ export function resolvePostEditorContent(
   return { html: "", markdown: "", source: "empty" };
 }
 
+/** Shortens text for search results without stopping in the middle of a sentence or word. */
+export function toShortDescription(text: string, max = 160): string {
+  const clean = text.replace(/[#*`_]/g, "").replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const sentences = clean.slice(0, max + 1).match(/^.*[.!?…](?=\s)/)?.[0] ?? "";
+  // A very short first sentence says too little on its own
+  if (sentences.length >= max / 3) return sentences;
+  const words = clean.slice(0, max - 1).replace(/\s+\S*$/, "").replace(/[\s,;:–-]+$/, "");
+  return `${words}…`;
+}
+
+/** The English keywords that Content Studio saved for the cover search, if any. */
+export function getCoverQuery(aiContext: Record<string, unknown> | null | undefined): string | undefined {
+  const planner = aiContext?.plannerOutput as { outline?: { coverQuery?: unknown } } | undefined;
+  const query = planner?.outline?.coverQuery;
+  return typeof query === "string" && query.trim() ? query.trim() : undefined;
+}
+
 export interface BuildStudioDraftPayloadInput {
   title: string;
   editorHtml: string;
@@ -238,6 +256,7 @@ export interface BuildStudioDraftPayloadInput {
     title?: string;
     introduction?: string;
     conclusion?: string;
+    coverQuery?: string;
     sections?: Array<{ heading?: string; purpose?: string; keyPoints?: string[] }>;
   } | null;
   wordCount?: number;
@@ -274,7 +293,7 @@ export function buildStudioDraftPayload(input: BuildStudioDraftPayloadInput) {
 
   const seo = {
     metaTitle: cleanTitle.slice(0, 160),
-    metaDescription: cleanDesc || fullPlainText.slice(0, 160),
+    metaDescription: cleanDesc || toShortDescription(fullPlainText),
     keywords: cleanTags.slice(0, 25),
   };
 

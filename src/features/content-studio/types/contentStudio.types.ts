@@ -304,6 +304,10 @@ export interface ContentOutline {
   /** AI suggestions for the author to choose from */
   titleOptions?: string[];
   openingOptions?: string[];
+  /** For search results: complete sentences, 160 characters at most */
+  seoDescription?: string;
+  /** English keywords the cover search starts with */
+  coverQuery?: string;
   /** The chosen opening. The article starts with exactly this text; empty lets the AI write it. */
   opening?: string;
 }

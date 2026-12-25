@@ -91,3 +91,4 @@ Specialized workflows are located in `.agents/skills/`:
 - `ai-visual-assistant`: Maintaining AI visual classification, batch generation, and asset picking.
 - `next15-modern-ui`: Standards for React 19 components, Tailwind v4 design tokens, and Radix UI.
 - `frontend-verification`: Pre-commit checklist, TypeScript checks, and regression prevention.
+- `write-article`: From a topic to a finished article with the real Content Studio AI, on a temporary database.

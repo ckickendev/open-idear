@@ -46,6 +46,8 @@ interface PublishDrawerProps {
   isPublishing?: boolean;
   /** Topic from editor title */
   initialTopic?: string;
+  /** English keywords the cover search starts with */
+  coverQuery?: string;
   /** Auto fill handler callback */
   onAutoFillAI?: (result: AIPublisherResult) => void;
   /** Active editing locale being published */
@@ -87,6 +89,7 @@ const PublishDrawer: React.FC<PublishDrawerProps> = ({
   onBackgroundChange,
   isPublishing = false,
   initialTopic = "",
+  coverQuery,
   onAutoFillAI,
   activeLocale = "en",
   isPublished = false,
@@ -358,6 +361,7 @@ const PublishDrawer: React.FC<PublishDrawerProps> = ({
                 createdByAI: aiCoverImage?.createdByAI,
               }}
               initialTopic={initialTopic}
+              initialSearch={coverQuery}
               onSelectCover={(cover) => {
                 const coverObj: CoverImageResult = {
                   url: cover.url,

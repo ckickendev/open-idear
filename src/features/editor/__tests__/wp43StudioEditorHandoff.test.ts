@@ -25,6 +25,8 @@ import {
   isSafeImageUrl,
   resolvePostEditorContent,
   buildStudioDraftPayload,
+  getCoverQuery,
+  toShortDescription,
   AutoSaveQueueController,
 } from "../utils/studioHandoff.ts";
 import { parseMarkdownToHtml } from "../../ai/utils/markdownParser.ts";
@@ -254,6 +256,26 @@ async function runTests() {
     const retryRes = await controller.performSave(false);
     assert.strictEqual(retryRes.outcome, "saved");
     assert.strictEqual(statuses[statuses.length - 1], "saved");
+  });
+
+  await test("search description never stops in the middle of a sentence or word", () => {
+    assert.strictEqual(toShortDescription("  **Short** text. "), "Short text.");
+    const first = "Ảnh nặng làm trang chậm, dù bạn đã đổi sang WebP và nén rất kỹ.";
+    assert.strictEqual(toShortDescription(`${first} ${"Câu sau rất dài và không kết thúc ".repeat(6)}`), first);
+    const cut = toShortDescription("word ".repeat(60));
+    assert.ok(cut.length <= 160 && cut.endsWith("word…"));
+    assert.ok(toShortDescription("Hi. " + "word ".repeat(60)).endsWith("word…"));
+    assert.ok(toShortDescription("Version 3.5 " + "word ".repeat(60)).length > 100);
+    assert.ok(toShortDescription("x".repeat(300)).length <= 160);
+  });
+
+  await test("cover keywords reach the editor through aiContext", () => {
+    const payload = buildStudioDraftPayload({
+      title: "T", articleMarkdown: "## H\n\nText", editorHtml: "<h2>H</h2><p>Text</p>",
+      outline: { title: "T", coverQuery: " laptop desk " },
+    });
+    assert.strictEqual(getCoverQuery(payload.aiContext as Record<string, unknown>), "laptop desk");
+    assert.strictEqual(getCoverQuery(null), undefined);
   });
 
   // ── 4. Publishing API Alignment Check ──────────────────────────────────

@@ -17,13 +17,14 @@ import {
   BarChart3,
   Code,
   Monitor,
+  type LucideIcon,
 } from "lucide-react";
 import type { IllustrationPreset, VisualIntent } from "@/features/ai-visual";
 
 export interface StylePresetDefinition {
   id: IllustrationPreset;
   label: string;
-  icon: any;
+  icon: LucideIcon;
   hint: string;
 }
 
@@ -37,7 +38,7 @@ export interface AspectRatioDefinition {
 export interface VisualIntentDefinition {
   id: VisualIntent;
   label: string;
-  icon: any;
+  icon: LucideIcon;
   defaultPreset: IllustrationPreset;
   defaultRatio: string;
   description: string;
@@ -149,5 +150,10 @@ export const VISUAL_INTENTS: Record<VisualIntent, VisualIntentDefinition> = {
     reasonTemplate: "Visualizes high-level compute concepts with volumetric geometric composition.",
   },
 };
+
+/** Section scans describe visuals in free text, which is not always one of our intents */
+export function isVisualIntent(value: string): value is VisualIntent {
+  return Object.hasOwn(VISUAL_INTENTS, value);
+}
 
 export const VISUAL_INTENT_LIST: VisualIntentDefinition[] = Object.values(VISUAL_INTENTS);

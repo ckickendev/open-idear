@@ -21,8 +21,10 @@ import type { PipelineData } from "@/features/ai/types/pipeline.types";
 import { toEditorHtml } from "@/features/ai/utils/contentTransformer";
 import { mergeAiDraftWithExistingEditorImages } from "../utils/editorImagePreservation";
 import {
+  getCoverQuery,
   resolvePostEditorContent,
   isSafeImageUrl,
+  type PostContentSource,
 } from "../utils/studioHandoff";
 import {
   formatHtml,
@@ -61,9 +63,21 @@ import { InsertLinkModal } from "./InsertLinkModal";
 import { HumanVoiceBadge } from "./HumanVoiceBadge";
 import { FixedAIModelDock } from "@/features/ai/components/FixedAIModelDock";
 import { buildSprint4ReviewViewModel } from "../utils/sprint4ReviewModel";
-import { extractEditorContextForAiImage, trackAiImageTelemetry } from "../utils/aiAssistContext";
+import {
+  extractEditorContextForAiImage,
+  trackAiImageTelemetry,
+  type ContextSourceType,
+  type VisualSuggestionInput,
+} from "../utils/aiAssistContext";
+import { isVisualIntent } from "../constants/aiVisualTaxonomy";
 import { showImageInsertedToast } from "./ImageInsertedToast";
-import { aiVisualApi, type ImageSearchResult, type GeneratedIllustrationAsset } from "@/features/ai-visual";
+import {
+  aiVisualApi,
+  type GeneratedIllustrationAsset,
+  type IllustrationPreset,
+  type ImageSearchResult,
+  type VisualIntent,
+} from "@/features/ai-visual";
 import type { ImportedAssetRecord } from "@/features/ai-visual/types/aiVisual.types";
 import { useBlockActions } from "../hooks/useBlockActions";
 import ImageCheckNotice from "./ImageCheckNotice";
@@ -130,6 +144,13 @@ import type {
   Series,
   EditorMode,
 } from "../types/editor.types";
+import type { MediaAsset } from "@/features/media-library/types/mediaLibrary.types";
+
+/** What the editor needs from a saved post or a Content Studio draft */
+type LoadedPost = PostContentSource & { _id?: string; title?: string };
+
+/** A cover is a library asset, a generated or stock image, or a plain URL */
+type CoverImage = string | { _id?: string; url?: string } | null | undefined;
 
 // ─── Writer Metrics (inline — simple enough to keep here) ───────────────────
 import {
@@ -428,14 +449,14 @@ export default function EditorShell() {
     heading?: string;
     sourceContext?: string;
     suggestedAlt?: string;
-    visualSuggestion?: any;
+    visualSuggestion?: VisualSuggestionInput;
     visualType?: string;
-    visualIntent?: any;
+    visualIntent?: VisualIntent;
     confidence?: number;
     recommendationReason?: string;
-    recommendedPreset?: any;
+    recommendedPreset?: IllustrationPreset;
     recommendedRatio?: string;
-    contextType?: any;
+    contextType?: ContextSourceType;
   }>({ prompt: "" });
 
   // ─── Editor Hook ──────────────────────────────────────────────────────
@@ -446,8 +467,6 @@ export default function EditorShell() {
     getHTML,
     getText,
     setContent,
-    wordCount,
-    characterCount,
   } = usePostEditor({
     placeholder: "Start writing your ideas...",
     onContentChange: () => {
@@ -622,7 +641,7 @@ export default function EditorShell() {
 
   // ─── AI Image Editor source selection state ───────────────────────────
 
-  const [sourceAssetToEdit, setSourceAssetToEdit] = useState<import("@/features/media-library/types/mediaLibrary.types").MediaAsset | null>(null);
+  const [sourceAssetToEdit, setSourceAssetToEdit] = useState<MediaAsset | null>(null);
   const [selectingSourceForEdit, setSelectingSourceForEdit] = useState(false);
   // The article image being edited, or null when the source came from the library
   const [imageEditTarget, setImageEditTarget] = useState<{ pos: number; src: string } | null>(null);
@@ -675,7 +694,7 @@ export default function EditorShell() {
   });
 
   // ─── Track fetched post for editor sync ──────────────────────────────
-  const [loadedPost, setLoadedPost] = useState<any>(null);
+  const [loadedPost, setLoadedPost] = useState<LoadedPost | null>(null);
   const contentAppliedKeyRef = useRef<string>("");
 
   // Sync post content into TipTap editor whenever editor becomes ready or loadedPost updates
@@ -776,7 +795,7 @@ export default function EditorShell() {
           hasUserEditedRef.current = false;
 
           // Update available locales status
-          const translations: any[] = post.translations || [];
+          const translations: { locale: string; published?: boolean }[] = post.translations || [];
           const enTrans = translations.find((t) => t.locale === "en");
           const viTrans = translations.find((t) => t.locale === "vi");
           const defLoc = post.defaultLocale || "en";
@@ -838,7 +857,7 @@ export default function EditorShell() {
         }
       }
     },
-    [editor, publishHook, autoSave]
+    [editor, publishHook, autoSave, editorLocale, searchParams]
   );
 
   // ─── Locale Tab Switcher Handler (Sprint 3) ───────────────────────────
@@ -1032,13 +1051,13 @@ export default function EditorShell() {
 
   // ─── AI Image Gen Integration ─────────────────────────────────────────
 
-  const handleImageGenerated = (media: any) => {
+  const handleImageGenerated = (media: MediaAsset) => {
     const image = mediaAssetToImage(media);
     addImage({ ...image, alt: image.alt || media.description || "" }, { type: "cursor" });
     setActiveSidePanel(null);
   };
 
-  const handleImageEdited = (media: any) => {
+  const handleImageEdited = (media: MediaAsset) => {
     if (!editor) return;
     const image = mediaAssetToImage(media);
     if (imageEditTarget && swapEditedImage(editor, imageEditTarget, image)) {
@@ -1053,7 +1072,7 @@ export default function EditorShell() {
     setImageEditTarget(null);
   };
 
-  const handleInsertDiagram = (mermaidCode: string, title: string) => {
+  const handleInsertDiagram = (mermaidCode: string) => {
     if (!editor) return;
     const { schema } = editor;
     const block = schema.nodes.codeBlock.create(
@@ -1067,7 +1086,7 @@ export default function EditorShell() {
 
   // ─── AI Image Modal Integration ─────────────────────────────────────────
 
-  const handleOpenAiImageModal = useCallback((suggestion?: any) => {
+  const handleOpenAiImageModal = useCallback((suggestion?: VisualSuggestionInput) => {
     const ctx = extractEditorContextForAiImage(editor, suggestion, {
       title,
       category: categoryPublic,
@@ -1089,36 +1108,33 @@ export default function EditorShell() {
     setIsAiImageModalOpen(true);
   }, [editor, title, categoryPublic]);
 
-  const handleInsertAIImage = useCallback(
-    (asset: GeneratedIllustrationAsset, customAlt?: string, customCaption?: string) => {
-      if (!editor) return;
-      addImage(
-        {
-          src: asset.url,
-          alt: customAlt || asset.alt || asset.prompt || "AI generated illustration",
-          mediaId: asset._id,
-          caption: customCaption,
-          author: asset.author,
-          attributionUrl: asset.attributionUrl,
-          provider: asset.sourceProvider,
-        },
-        { type: "cursor" },
-      );
+  const handleInsertAIImage = (asset: GeneratedIllustrationAsset, customAlt?: string, customCaption?: string) => {
+    if (!editor) return;
+    addImage(
+      {
+        src: asset.url,
+        alt: customAlt || asset.alt || asset.prompt || "AI generated illustration",
+        mediaId: asset._id,
+        caption: customCaption,
+        author: asset.author,
+        attributionUrl: asset.attributionUrl,
+        provider: asset.sourceProvider,
+      },
+      { type: "cursor" },
+    );
 
-      // Telemetry: ai_image_inserted
-      trackAiImageTelemetry("ai_image_inserted", {
-        heading: aiImageContext.heading,
-        intent: aiImageContext.visualIntent,
-        postId: postId || undefined,
-        contextType: aiImageContext.contextType,
-      });
+    // Telemetry: ai_image_inserted
+    trackAiImageTelemetry("ai_image_inserted", {
+      heading: aiImageContext.heading,
+      intent: aiImageContext.visualIntent,
+      postId: postId || undefined,
+      contextType: aiImageContext.contextType,
+    });
 
-      setIsAiImageModalOpen(false);
-      autoSave.markDirty();
-      toast.success("AI Image inserted into editor!");
-    },
-    [editor, postId, autoSave, aiImageContext]
-  );
+    setIsAiImageModalOpen(false);
+    autoSave.markDirty();
+    toast.success("AI Image inserted into editor!");
+  };
 
   // ─── HTML Mode ────────────────────────────────────────────────────────
 
@@ -1288,7 +1304,7 @@ export default function EditorShell() {
 
   // ─── Image Upload Handlers ───────────────────────────────────────────
 
-  const handleMediaSelected = (media: any) => {
+  const handleMediaSelected = (media: MediaAsset) => {
     if (selectingSourceForEdit) {
       setSourceAssetToEdit(media);
       setImageEditTarget(null);
@@ -1302,11 +1318,10 @@ export default function EditorShell() {
     setImageTarget(null);
   };
 
-  const handleImageUploadedPublic = (image: any) => {
+  const handleImageUploadedPublic = (image: CoverImage) => {
     setShowImageUpload(false);
     setImageTarget(null);
-    const imgVal = image?._id || image?.url || (typeof image === "string" ? image : null);
-    setImagePublic(imgVal);
+    setImagePublic(typeof image === "string" ? image : image?._id || image?.url || null);
   };
 
   // ─── Series ──────────────────────────────────────────────────────────
@@ -1452,7 +1467,7 @@ export default function EditorShell() {
         router.push(`/create`);
       }
     },
-    [router, postId, editor, publishHook, autoSave, editorLocale],
+    [router, postId, editor, publishHook, autoSave, editorLocale, aiPlanner],
   );
 
   // ─── AI Writer Stream Integration ────────────────────────────────────
@@ -1758,17 +1773,17 @@ export default function EditorShell() {
 
               {/* Translation Creation Notice Banner (Sprint 3 & 4) */}
               {mode !== "preview" && isNewTranslationDraft && (
-                <div className="mb-6 p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-[fade-in_0.2s_ease-out]">
+                <div className="mb-6 p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-900 dark:text-amber-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-[fade-in_0.2s_ease-out]">
                   <div className="flex items-start gap-3">
-                    <div className="p-2 rounded-lg bg-amber-500/20 text-amber-300 shrink-0 mt-0.5">
+                    <div className="p-2 rounded-lg bg-amber-500/20 text-amber-800 dark:text-amber-300 shrink-0 mt-0.5">
                       <Languages className="w-5 h-5" />
                     </div>
                     <div>
-                      <div className="font-semibold text-sm sm:text-base text-amber-100 flex items-center gap-2">
+                      <div className="font-semibold text-sm sm:text-base text-amber-950 dark:text-amber-100 flex items-center gap-2">
                         {t("editor.banner.new_translation_draft", { locale: editorLocale === "vi" ? (language === "vi" ? "Tiếng Việt (VI)" : "Vietnamese (VI)") : (language === "vi" ? "Tiếng Anh (EN)" : "English (EN)") })}
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 font-medium">{t("editor.banner.uncreated")}</span>
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-900 dark:text-amber-300 font-medium">{t("editor.banner.uncreated")}</span>
                       </div>
-                      <p className="text-xs text-amber-300/80 mt-1">
+                      <p className="text-xs text-amber-900 dark:text-amber-300/80 mt-1">
                         {t("editor.banner.uncreated_desc", { source: editorLocale === "vi" ? (language === "vi" ? "Tiếng Anh" : "English") : (language === "vi" ? "Tiếng Việt" : "Vietnamese") })}
                       </p>
                     </div>
@@ -1987,6 +2002,7 @@ export default function EditorShell() {
             onBackgroundChange={setBackgroundPublic}
             isPublishing={publishHook.isPublishing}
             initialTopic={title}
+            coverQuery={getCoverQuery(generatedAiContext)}
             onAutoFillAI={async (result) => {
               if (result.title) handleTitleChange(result.title);
               if (result.markdown && editor) {
@@ -2075,7 +2091,7 @@ export default function EditorShell() {
                 prompt: `${fallbackCtx.heading} technical illustration`,
                 heading: fallbackCtx.heading,
                 sourceContext: fallbackCtx.heading,
-                visualIntent: (fallbackCtx.visualType as any) || "diagram",
+                visualIntent: isVisualIntent(fallbackCtx.visualType) ? fallbackCtx.visualType : "diagram",
                 recommendedPreset: "blueprint",
                 recommendedRatio: "16:9",
                 confidence: 0.85,

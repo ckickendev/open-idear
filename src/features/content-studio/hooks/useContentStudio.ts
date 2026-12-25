@@ -24,8 +24,7 @@ import { useAIModel } from "@/store/useAIModel";
 import { postApi } from "@/features/ideas/api/post.api";
 import { categoryApi } from "@/features/categories/api/category.api";
 import { toEditorHtml } from "@/features/ai/utils/contentTransformer";
-import { buildStudioDraftPayload } from "@/features/editor/utils/studioHandoff";
-import { aiVisualApi } from "@/features/ai-visual";
+import { buildStudioDraftPayload, toShortDescription } from "@/features/editor/utils/studioHandoff";
 import {
   useContentStudioStore,
   type ContentStudioStep,
@@ -847,7 +846,9 @@ export function useContentStudio(): UseContentStudioReturn {
                   setStreamChunkText((prev) => (prev + parsed.chunk).slice(-400));
                 }
                 if (parsed.modelFallback) {
-                  toast.info("Your model has reached its request limit, so Flash Lite is writing this article.");
+                  const { models } = useAIModel.getState();
+                  const label = models.find((m) => m.id === parsed.modelFallback)?.label ?? parsed.modelFallback;
+                  toast.info(`The model you chose is not available right now, so ${label} is writing this article.`);
                 }
                 if (parsed.stage === "editing") {
                   draftIsComplete = true;
@@ -926,30 +927,12 @@ export function useContentStudio(): UseContentStudioReturn {
 
       const editorHtml = pipelineEditorHtml || toEditorHtml(articleMarkdown);
       const postTitle = currentOutline.title || currentIdea.title;
-      const description = currentOutline.introduction
-        .slice(0, 160)
-        .replace(/[#*`_]/g, "")
-        .trim();
+      const description = toShortDescription(currentOutline.seoDescription || currentOutline.introduction);
 
       // Determine content locale directly from author's chosen language
       const determinedLocale: "en" | "vi" = store.language;
       let createdPostId: string | null = null;
       let finalLocale: "en" | "vi" = determinedLocale;
-
-      // Find authentic high-resolution photography on Unsplash for cover
-      let resolvedCoverImage: string | null = null;
-      try {
-        const stockPhotos = await aiVisualApi.searchImages(
-          { query: postTitle, limit: 4, orientation: "landscape" },
-          4,
-          1
-        );
-        if (stockPhotos && stockPhotos.length > 0) {
-          resolvedCoverImage = stockPhotos[0].url;
-        }
-      } catch (imgErr) {
-        console.warn("[useContentStudio] Stock cover search fallback:", imgErr);
-      }
 
       // Ensure clean string tags array without bracket or quote artifacts
       const rawKeywords =
@@ -976,7 +959,7 @@ export function useContentStudio(): UseContentStudioReturn {
         description,
         category: currentBrief.category || "Technology",
         tags: sanitizedTags.length > 0 ? sanitizedTags : ["technology"],
-        coverImage: resolvedCoverImage,
+        // No cover yet: the author picks one in the publish drawer, which searches with outline.coverQuery
         blocks: articleBlocks,
         locale: determinedLocale,
         topic: store.topic,

@@ -53,6 +53,8 @@ export interface CoverImagePickerProps {
     createdByAI?: boolean;
   } | null;
   initialTopic?: string;
+  /** Keywords to search with first. The title is used without them. */
+  initialSearch?: string;
   onSelectCover: (cover: SelectedCoverData) => void;
   onRemoveCover: () => void;
   onRegenerateAI: () => Promise<void>;
@@ -63,12 +65,14 @@ export const CoverImagePicker: React.FC<CoverImagePickerProps> = ({
   currentCoverUrl,
   coverMetadata,
   initialTopic = "",
+  initialSearch = "",
   onSelectCover,
   onRemoveCover,
   onRegenerateAI,
   isRegeneratingAI = false,
 }) => {
   const { t } = useTranslation();
+  const firstSearch = initialSearch.trim() || initialTopic.trim();
 
   // Mode: "preview" (active cover displayed) vs "picker" (tabs to pick/replace)
   const [isReplacing, setIsReplacing] = useState(!currentCoverUrl);
@@ -77,7 +81,7 @@ export const CoverImagePicker: React.FC<CoverImagePickerProps> = ({
   const [activeTab, setActiveTab] = useState<"internet" | "upload" | "ai">("internet");
 
   // Internet Search States
-  const [searchQuery, setSearchQuery] = useState(initialTopic.trim() || "");
+  const [searchQuery, setSearchQuery] = useState(firstSearch);
   const [searchResults, setSearchResults] = useState<ImageSearchResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
@@ -98,16 +102,16 @@ export const CoverImagePicker: React.FC<CoverImagePickerProps> = ({
     }
   }, [currentCoverUrl]);
 
-  // Update search query when initialTopic arrives and query is empty
+  // Update search query when the topic arrives and query is empty
   useEffect(() => {
-    if (initialTopic && !searchQuery) {
-      setSearchQuery(initialTopic);
+    if (firstSearch && !searchQuery) {
+      setSearchQuery(firstSearch);
     }
-  }, [initialTopic, searchQuery]);
+  }, [firstSearch, searchQuery]);
 
   // Extract clean context tags from topic
   const suggestedChips = useMemo(() => {
-    const chips: string[] = [];
+    const chips: string[] = initialSearch.trim() ? [initialSearch.trim()] : [];
     const raw = initialTopic.trim();
     if (raw) {
       // Clean leading prefixes like "Computex 2024 Recap:"
@@ -129,7 +133,7 @@ export const CoverImagePicker: React.FC<CoverImagePickerProps> = ({
     }
 
     return Array.from(new Set(chips)).slice(0, 5);
-  }, [initialTopic, searchQuery]);
+  }, [initialSearch, initialTopic, searchQuery]);
 
   // Execute Internet Stock Photo Search
   const performSearch = useCallback(
@@ -168,10 +172,10 @@ export const CoverImagePicker: React.FC<CoverImagePickerProps> = ({
 
   // Auto-search on first load if we have a topic and haven't searched yet
   useEffect(() => {
-    if (isReplacing && activeTab === "internet" && !hasSearched && (initialTopic || searchQuery)) {
-      performSearch(searchQuery || initialTopic);
+    if (isReplacing && activeTab === "internet" && !hasSearched && (firstSearch || searchQuery)) {
+      performSearch(searchQuery || firstSearch);
     }
-  }, [isReplacing, activeTab, hasSearched, initialTopic, searchQuery, performSearch]);
+  }, [isReplacing, activeTab, hasSearched, firstSearch, searchQuery, performSearch]);
 
   // Validate direct image URL
   const handleValidateDirectUrl = useCallback((urlToTest: string) => {
