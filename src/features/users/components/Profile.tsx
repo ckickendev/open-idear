@@ -1,5 +1,6 @@
 "use client";
 
+import { flashToast } from "@/lib/feedback";
 import { useState } from "react";
 import {
   User,
@@ -51,6 +52,7 @@ export default function Profile() {
       currentUserID: "",
     });
     setIsOpen(false);
+    flashToast("feedback.signedOut");
     window.location.href = "/";
   };
 

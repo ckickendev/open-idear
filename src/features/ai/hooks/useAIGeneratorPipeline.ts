@@ -14,6 +14,7 @@
 //  - Preserves aiContext across retries and stage boundaries.
 // =============================================================================
 
+import { toast } from "sonner";
 import { useState, useRef, useCallback } from "react";
 import { aiApi, type ResolvedImage } from "../api/ai.api";
 import { buildPostMetadata } from "@/features/seo/metadata/buildPostMetadata";
@@ -430,6 +431,7 @@ export function useAIGeneratorPipeline(
           error: errorMsg,
           elapsedTimeMs: Date.now() - startTime,
         });
+        toast.error("Article generation stopped", { description: errorMsg });
       }
       return false;
     }
@@ -470,6 +472,7 @@ export function useAIGeneratorPipeline(
 
     if (!controller.signal.aborted) {
       setPipelineStatus("completed");
+      toast.success("Article generated. Review it before you apply it.");
       setCurrentStageId(null);
     }
   };

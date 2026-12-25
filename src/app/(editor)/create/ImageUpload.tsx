@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/app/hook/useTranslation";
+import { toast } from "sonner";
 import { pressable } from "@/lib/a11y";
 import { ENV } from "@/api/const";
 import { useState, useRef } from "react";
@@ -27,6 +29,11 @@ const ImageUpload = ({
   isTitleDisplay = false,
   darkMode = false,
 }: ImageUploadProps) => {
+  const { t } = useTranslation();
+  const fail = (reason: string) => {
+    setError(reason);
+    toast.error(t("feedback.imageUploadFailed"), { description: reason });
+  };
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -72,11 +79,11 @@ const ImageUpload = ({
 
     const allowedTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
     if (!allowedTypes.includes(file.type)) {
-      setError("Please select a valid image file (JPEG, PNG, GIF, or WebP)");
+      fail("Please select a valid image file (JPEG, PNG, GIF, or WebP)");
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setError("File size must be less than 5MB");
+      fail("File size must be less than 5MB");
       return;
     }
 
@@ -125,7 +132,7 @@ const ImageUpload = ({
         throw new Error(data.error || "Upload failed");
       }
     } catch (err: any) {
-      setError(err?.message || "Upload failed. Please try again.");
+      fail(err?.message || "Upload failed. Please try again.");
     } finally {
       setUploading(false);
     }

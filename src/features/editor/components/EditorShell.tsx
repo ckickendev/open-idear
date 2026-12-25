@@ -145,12 +145,13 @@ import type {
   EditorMode,
 } from "../types/editor.types";
 import type { MediaAsset } from "@/features/media-library/types/mediaLibrary.types";
+import { getCoverCredit, type CoverCredit } from "@/lib/utils/postImage";
 
 /** What the editor needs from a saved post or a Content Studio draft */
 type LoadedPost = PostContentSource & { _id?: string; title?: string };
 
 /** A cover is a library asset, a generated or stock image, or a plain URL */
-type CoverImage = string | { _id?: string; url?: string } | null | undefined;
+type CoverImage = string | ({ _id?: string; url?: string } & CoverCredit) | null | undefined;
 
 // ─── Writer Metrics (inline — simple enough to keep here) ───────────────────
 import {
@@ -292,6 +293,8 @@ export default function EditorShell() {
   const [seriesPublic, setSeriesPublic] = useState("");
   const [categoryPublic, setCategoryPublic] = useState("");
   const [imagePublic, setImagePublic] = useState<string | null>(null);
+  /** Belongs to imagePublic: change both together */
+  const [coverCredit, setCoverCredit] = useState<CoverCredit | null>(null);
   const [backgroundPublic, setBackgroundPublic] = useState<string>("");
 
   // ─── Unified right-panel state ────────────────────────────────────────
@@ -591,7 +594,7 @@ export default function EditorShell() {
             hero: {
               title,
               subtitle: descriptionPublic,
-              image: { src: imagePublic, alt: title },
+              image: { src: imagePublic, alt: title, ...coverCredit },
             },
           }
         : {}),
@@ -725,6 +728,7 @@ export default function EditorShell() {
             if (draft.category) setCategoryPublic(draft.category);
             if (draft.image || draft.hero?.image?.src) {
               setImagePublic(draft.image || draft.hero?.image?.src || null);
+              setCoverCredit(getCoverCredit(draft.hero?.image));
             }
             if (draft.seo) setLoadedSeo(draft.seo);
             if (draft.aiContext) setGeneratedAiContext(draft.aiContext);
@@ -784,6 +788,7 @@ export default function EditorShell() {
             post.translation?.hero?.image?.src ||
             null;
           setImagePublic(imgVal);
+          setCoverCredit(getCoverCredit(post.image));
           const bgVal = post.background || post.hero?.background || post.translation?.background || post.translation?.hero?.background || "";
           setBackgroundPublic(bgVal);
           setLoadedSeo(post.translation?.seo || post.seo || null);
@@ -982,6 +987,7 @@ export default function EditorShell() {
               if (draft.category) setCategoryPublic(draft.category);
               if (draft.image || draft.hero?.image?.src) {
                 setImagePublic(draft.image || draft.hero?.image?.src || null);
+                setCoverCredit(getCoverCredit(draft.hero?.image));
               }
               if (draft.seo) setLoadedSeo(draft.seo);
               if (draft.aiContext) setGeneratedAiContext(draft.aiContext);
@@ -1006,6 +1012,7 @@ export default function EditorShell() {
           setCategoryPublic("");
           setSeriesPublic("");
           setImagePublic(null);
+          setCoverCredit(null);
           setBackgroundPublic("");
           setLoadedPost(null);
           setLoadedSeo(null);
@@ -1322,6 +1329,7 @@ export default function EditorShell() {
     setShowImageUpload(false);
     setImageTarget(null);
     setImagePublic(typeof image === "string" ? image : image?._id || image?.url || null);
+    setCoverCredit(getCoverCredit(image));
   };
 
   // ─── Series ──────────────────────────────────────────────────────────
@@ -1366,7 +1374,7 @@ export default function EditorShell() {
       title: title,
       content: getHTML(),
       description: descriptionPublic,
-      image: imagePublic,
+      image: imagePublic && coverCredit ? { url: imagePublic, ...coverCredit } : imagePublic,
       background: backgroundPublic,
       series: seriesPublic,
       category: categoryPublic,
@@ -1997,7 +2005,11 @@ export default function EditorShell() {
             onDescriptionChange={setDescriptionPublic}
             currentImage={imagePublic}
             onCoverImageUploaded={handleImageUploadedPublic}
-            onRemoveCoverImage={() => setImagePublic(null)}
+            coverCredit={coverCredit}
+            onRemoveCoverImage={() => {
+              setImagePublic(null);
+              setCoverCredit(null);
+            }}
             background={backgroundPublic}
             onBackgroundChange={setBackgroundPublic}
             isPublishing={publishHook.isPublishing}

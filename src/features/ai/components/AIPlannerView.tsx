@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import React, { useState } from "react";
 import { Sparkles, BookOpen, Copy, Check, X, FileText } from "lucide-react";
 import { type PlannerResponse } from "../api/ai.api";
@@ -125,19 +126,20 @@ export const AIPlannerView: React.FC<AIPlannerViewProps> = ({
     plan(payload);
   };
 
-  const handleCopyOutline = () => {
+  const handleCopyOutline = async () => {
     if (!outline) return;
     const items = outline.outline || [];
     const outlineText = items
       .map((item) => `${item.level === 3 ? "  " : ""}- ${item.title}: ${item.description}`)
       .join("\n");
-    navigator.clipboard.writeText(outlineText);
-    toastSuccess();
-  };
-
-  const toastSuccess = () => {
-    setCopiedIndex(-1);
-    setTimeout(() => setCopiedIndex(null), 2000);
+    try {
+      await navigator.clipboard.writeText(outlineText);
+      toast.success("Outline copied");
+      setCopiedIndex(-1);
+      setTimeout(() => setCopiedIndex(null), 2000);
+    } catch {
+      toast.error("Could not copy the outline");
+    }
   };
 
   const isRateLimit = !!error && (error.toLowerCase().includes("rate limit") || error.includes("429"));

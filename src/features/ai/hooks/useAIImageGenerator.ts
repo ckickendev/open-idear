@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { useState, useCallback, useRef, useEffect } from "react";
 import { aiApi } from "../api/ai.api";
 import type {
@@ -89,12 +90,14 @@ export function useAIImageGenerator() {
           revisedPrompts: res.data.revisedPrompts,
           lastUsedProviderId: res.data.providerId,
         }));
+        toast.success("Image generated");
       } else {
         setState((s) => ({
           ...s,
           isGenerating: false,
           error: (res as any).message || "Image generation failed.",
         }));
+        toast.error("Image generation failed", { description: (res as any).message });
       }
     } catch (err: any) {
       setState((s) => ({
@@ -102,6 +105,7 @@ export function useAIImageGenerator() {
         isGenerating: false,
         error: err.message || "An unexpected error occurred.",
       }));
+      toast.error("Image generation failed", { description: err.message });
     } finally {
       abortRef.current = null;
     }

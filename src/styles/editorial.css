@@ -17,7 +17,7 @@
 
 /* ==========================================================
    LAYER 1 — RAW PRIMITIVES (not consumed directly)
-   Indigo-Violet accent palette, plus neutral scale.
+   Neutral scale and callout colours.
    ========================================================== */
 
 :root {
@@ -33,16 +33,6 @@
   --ed-raw-neutral-800: hsl(210, 13%, 16%);
   --ed-raw-neutral-900: hsl(210, 16%, 10%);
   --ed-raw-neutral-950: hsl(210, 18%, 7%);
-
-  /* Brand accent — Indigo-Violet */
-  --ed-raw-indigo-50:  hsl(240, 100%, 97%);
-  --ed-raw-indigo-100: hsl(240, 96%, 91%);
-  --ed-raw-indigo-200: hsl(240, 94%, 82%);
-  --ed-raw-indigo-400: hsl(240, 82%, 68%);
-  --ed-raw-indigo-500: hsl(240, 72%, 58%);
-  --ed-raw-indigo-600: hsl(240, 66%, 50%);
-  --ed-raw-indigo-700: hsl(240, 62%, 40%);
-  --ed-raw-indigo-900: hsl(240, 56%, 26%);
 
   /* Semantic callout primitives */
   --ed-raw-emerald-50:  hsl(158, 96%, 96%);
@@ -72,7 +62,7 @@
 
 :root {
   /* ── Reading Canvas ── */
-  --ed-bg-canvas:       var(--ed-raw-neutral-50);
+  --ed-bg-canvas:       var(--background);
   --ed-bg-surface:      hsl(0, 0%, 100%);
   --ed-bg-raised:       var(--ed-raw-neutral-100);
   --ed-bg-overlay:      var(--ed-raw-neutral-200);
@@ -84,16 +74,16 @@
   /* ── Typography ── */
   --ed-text-primary:    var(--ed-raw-neutral-900);
   --ed-text-secondary:  var(--ed-raw-neutral-600);
-  --ed-text-tertiary:   var(--ed-raw-neutral-400);
+  --ed-text-tertiary:   var(--ed-raw-neutral-500);
   --ed-text-inverse:    var(--ed-raw-neutral-50);
   --ed-text-on-code:    hsl(210, 14%, 20%);
 
-  /* ── Brand Accent ── */
-  --ed-accent:          var(--ed-raw-indigo-500);
-  --ed-accent-hover:    var(--ed-raw-indigo-600);
-  --ed-accent-subtle:   var(--ed-raw-indigo-50);
-  --ed-accent-muted:    var(--ed-raw-indigo-100);
-  --ed-accent-deep:     var(--ed-raw-indigo-700);
+  /* ── Brand Accent — the site's primary colour, which has its own dark value ── */
+  --ed-accent:          var(--primary);
+  --ed-accent-hover:    color-mix(in oklab, var(--primary) 80%, var(--foreground));
+  --ed-accent-subtle:   color-mix(in oklab, var(--primary) 10%, var(--background));
+  --ed-accent-muted:    color-mix(in oklab, var(--primary) 22%, var(--background));
+  --ed-accent-deep:     color-mix(in oklab, var(--primary) 70%, var(--foreground));
 
   /* ── Code Surface ── */
   --ed-code-bg:         hsl(210, 18%, 7%);
@@ -109,8 +99,7 @@
   --ed-image-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.12), 0 16px 40px rgba(0, 0, 0, 0.10);
 
   /* ── Progress Bar ── */
-  --ed-progress-color:  var(--ed-raw-indigo-500);
-  --ed-progress-glow:   hsl(280, 70%, 60%);
+  --ed-progress-color:  var(--primary);
 }
 
 /* ==========================================================
@@ -119,7 +108,6 @@
 
 .dark {
   /* ── Reading Canvas ── */
-  --ed-bg-canvas:       var(--ed-raw-neutral-950);
   --ed-bg-surface:      var(--ed-raw-neutral-900);
   --ed-bg-raised:       var(--ed-raw-neutral-800);
   --ed-bg-overlay:      var(--ed-raw-neutral-700);
@@ -130,17 +118,10 @@
 
   /* ── Typography ── */
   --ed-text-primary:    var(--ed-raw-neutral-50);
-  --ed-text-secondary:  var(--ed-raw-neutral-400);
-  --ed-text-tertiary:   var(--ed-raw-neutral-600);
+  --ed-text-secondary:  var(--ed-raw-neutral-300);
+  --ed-text-tertiary:   var(--ed-raw-neutral-400);
   --ed-text-inverse:    var(--ed-raw-neutral-900);
   --ed-text-on-code:    hsl(210, 14%, 88%);
-
-  /* ── Brand Accent (lighter for contrast on dark) ── */
-  --ed-accent:          var(--ed-raw-indigo-400);
-  --ed-accent-hover:    var(--ed-raw-indigo-200);
-  --ed-accent-subtle:   var(--ed-raw-indigo-900);
-  --ed-accent-muted:    hsl(240, 40%, 20%);
-  --ed-accent-deep:     var(--ed-raw-indigo-200);
 
   /* ── Code Surface (same dark theme in both modes) ── */
   --ed-code-bg:         hsl(210, 18%, 7%);
@@ -154,10 +135,6 @@
   /* ── Image ── */
   --ed-image-shadow:    0 1px 3px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
   --ed-image-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.5), 0 16px 40px rgba(0, 0, 0, 0.4);
-
-  /* ── Progress Bar ── */
-  --ed-progress-color:  var(--ed-raw-indigo-400);
-  --ed-progress-glow:   hsl(280, 60%, 70%);
 }
 
 /* ==========================================================
@@ -330,8 +307,8 @@
    ========================================================== */
 
 :root {
-  --ed-reading-width:     760px;
-  --ed-toc-width:         220px;
+  --ed-reading-width:     740px;
+  --ed-toc-width:         240px;
   --ed-toc-gap:           3rem;    /* 48px — gap between TOC and body */
   --ed-layout-pad-mobile: var(--ed-space-4);      /* 16px */
   --ed-layout-pad-tablet: var(--ed-space-6);      /* 24px */
@@ -360,7 +337,7 @@
 
 .ed-prose {
   color: var(--ed-text-primary);
-  font-size: var(--ed-text-base);
+  font-size: 1.0625rem; /* 17px on phones, 18px from tablet up */
   line-height: var(--ed-leading-prose);
   max-width: var(--ed-reading-width);
 }
@@ -551,6 +528,34 @@
   line-height: var(--ed-leading-caption);
 }
 
+/* A line holding only the photo credit, right under its picture */
+.ed-prose img + p:has(> em:first-child):has(> em:last-child):not(:has(> :not(em, a))) {
+  margin-top: var(--ed-space-3);
+  font-size: var(--ed-text-sm);
+  line-height: var(--ed-leading-caption);
+}
+
+.ed-prose img + p:has(> em:first-child):has(> em:last-child):not(:has(> :not(em, a))) a {
+  color: inherit;
+}
+
+/* The section padding is already the space above the first heading */
+.ed-prose .preview-content-prose > :first-child,
+.ed-prose .preview-content-prose > div > :first-child {
+  margin-top: 0;
+}
+
+/* Anchors land below the site header, not under it */
+.ed-prose :is(h2, h3) {
+  scroll-margin-top: 6rem;
+}
+
+@media (min-width: 768px) {
+  .ed-prose {
+    font-size: var(--ed-text-md);
+  }
+}
+
 /* Mobile type scale overrides */
 @media (max-width: 767px) {
   .ed-prose h1 {
@@ -575,14 +580,10 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 2px;
+  height: 3px;
   z-index: 9999;
   pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    var(--ed-progress-color) 0%,
-    var(--ed-progress-glow) 100%
-  );
+  background: var(--ed-progress-color);
   transform-origin: left center;
   transition: width 100ms linear, opacity var(--ed-duration-slower) var(--ed-ease-exit);
 }
@@ -610,7 +611,7 @@
   width: 100%;
   max-width: calc(var(--ed-reading-width) + var(--ed-toc-width) + var(--ed-toc-gap) + var(--ed-layout-pad-desktop) * 2);
   margin: 0 auto;
-  padding: var(--ed-space-12) var(--ed-layout-pad-desktop);
+  padding: var(--ed-space-8) var(--ed-layout-pad-desktop) var(--ed-space-12);
   display: grid;
   grid-template-columns: var(--ed-toc-width) var(--ed-reading-width);
   grid-template-areas: "toc body";
@@ -634,10 +635,8 @@
   grid-area: toc;
   position: sticky;
   top: var(--ed-toc-top-offset);
-  max-height: calc(100vh - var(--ed-toc-top-offset) - 2rem);
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--ed-border) transparent;
+  /* The list inside scrolls, so the card is never cut off */
+  max-height: calc(100dvh - var(--ed-toc-top-offset) - 2rem);
 }
 
 /* Body column */
@@ -687,8 +686,8 @@
   }
 
   .ed-hero-zone {
-    padding-left: 0;
-    padding-right: 0;
+    padding-left: var(--ed-layout-pad-mobile);
+    padding-right: var(--ed-layout-pad-mobile);
   }
 }
 
@@ -718,7 +717,6 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--ed-space-1);
 }
 
 .ed-toc__item {
@@ -809,7 +807,7 @@
    ========================================================== */
 
 .ed-hero {
-  padding: var(--ed-space-16) 0 var(--ed-space-8);
+  padding: var(--ed-space-8) 0 0;
 }
 
 .ed-hero__category {
@@ -919,7 +917,7 @@
    ========================================================== */
 
 .ed-article-meta {
-  margin-top: var(--ed-space-8);
+  margin-top: 0;
   margin-bottom: 0;
 }
 
@@ -1378,7 +1376,7 @@
 /* ── TOC slot visible on desktop ── */
 @media (min-width: 1100px) {
   .ed-toc-slot {
-    display: block;
+    display: flex;
   }
 
   .ed-toc-mobile-slot {
@@ -1553,7 +1551,7 @@
   gap: var(--ed-space-2);
   padding: 10px 24px;
   background: var(--ed-accent);
-  color: white;
+  color: var(--primary-foreground);
   border-radius: var(--ed-radius-md);
   font-weight: var(--ed-weight-semibold);
   font-size: var(--ed-text-sm);

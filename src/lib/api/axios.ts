@@ -147,6 +147,13 @@ export interface ApiResponse<T = any> {
 }
 
 const extractErrorMessage = (error: any): string => {
+  // This text is shown to users in toasts, so avoid axios wording such as "Network Error"
+  if (error?.code === "ERR_NETWORK") {
+    return "Cannot reach the server. Check your connection and try again.";
+  }
+  if (error?.code === "ECONNABORTED") {
+    return "The server took too long to answer. Please try again.";
+  }
   const data = error?.response?.data;
   if (data?.details && data?.error) {
     return `${data.error}: ${data.details}`;

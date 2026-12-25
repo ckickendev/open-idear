@@ -5,6 +5,9 @@
 //  src/features/shop/components/detail/ProductInquiryCard.tsx
 // =============================================================================
 
+import { useTranslation } from "@/app/hook/useTranslation";
+import { getErrorMessage } from "@/lib/feedback";
+import { toast } from "sonner";
 import { useState, useEffect } from "react";
 import {
   MessageSquare,
@@ -38,6 +41,7 @@ interface ProductInquiryCardProps {
 }
 
 export function ProductInquiryCard({ product }: ProductInquiryCardProps) {
+  const { t } = useTranslation();
   const [showInquiryModal, setShowInquiryModal] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [inquiryName, setInquiryName] = useState("");
@@ -118,25 +122,25 @@ export function ProductInquiryCard({ product }: ProductInquiryCardProps) {
       });
 
       setConfirmation(res);
+      toast.success(t("feedback.inquirySent"));
     } catch (err: unknown) {
       console.error("Inquiry submission failed:", err);
-      const msg =
-        (err as { response?: { data?: { message?: string } } })?.response?.data
-          ?.message ||
-        (err instanceof Error
-          ? err.message
-          : "Failed to submit inquiry. Please try again.");
+      const msg = getErrorMessage(err, t("feedback.tryAgain"));
       setErrorMessage(msg);
+      toast.error(t("feedback.inquiryFailed"), { description: msg });
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleCopyReference = (ref: string) => {
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(ref);
+  const handleCopyReference = async (ref: string) => {
+    try {
+      await navigator.clipboard.writeText(ref);
       setHasCopiedRef(true);
+      toast.success(t("feedback.copied"));
       setTimeout(() => setHasCopiedRef(false), 2500);
+    } catch {
+      toast.error(t("feedback.copyFailed"));
     }
   };
 

@@ -283,11 +283,19 @@ export const DEFAULT_AUDIENCE_SUGGESTIONS = [
 
 // ─── Outline & Writing Types ──────────────────────────────────────────────────
 
+/** A picture planned for a section. The writer draws diagrams; the others become image placeholders. */
+export interface SectionVisual {
+  type: "diagram" | "screenshot" | "photo";
+  query?: string;
+  description: string;
+}
+
 export interface OutlineSection {
   id: string;
   heading: string;
   purpose: string;
   keyPoints: string[];
+  visual?: SectionVisual;
 }
 
 export interface OutlineFaqItem {

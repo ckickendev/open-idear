@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { create } from "zustand";
 import { courseApi } from "@/features/series/api/course.api";
 import { startBunnyTusUpload, BunnyTusUploadHandle } from "@/lib/bunnyTusUploader";
@@ -153,6 +154,11 @@ export const useVideoUploadStore = create<VideoUploadState>((set, get) => ({
           ),
         }));
 
+        // The course page replaces this toast once the lesson is saved
+        toast.success(`Video uploaded: ${lessonTitle.trim() || file.name}`, {
+          id: `lesson-${lessonId}`,
+        });
+
         // Execute local callback
         if (onComplete) {
           onComplete(mediaId, lessonTitle.trim());
@@ -171,6 +177,9 @@ export const useVideoUploadStore = create<VideoUploadState>((set, get) => ({
         const task = get().tasks.find((t) => t.id === id);
         if (task && task.status !== "aborted") {
           const errorMsg = err.message || "An error occurred during upload.";
+          toast.error(`Video upload failed: ${lessonTitle.trim() || file.name}`, {
+            description: errorMsg,
+          });
           set((state) => ({
             tasks: state.tasks.map((t) =>
               t.id === id ? { ...t, status: "error", error: errorMsg, handle: undefined } : t

@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { useCallback, useEffect, useRef } from "react";
 import { useMediaLibraryStore } from "../store/mediaLibraryStore";
 import { mediaLibraryApi } from "../api/mediaLibrary.api";
@@ -153,6 +154,19 @@ export function useMediaLibrary(editorContent?: string) {
 
   // ─── Actions ──────────────────────────────────────────────────
 
+  /** Bulk actions change the grid first, so a refused one reloads the real list. */
+  const reportBulk = useCallback(
+    (result: { success: boolean; message?: string }, done: string, failed: string) => {
+      if (result.success) {
+        toast.success(done);
+      } else {
+        toast.error(result.message || failed);
+        fetchMedia(1, false);
+      }
+    },
+    [fetchMedia]
+  );
+
   const toggleFavorite = useCallback(
     async (media: MediaAsset) => {
       const newValue = !media.isFavorite;
@@ -162,9 +176,12 @@ export function useMediaLibrary(editorContent?: string) {
       const result = await mediaLibraryApi.updateMetadata(media._id, {
         isFavorite: newValue,
       });
-      if (!result.success) {
+      if (result.success) {
+        toast.success(newValue ? "Added to favorites" : "Removed from favorites");
+      } else {
         // Revert on failure
         store.updateMediaItem(media._id, { isFavorite: !newValue });
+        toast.error(result.message || "Failed to update favorites");
       }
     },
     []
@@ -172,8 +189,14 @@ export function useMediaLibrary(editorContent?: string) {
 
   const deleteMedia = useCallback(
     async (mediaId: string) => {
-      store.removeMediaItem(mediaId);
-      await mediaLibraryApi.deleteAsset(mediaId);
+      const result = await mediaLibraryApi.deleteAsset(mediaId);
+      if (result.success) {
+        store.removeMediaItem(mediaId);
+        toast.success("Image deleted");
+      } else {
+        toast.error(result.message || "Failed to delete the image");
+      }
+      return result.success;
     },
     []
   );
@@ -186,8 +209,9 @@ export function useMediaLibrary(editorContent?: string) {
     ids.forEach((id) => store.removeMediaItem(id));
     store.clearSelection();
 
-    await mediaLibraryApi.bulkDelete(ids);
-  }, [store.selectedIds]);
+    const result = await mediaLibraryApi.bulkDelete(ids);
+    reportBulk(result, `Deleted ${ids.length} image(s)`, "Failed to delete the images");
+  }, [store.selectedIds, reportBulk]);
 
   const bulkMove = useCallback(
     async (folderId: string | null) => {
@@ -198,10 +222,11 @@ export function useMediaLibrary(editorContent?: string) {
       ids.forEach((id) => store.updateMediaItem(id, { folder: folderId }));
       store.clearSelection();
 
-      await mediaLibraryApi.bulkMove({ mediaIds: ids, folderId });
+      const result = await mediaLibraryApi.bulkMove({ mediaIds: ids, folderId });
+      reportBulk(result, `Moved ${ids.length} image(s)`, "Failed to move the images");
       fetchFolders(); // Refresh folder counts
     },
-    [store.selectedIds, fetchFolders]
+    [store.selectedIds, fetchFolders, reportBulk]
   );
 
   const bulkFavorite = useCallback(
@@ -212,9 +237,10 @@ export function useMediaLibrary(editorContent?: string) {
       ids.forEach((id) => store.updateMediaItem(id, { isFavorite }));
       store.clearSelection();
 
-      await mediaLibraryApi.bulkFavorite({ mediaIds: ids, isFavorite });
+      const result = await mediaLibraryApi.bulkFavorite({ mediaIds: ids, isFavorite });
+      reportBulk(result, `Updated ${ids.length} favorite(s)`, "Failed to update favorites");
     },
-    [store.selectedIds]
+    [store.selectedIds, reportBulk]
   );
 
   return {

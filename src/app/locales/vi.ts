@@ -500,8 +500,10 @@ const vi = {
     "footer": {
       "description": "OpenIdear là nền tảng mở dành cho mọi người chia sẻ ý tưởng, kiến thức, dịch vụ và công nghệ. Chúng tôi giúp kết nối cộng đồng đam mê sáng tạo. Cùng nhau chia sẻ và lan tỏa giá trị \nTham gia cộng đồng chia sẻ – Đăng bài viết của bạn ngay hôm nay!",
       "contact": "Liên hệ",
-      "ava": "CHÚNG TÔI CŨNG CÓ MẶT TRÊN",
-      "hotcourse": "Khóa học nổi bật",
+      "explore": "Khám phá",
+      "articles": "Bài viết",
+      "courses": "Khóa học",
+      "series": "Chuyên đề",
       "hottoppic": "Chủ đề nổi bật",
       "copyright": "© {year} OpenIdear. Tất cả quyền được bảo lưu."
     },
@@ -521,7 +523,11 @@ const vi = {
       "viewMoreReplies": "Xem thêm {count} câu trả lời",
       "loadMore": "Tải thêm bình luận",
       "loading": "Đang tải...",
-      "edited": "(đã chỉnh sửa)"
+      "edited": "(đã chỉnh sửa)",
+      "title": "Bình luận",
+      "empty": "Chưa có bình luận nào. Hãy mở đầu cuộc trò chuyện.",
+      "like": "Thích bình luận này",
+      "unlike": "Bỏ thích"
     },
     "article": {
       "toc": "Mục lục",
@@ -545,11 +551,11 @@ const vi = {
       "signInToFollow": "Vui lòng đăng nhập để theo dõi tác giả",
       "authorFollowed": "Đã theo dõi tác giả thành công",
       "authorUnfollowed": "Đã hủy theo dõi tác giả",
-      "relatedTopics": "Chủ đề liên quan",
-      "noRelatedTopics": "Không có chủ đề liên quan."
+      "endPrompt": "Bài viết này có hữu ích không?",
+      "readNext": "Đọc tiếp"
     },
     "lastest_feature": {
-      "last": "Post gần đây",
+      "last": "Bài viết mới",
       "newest": "Bài viết mới nhất",
       "more": "Xem thêm",
       "all": "Tất cả",
@@ -562,20 +568,14 @@ const vi = {
       "description": "OpenIdear giúp các nhà phát triển, học sinh, nhà sáng tạo và những người đam mê công nghệ học hỏi các kỹ năng mới, chia sẻ kiến thức và khám phá các ý tưởng sáng tạo thông qua nội dung chất lượng cao và thảo luận cộng đồng.",
       "ctaPrimary": "Bắt đầu học ngay",
       "ctaSecondary": "Khám phá bài viết",
+      "topics": "Xem theo chủ đề",
       "statArticles": "Bài viết",
       "statCourses": "Khóa học",
       "title": "Chia sẻ và nói lên tiếng nói của bạn",
-      "create": "Tạo bài viết",
-      "previewCourseTitle": "Lộ trình Docker & Kubernetes",
-      "previewCourseBadge": "Miễn phí",
-      "previewTopicTitle": "Lập trình Web",
-      "previewTopicCount": "Xem bài viết",
-      "previewPostRead": "3 phút đọc",
-      "previewPostTitle": "Tại sao AI không thay thế lập trình viên, mà là người biết dùng AI.",
-      "previewPostAction": "Đọc tiếp"
+      "create": "Tạo bài viết"
     },
     "hotPost": {
-      "title": "Nổi bật trong tháng",
+      "title": "Nổi bật trong tuần",
       "moreDes": "Xem TOP 10 bài viết",
       "noPosts": "Không có bài viết nổi bật nào trong tuần."
     },
@@ -592,7 +592,11 @@ const vi = {
     },
     "hotSeries": {
       "title": "Series Nổi bật",
-      "subtitle": "Chuỗi chuyên đề nổi bật cập nhật mỗi ngày. Xem tất cả"
+      "subtitle": "Các bài viết được sắp xếp để đọc theo thứ tự"
+    },
+    "scrollRow": {
+      "previous": "Cuộn về trước",
+      "next": "Cuộn tiếp"
     },
     "sidebar": {
       "trending": "Xu hướng",
@@ -604,8 +608,9 @@ const vi = {
       "noSeries": "Chưa có chuyên đề nào.",
       "noCourses": "Chưa có khóa học nào.",
       "seeAllPosts": "Xem tất cả bài viết",
+      "seeAllSeries": "Xem tất cả chuyên đề",
       "browseAllCourses": "Xem tất cả khóa học",
-      "affiliateTitle": " Chức năng Cộng tác viên",
+      "affiliateTitle": "Chương trình cộng tác viên",
       "affiliateSubtitle": "Nhận tới 30% hoa hồng khi chia sẻ ý tưởng!",
       "affiliateDescription": "Chia sẻ OpenIdear với khán giả của bạn và kiếm thu nhập thụ động trên mỗi lượt giới thiệu.",
       "affiliateJoin": "Tham gia ngay"
@@ -933,6 +938,47 @@ const vi = {
       "description": "Sử dụng AI Content Studio để tìm ý tưởng, tạo dàn ý và tự động viết toàn bộ bài viết.",
       "button": "Mở AI Content Studio"
     }
+  },
+  "feedback": {
+    "tryAgain": "Vui lòng kiểm tra kết nối mạng rồi thử lại.",
+    "filterFailed": "Không tải được chủ đề này.",
+    "checkForm": "Vui lòng kiểm tra lại các ô được đánh dấu.",
+    "signInOk": "Đăng nhập thành công. Chào mừng {name}!",
+    "signInFailed": "Đăng nhập thất bại",
+    "signedOut": "Bạn đã đăng xuất.",
+    "signInFirst": "Vui lòng đăng nhập trước.",
+    "signUpOk": "Đăng ký thành công",
+    "signUpOkDesc": "Nhập mã 6 chữ số chúng tôi đã gửi tới email của bạn.",
+    "signUpFailed": "Đăng ký thất bại",
+    "codeInvalid": "Mã xác nhận phải gồm 6 chữ số.",
+    "confirmOk": "Đã xác nhận tài khoản. Bạn có thể đăng nhập ngay.",
+    "confirmFailed": "Xác nhận tài khoản thất bại",
+    "resetSent": "Đã gửi liên kết đặt lại mật khẩu",
+    "resetSentDesc": "Kiểm tra hộp thư {email}.",
+    "resetSendFailed": "Không gửi được liên kết đặt lại mật khẩu",
+    "resetLinkFailed": "Liên kết đặt lại mật khẩu không dùng được",
+    "passwordReset": "Đã đổi mật khẩu. Bạn có thể đăng nhập ngay.",
+    "passwordResetFailed": "Đổi mật khẩu thất bại",
+    "commentPosted": "Đã đăng bình luận",
+    "replyPosted": "Đã gửi trả lời",
+    "commentFailed": "Không đăng được bình luận",
+    "commentLiked": "Đã thích bình luận",
+    "commentUnliked": "Đã bỏ thích",
+    "voteFailed": "Không lưu được lượt thích",
+    "commentsLoadFailed": "Không tải được bình luận",
+    "ticketSent": "Đã gửi yêu cầu hỗ trợ",
+    "ticketFailed": "Không gửi được yêu cầu hỗ trợ",
+    "contributionSent": "Cảm ơn bạn! Góp ý đã được gửi.",
+    "contributionFailed": "Không gửi được góp ý",
+    "inquirySent": "Đã gửi yêu cầu mua hàng. Chúng tôi sẽ sớm liên hệ.",
+    "inquiryFailed": "Không gửi được yêu cầu mua hàng",
+    "copied": "Đã sao chép",
+    "copyFailed": "Không sao chép được. Hãy chọn và tự sao chép nội dung.",
+    "imageUploadFailed": "Không tải được ảnh lên",
+    "paymentOk": "Thanh toán thành công",
+    "paymentCancelled": "Đã huỷ thanh toán",
+    "paymentFailed": "Thanh toán thất bại",
+    "paymentPending": "Thanh toán chưa được xác nhận"
   },
   "home": {
     "courses": {

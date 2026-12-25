@@ -23,7 +23,8 @@ import { aiApi } from "@/features/ai/api/ai.api";
 import { useAIModel } from "@/store/useAIModel";
 import { postApi } from "@/features/ideas/api/post.api";
 import { categoryApi } from "@/features/categories/api/category.api";
-import { toEditorHtml } from "@/features/ai/utils/contentTransformer";
+import { injectImagePlaceholders, toEditorHtml } from "@/features/ai/utils/contentTransformer";
+import { plannedImages } from "../utils/plannedImages";
 import { buildStudioDraftPayload, toShortDescription } from "@/features/editor/utils/studioHandoff";
 import {
   useContentStudioStore,
@@ -925,7 +926,11 @@ export function useContentStudio(): UseContentStudioReturn {
       // ── Stage 5: Initializing editor draft & autosave ──────────────────────
       store.updateWritingStage("editor", { status: "running" });
 
-      const editorHtml = pipelineEditorHtml || toEditorHtml(articleMarkdown);
+      // Every picture is a placeholder: the author picks or approves the image in the editor
+      const editorHtml = injectImagePlaceholders(
+        pipelineEditorHtml || toEditorHtml(articleMarkdown),
+        plannedImages(currentOutline)
+      );
       const postTitle = currentOutline.title || currentIdea.title;
       const description = toShortDescription(currentOutline.seoDescription || currentOutline.introduction);
 

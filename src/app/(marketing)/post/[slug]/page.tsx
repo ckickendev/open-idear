@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { getCoverCredit } from "@/lib/utils/postImage";
 import { notFound, redirect } from "next/navigation";
-import HotPost from "@/features/ideas/components/hot_post/HotPost";
+import T from "@/components/common/T";
+import ReadNext from "@/features/article/components/ReadNext";
 import CommentSection from "./CommentSection";
 import PostSidebarActions from "./PostSideBarActions";
 import ArticleLocaleSync from "@/components/ArticleLocaleSync";
@@ -17,34 +19,10 @@ import { buildPostMetadata, getPostStructuredData, JsonLd } from "@/features/seo
 import { serverFetch } from "@/lib/api/serverFetch";
 import "@/styles/editorial.css";
 
-// ─── Route Segment Config ───────────────────────────────────────────────────
-// Fallback to on-demand generation for articles outside the top 100
-export const dynamicParams = true;
-
-// ─── Pre-render Top 100 Articles at Build Time ───────────────────────────────
-
-export async function generateStaticParams() {
-  try {
-    const { data } = await serverFetch<any>(
-      "/post/getHotPostsWeek?limit=100&page=1&locale=en",
-      {
-        tags: ["posts"],
-        revalidate: 86400,
-        timeoutMs: 5000, // 5s build-time timeout to avoid hanging if backend is cold
-      }
-    );
-
-    const posts = data?.posts || (Array.isArray(data) ? data : []);
-    if (!Array.isArray(posts)) return [];
-
-    return posts
-      .filter((p: any) => Boolean(p.slug))
-      .map((p: any) => ({ slug: p.slug }));
-  } catch (err) {
-    console.warn("[generateStaticParams:post] Backend unavailable during build. Falling back to on-demand generation:", err);
-    return [];
-  }
-}
+// ─── Rendering ───────────────────────────────────────────────────────────────
+// Rendered per request, with the data cached by serverFetch. Do not add
+// generateStaticParams: the root layout reads headers(), so when that list comes back
+// empty Next treats the route as static and every article answers 500 in production.
 
 // ─── Post Fetcher ────────────────────────────────────────────────────────────
 
@@ -90,20 +68,7 @@ export default async function PostLists({
   // Await params before destructuring
   const { slug } = await params;
 
-  const getRandomTopic = async () => {
-    const { data } = await serverFetch<{ topic: any[] }>(
-      "/category/getRandomTopic?limit=5&page=1",
-      {
-        tags: ["categories", "topics"],
-        revalidate: 3600,
-        timeoutMs: 8000,
-      }
-    );
-    return data?.topic || [];
-  };
-
   const postData = await getPost(slug);
-  const randomTopic = await getRandomTopic();
 
   if (!postData || postData.published === false) {
     notFound();
@@ -202,6 +167,7 @@ export default async function PostLists({
               coverImage={{
                 url: postData.image?.url || "/banner/openidear3.webp",
                 description: postData.image?.description,
+                credit: getCoverCredit(postData.image),
               }}
               versionAction={
                 <ArticleVersionAction
@@ -241,35 +207,22 @@ export default async function PostLists({
           isDark={false}
         />
 
-        {/* ── Related Topics ── */}
-        <div style={{ marginTop: "var(--ed-space-12)", borderTop: "1px solid var(--ed-border)", paddingTop: "var(--ed-space-8)" }}>
-          <p style={{ fontSize: "var(--ed-text-xl)", marginBottom: "var(--ed-space-6)", fontWeight: "var(--ed-weight-bold)", color: "var(--ed-text-primary)" }}>
-            Related Topics
-          </p>
-          {randomTopic && randomTopic.length > 0 ? (
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--ed-space-3)" }}>
-              {randomTopic.map((topic: { _id: string; slug: string; name: string }) => (
-                <a
-                  key={topic._id}
-                  href={`/category/${topic.slug}`}
-                  className="ed-badge"
-                >
-                  {topic.name}
-                </a>
-              ))}
-            </div>
-          ) : (
-            <p style={{ color: "var(--ed-text-tertiary)" }}>No related topics available.</p>
-          )}
+        {/* ── End of article: the same actions as at the top ── */}
+        <div
+          id="article-end"
+          className="mt-12 flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <span className="text-base font-semibold text-foreground">
+            <T k="component.article.endPrompt" />
+          </span>
+          <PostSidebarActions postData={postData} variant="inline" />
         </div>
       </EditorialLayout>
 
       {/* ── Below-the-fold content (outside the reading column) ── */}
-      <div className="max-w-full mx-auto px-4 py-8 bg-background">
-        <HotPost />
-      </div>
+      <ReadNext slug={slug} categorySlug={postData.category?.slug} locale="en" />
 
-      <div id="comments" className="max-w-4xl mx-auto px-4 py-8 bg-background">
+      <div id="comments" className="mx-auto w-full max-w-3xl scroll-mt-20 px-4 pb-16 pt-4 sm:px-6">
         <CommentSection postId={postData._id} />
       </div>
     </>

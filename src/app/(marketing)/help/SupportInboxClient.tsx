@@ -1,5 +1,7 @@
 "use client";
 
+import { getErrorMessage } from "@/lib/feedback";
+import { toast } from "sonner";
 import { ENV } from "@/api/const";
 import axios from "axios";
 import {
@@ -115,10 +117,12 @@ export default function SupportInboxClient() {
     e.preventDefault();
     if (!form.subject.trim() || !form.message.trim()) {
       setError(t("supportPage.needFields"));
+      toast.error(t("supportPage.needFields"));
       return;
     }
     if (!isLoggedIn && !form.guestEmail.trim()) {
       setError(t("supportPage.needEmail"));
+      toast.error(t("supportPage.needEmail"));
       return;
     }
 
@@ -142,11 +146,13 @@ export default function SupportInboxClient() {
         { headers }
       );
 
-      if (res.data.success) {
-        setSuccessTicketId(res.data.ticket._id);
-      }
+      if (!res.data.success) throw new Error("Ticket was not created");
+      setSuccessTicketId(res.data.ticket._id);
+      toast.success(t("feedback.ticketSent"));
     } catch (err: any) {
-      setError(err?.response?.data?.message || t("supportPage.failed"));
+      const reason = getErrorMessage(err, t("supportPage.failed"));
+      setError(reason);
+      toast.error(t("feedback.ticketFailed"), { description: reason });
     } finally {
       setLoading(false);
     }

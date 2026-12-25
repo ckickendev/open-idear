@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/app/hook/useTranslation";
+import { toast } from "sonner";
 import { useEffect, useState } from "react";
 import LoadingComponent from "@/components/common/Loading";
 import Dialog from "@/components/common/Dialog";
@@ -18,6 +20,7 @@ type ResetPassForm = {
 };
 
 const ConfirmResetPassword = () => {
+  const { t } = useTranslation();
   const [isModalConfirmDisp, setIsModalConfirmDisp] = useState(false);
   const [formResetDisp, setFormResetDisp] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -69,6 +72,7 @@ const ConfirmResetPassword = () => {
         setIsModalConfirmDisp(true);
         setIsLoading(false);
         setTittle(err?.response?.data?.error || err.message);
+        toast.error(t("feedback.resetLinkFailed"), { id: "reset-link", description: err.message });
       }
     }
     handleConfirm();
@@ -84,6 +88,7 @@ const ConfirmResetPassword = () => {
       });
       if (res.success) {
         setIsConfirmSuccess(true);
+        toast.success(t("feedback.passwordReset"));
         setIsLoading(false);
         return;
       } else {
@@ -91,6 +96,7 @@ const ConfirmResetPassword = () => {
       }
     } catch (err: any) {
       setErrorSv(err?.response?.data?.error || err?.message);
+      toast.error(t("feedback.passwordResetFailed"), { description: err?.message });
       setIsLoading(false);
     }
   };
@@ -184,7 +190,7 @@ const ConfirmResetPassword = () => {
                     Enter your new password
                   </h4>
                   <form
-                    onSubmit={handleSubmit(onSubmit)}
+                    onSubmit={handleSubmit(onSubmit, () => toast.error(t("feedback.checkForm")))}
                     className="space-y-6 mt-6"
                     action="#"
                     method="POST"

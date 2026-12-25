@@ -4,19 +4,15 @@ import { ENV } from "@/api/const";
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useTranslation } from "@/app/hook/useTranslation";
 import { usePathname } from "next/navigation";
-import Image from "next/image";
-import Link from "next/link";
-import { Flame, ChevronRight } from "lucide-react";
-import { UserLinkCustom } from "@/components/common/LinkCustom";
+import SectionHeader from "@/components/common/SectionHeader";
+import Article from "@/features/ideas/components/recently_post/Article";
 import { PostCardSkeleton } from "@/components/ui/Skeletons";
 import { getCachedFeed, setCachedFeed } from "@/lib/cache/feedCache";
 import {
-  FeedConnectionState,
   FeedCachedNotice,
   FeedFloatingStatus,
   FeedConnectionStatus,
 } from "@/components/common/FeedConnectionState";
-import { getPostImageUrl } from "@/lib/utils/postImage";
 
 export interface Post {
   _id: number;
@@ -40,10 +36,10 @@ const HotPost: React.FC<HotPostProps> = ({ initialArticles }) => {
   const pathname = usePathname();
   const activeLocale = pathname?.startsWith("/vi") ? "vi" : (lang || "en");
   const [articles, setArticles] = useState<Post[]>(initialArticles || []);
-  const [isLoading, setIsLoading] = useState(!initialArticles || initialArticles.length === 0);
+  const [isLoading, setIsLoading] = useState(!initialArticles);
   const [isRetrying, setIsRetrying] = useState(false);
   const [feedStatus, setFeedStatus] = useState<FeedConnectionStatus>(
-    initialArticles && initialArticles.length > 0 ? "empty" : "connecting"
+    initialArticles ? "empty" : "connecting"
   );
   const [isCached, setIsCached] = useState(false);
   const [hasRevalidationError, setHasRevalidationError] = useState(false);
@@ -149,107 +145,42 @@ const HotPost: React.FC<HotPostProps> = ({ initialArticles }) => {
   );
 
   useEffect(() => {
-    if (initialArticles && initialArticles.length > 0) {
+    // An empty list from the server is an answer; only a failed fetch is retried here
+    if (initialArticles) {
       return;
     }
     fetchHotPost();
   }, [fetchHotPost, initialArticles]);
 
+  // A ranking needs a few entries: with fewer it is empty space or repeats the newest post
+  if (articles.length < 3 && feedStatus === "empty" && !isLoading) return null;
+
   return (
-    <div className="w-full py-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-border/40">
-        <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-lg bg-orange-500/10 border border-orange-500/20 flex items-center justify-center">
-            <Flame size={15} className="text-orange-500" />
-          </div>
-          <h2 className="font-bold text-lg text-foreground tracking-tight">
-            {t("component.hotPost.title")}
-          </h2>
-          {isCached && hasRevalidationError && (
-            <FeedCachedNotice
-              activeLocale={activeLocale}
-              isRetrying={isRetrying}
-              onRetry={() => fetchHotPost(true)}
-            />
-          )}
+    <section>
+      <SectionHeader
+        title={t("component.hotPost.title")}
+        href="/top10ideas"
+        linkLabel={t("component.hotPost.moreDes")}
+      >
+        {isCached && hasRevalidationError && (
+          <FeedCachedNotice
+            activeLocale={activeLocale}
+            isRetrying={isRetrying}
+            onRetry={() => fetchHotPost(true)}
+          />
+        )}
+      </SectionHeader>
+
+      {articles.length >= 3 ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+          {articles.slice(0, 3).map((article) => (
+            <Article key={article._id} postData={article} />
+          ))}
         </div>
-        <Link
-          href={"/top10ideas"}
-          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground bg-accent/30 hover:bg-accent/60 border border-border/40 transition-all cursor-pointer group"
-        >
-          <span>{t("component.hotPost.moreDes")}</span>
-          <ChevronRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
-        </Link>
-      </div>
-
-      {articles.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
-          {articles.slice(0, 4).map((article) => {
-            const minutesRead = article.readtime
-              ? typeof article.readtime === "string"
-                ? parseInt(article.readtime, 10)
-                : article.readtime
-              : Math.max(1, Math.ceil((article.text || "").split(/\s+/).length / 200)) || 5;
-
-            const postUrl =
-              activeLocale === "vi" ? `/vi/post/${article.slug}` : `/post/${article.slug}`;
-
-            return (
-              <div
-                key={article._id}
-                className="flex flex-col bg-card border border-border/50 hover:border-border rounded-xl p-3 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 ease-in-out group cursor-pointer h-full"
-              >
-                <Link
-                  href={postUrl}
-                  className="block relative aspect-[16/10] w-full bg-muted rounded-lg overflow-hidden mb-3"
-                >
-                  <Image
-                    src={getPostImageUrl(article)}
-                    alt={article.title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 25vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                </Link>
-
-                <div className="flex flex-1 flex-col">
-                  <Link href={postUrl} className="block">
-                    <h3 className="font-bold text-sm leading-snug text-foreground hover:text-primary transition-colors line-clamp-2 mb-1.5 hover:underline tracking-tight">
-                      {article.title}
-                    </h3>
-                  </Link>
-
-                  {(article.description || article.text) && (
-                    <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed mb-3">
-                      {article.description || article.text}
-                    </p>
-                  )}
-
-                  <div className="flex items-center text-xs text-muted-foreground mt-auto pt-2.5 border-t border-border/40 font-medium">
-                    <UserLinkCustom
-                      className="hover:underline text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
-                      username={article.author?.username}
-                      name={article.author?.username || article.author?.name || "Unknown"}
-                    />
-                    <span className="mx-1 text-muted-foreground/50">•</span>
-                    <span>
-                      {minutesRead} {activeLocale === "vi" ? "phút đọc" : "min read"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      ) : feedStatus === "empty" && !isLoading ? (
-        <FeedConnectionState
-          status="empty"
-          activeLocale={activeLocale}
-        />
       ) : (
         <div className="relative">
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
-            {Array.from({ length: 4 }).map((_, idx) => (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, idx) => (
               <PostCardSkeleton key={idx} />
             ))}
           </div>
@@ -261,7 +192,7 @@ const HotPost: React.FC<HotPostProps> = ({ initialArticles }) => {
           />
         </div>
       )}
-    </div>
+    </section>
   );
 };
 

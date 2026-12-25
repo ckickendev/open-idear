@@ -105,8 +105,10 @@ const Series = () => {
   };
 
   const handleAddSeries = async () => {
-    changeLoad();
-    if (formData.title.trim()) {
+    if (!formData.title.trim()) {
+      toast.error("Title cannot be empty");
+    } else {
+      changeLoad();
       try {
         const newSeries = await seriesApi.createSeries({
           title: formData.title,
@@ -168,6 +170,7 @@ const Series = () => {
       .deleteSeries(id)
       .then((response) => {
         if (response.success) {
+          setSeries((prev) => prev.filter((i) => i._id !== id));
           toast.success("Series deleted successfully");
         } else throw new Error(response.message);
       })
@@ -175,7 +178,6 @@ const Series = () => {
         toast.error(error?.message);
       })
       .finally(() => changeLoad());
-    setSeries(series.filter((i) => i._id !== id));
   };
 
   return (

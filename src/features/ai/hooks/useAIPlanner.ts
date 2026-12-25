@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { useState, useCallback, useRef } from "react";
 import { aiApi, type PlannerRequest, type PlannerResponse } from "../api/ai.api";
 import { useAIModel } from "@/store/useAIModel";
@@ -9,6 +10,11 @@ export function useAIPlanner() {
   const [outline, setOutline] = useState<PlannerResponse | null>(null);
   const [isWriting, setIsWriting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const fail = useCallback((title: string, reason: string) => {
+    setError(reason);
+    toast.error(title, { description: reason });
+  }, []);
 
   const abortControllerRef = useRef<AbortController | null>(null);
 
@@ -28,15 +34,16 @@ export function useAIPlanner() {
           ? raw.data
           : (Array.isArray(raw?.outline) ? raw : (raw?.data || raw));
         setOutline(actualPlan);
+        toast.success("Outline ready");
       } else {
-        setError(response.message || "Failed to generate article outline plan.");
+        fail("Could not create the outline", response.message || "Failed to generate article outline plan.");
       }
     } catch (err: any) {
-      setError(err.message || "An error occurred while compiling outline plan.");
+      fail("Could not create the outline", err.message || "An error occurred while compiling outline plan.");
     } finally {
       setIsRunning(false);
     }
-  }, []);
+  }, [fail]);
 
   /**
    * Triggers the article writer streaming API.
@@ -52,7 +59,7 @@ export function useAIPlanner() {
     onComplete: () => void
   ) => {
     if (!outline) {
-      setError("No outline plan found. Generate outline first.");
+      fail("Could not write the article", "No outline plan found. Generate outline first.");
       return;
     }
 
@@ -123,17 +130,18 @@ export function useAIPlanner() {
       }
 
       onComplete();
+      toast.success("Article written");
     } catch (err: any) {
       if (err.name === "AbortError" || controller.signal.aborted) {
         console.log("[useAIPlanner] Writing stream cancelled by user.");
       } else {
-        setError(err.message || "An error occurred while drafting the article content.");
+        fail("Could not write the article", err.message || "An error occurred while drafting the article content.");
       }
     } finally {
       setIsWriting(false);
       abortControllerRef.current = null;
     }
-  }, [outline]);
+  }, [outline, fail]);
 
   /**
    * Cancels the active article writing stream request.

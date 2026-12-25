@@ -5,6 +5,7 @@
 //  src/features/shop/components/admin/OrderManagement.tsx
 // =============================================================================
 
+import { getErrorMessage } from "@/lib/feedback";
 import { useCallback, useEffect, useState } from "react";
 import {
   ShoppingBag,
@@ -109,6 +110,7 @@ export default function OrderManagement() {
         search: searchTerm || undefined,
       });
 
+      if (!res.success) throw res;
       if (res.data) {
         setOrders(res.data.orders);
         setTotalPages(res.data.pagination.pages);
@@ -116,7 +118,7 @@ export default function OrderManagement() {
       }
     } catch (err: unknown) {
       console.error("Failed to fetch shop orders:", err);
-      toast.error("Failed to load customer inquiries");
+      toast.error(getErrorMessage(err, "Failed to load customer inquiries"));
     } finally {
       setIsLoading(false);
     }
@@ -140,6 +142,7 @@ export default function OrderManagement() {
         selectedOrder._id,
         adminNoteInput
       );
+      if (!res.success) throw res;
       if (res.data) {
         setSelectedOrder(res.data);
         setOrders((prev) =>
@@ -149,7 +152,7 @@ export default function OrderManagement() {
       }
     } catch (err: unknown) {
       console.error("Failed to update admin note:", err);
-      toast.error("Failed to save admin note");
+      toast.error(getErrorMessage(err, "Failed to save admin note"));
     } finally {
       setIsSavingNote(false);
     }
@@ -164,6 +167,7 @@ export default function OrderManagement() {
         newStatus,
         statusTransitionNote.trim() || undefined
       );
+      if (!res.success) throw res;
       if (res.data) {
         setSelectedOrder(res.data);
         setOrders((prev) =>
@@ -174,10 +178,7 @@ export default function OrderManagement() {
       }
     } catch (err: unknown) {
       console.error("Failed to update order status:", err);
-      const msg =
-        (err as { response?: { data?: { message?: string } } })?.response?.data
-          ?.message || "Failed to update order status";
-      toast.error(msg);
+      toast.error(getErrorMessage(err, "Failed to update order status"));
     } finally {
       setIsUpdatingStatus(false);
     }
@@ -189,13 +190,14 @@ export default function OrderManagement() {
     setIsReleasingExpired(true);
     try {
       const res = await shopAdminApi.releaseExpiredReservations();
+      if (!res.success) throw res;
       if (res.data) {
         toast.success(`Processed reservations: released ${res.data.count} expired orders`);
         fetchOrders();
       }
     } catch (err: unknown) {
       console.error("Failed to release expired reservations:", err);
-      toast.error("Failed to process expired reservations");
+      toast.error(getErrorMessage(err, "Failed to process expired reservations"));
     } finally {
       setIsReleasingExpired(false);
     }
@@ -236,6 +238,7 @@ export default function OrderManagement() {
           notes: supplierNotes.trim(),
         }
       );
+      if (!res.success) throw res;
       if (res.data) {
         setSelectedOrder(res.data);
         setOrders((prev) =>
@@ -246,7 +249,7 @@ export default function OrderManagement() {
       }
     } catch (err: unknown) {
       console.error("Failed to record supplier verification:", err);
-      toast.error("Failed to record supplier verification");
+      toast.error(getErrorMessage(err, "Failed to record supplier verification"));
     } finally {
       setIsSubmittingSupplierVerify(false);
     }

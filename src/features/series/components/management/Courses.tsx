@@ -93,7 +93,10 @@ const Courses = () => {
   };
 
   const handleSave = async () => {
-    if (!formData.title.trim()) return;
+    if (!formData.title.trim()) {
+      toast.error("Title cannot be empty");
+      return;
+    }
     changeLoad();
     try {
       if (selectedItem) {
@@ -180,6 +183,7 @@ const Courses = () => {
 
   const handleImageUploadSuccess = (media: any) => {
     setFormData((prev) => ({ ...prev, thumbnail: media._id }));
+    toast.success("Image uploaded. Save the course to keep it.");
   };
 
   return (

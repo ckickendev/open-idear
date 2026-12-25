@@ -53,7 +53,7 @@ export default function CreateCollectionModal({
         setTitle("");
         setDescription("");
       } else {
-        throw new Error();
+        throw new Error("Failed to create collection.");
       }
     } catch (err: any) {
       toast.error(err?.message || "Failed to create collection.");

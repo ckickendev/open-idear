@@ -121,6 +121,8 @@ export default function CollectionDetailPage({
             items: prev.items.filter((item) => item.article._id !== articleId),
           };
         });
+      } else {
+        toast.error("Failed to remove article.");
       }
     } catch {
       toast.error("Failed to remove article.");

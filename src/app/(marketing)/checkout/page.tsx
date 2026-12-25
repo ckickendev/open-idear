@@ -360,6 +360,7 @@ const CheckoutPageInner = () => {
     if (!status || !orderCode || !currentUser?._id) return;
     if (status === "cancel") {
       setPaymentCancelled(true);
+      toast.info(t("feedback.paymentCancelled"), { id: "payment" });
       return;
     }
     if (status !== "success") return;
@@ -379,13 +380,16 @@ const CheckoutPageInner = () => {
       if (paymentState === "paid") {
         clearLocalCart();
         setPaymentSuccess(true);
+        toast.success(t("feedback.paymentOk"), { id: "payment" });
       } else if (paymentState && paymentState !== "pending") {
         setPaymentIssue("failed");
+        toast.error(t("feedback.paymentFailed"), { id: "payment" });
       } else if (attempt < STATUS_CHECKS) {
         timer = setTimeout(() => check(attempt + 1), STATUS_CHECK_DELAY_MS);
         return;
       } else {
         setPaymentIssue("pending");
+        toast.warning(t("feedback.paymentPending"), { id: "payment" });
       }
       setIsVerifying(false);
     };
@@ -464,6 +468,7 @@ const CheckoutPageInner = () => {
       if (payRes.success) {
         clearLocalCart();
         setPaymentSuccess(true);
+        toast.success(t("feedback.paymentOk"), { id: "payment" });
       } else {
         toast.error(payRes.message || t("checkoutPage.payFailed"));
       }

@@ -9,9 +9,15 @@ Talk to the owner in Vietnamese. The article's language is their choice: `vi` or
 
 The owner decides at three points: the idea, their own input, and the final text. If they say "you choose", choose, and tell them what you chose and why.
 
+## What an OpenIdear article is
+
+- **Knowledge, not a diary.** It explains how something works, why, and what the reader should do. No "I", "mình" or "tôi", and no story about the author. This holds for every article.
+- **Deep enough to act on.** Each section gives the explanation, a concrete example or number, and the limits or exceptions. About 1,500 words or more, unless the owner asks for a short one. Never pad to reach a length.
+- **Pictures in the body.** At least two that explain something: a diagram, a chart, or a screenshot of an official page. A decorative stock photo does not count.
+
 ## Before you start
 
-- Ask for what is missing, in one message: the topic, the language, and anything they have really done, measured, paid or seen about it.
+- Ask for what is missing, in one message: the topic, the language, and any facts, measurements, prices or sources they have about it.
 - The backend `.env` points at the **live database**. Always go through `scripts/flow.mjs`. It uses the temporary database `openidear_image_test`, turns off background jobs, email and payments, and refuses any other database. Never run `npm run dev` in the backend for this.
 - Get the owner's OK before `setup` creates that database and before spending AI quota. One article is about 5 Gemini requests and cost about 0.16 USD on 2026-12-25. The free tier has 20 Helium requests a day.
 - Never print `.env` values.
@@ -37,9 +43,9 @@ If a step fails, run that step again. Do not start over: results are saved after
 
 ## How to choose
 
-**Idea.** Prefer, in this order: one the owner has real experience or numbers for; one that answers a single specific question; one that does not repeat a published article. The temporary database is empty, so the duplicate check finds nothing: search the live site for the topic yourself.
+**Idea.** Prefer, in this order: one with real numbers or official sources behind it; one that answers a single specific question; one that does not repeat a published article. The temporary database is empty, so the duplicate check finds nothing: search the live site for the topic yourself.
 
-**Author input.** Write down only what the owner said, or what you measured in this session and can show. Give each number its unit and how it was measured. No input is fine; made-up input is not. Without input, the article must not say "I tested" or "mình đã thử".
+**Author input.** Write down only what the owner said, or what you measured in this session and can show. Give each number its unit and how it was measured. No input is fine; made-up input is not. The article uses these facts neutrally ("one measurement showed 104 seconds"), and one measurement is one example, not a general rule.
 
 **Title.** It names a concrete situation or result, and the article delivers exactly that. Avoid "complete guide" and "everything about".
 
@@ -53,9 +59,10 @@ Fix these in `article.md` yourself, and tell the owner what you changed:
 2. **Headings and table cells.** Each one agrees with the text below it. The AI once wrote "still downloads the 1170px image" when 1170px was the width needed and the file was 1600px.
 3. **Absolute claims.** "always", "never", "luôn", "chắc chắn": check them or soften them.
 4. **Names that change.** Tool labels, menu names, versions and prices: check the current official page.
-5. **Invented experience.** Remove any first-person claim that is not in the author input.
+5. **Personal voice.** Rewrite every first-person sentence as neutral knowledge, also when the fact comes from the author input.
 6. **Code.** It runs or is valid, and does what the text says.
-7. **One voice.** Vietnamese uses either "mình" or "tôi" throughout, also in the FAQ headings.
+7. **Depth.** Expand any section that only states a point without explaining it or giving an example.
+8. **Pictures.** The outline plans them in each section's `visual`. The AI draws diagrams as `mermaid` blocks. Make the charts and screenshots yourself, or tell the owner which are missing. Each one needs a caption, alt text and, if it is not ours, its source.
 
 ## Cover and SEO text
 

@@ -12,6 +12,8 @@
 //  - Reduced-motion compliant.
 // =============================================================================
 
+import { useTranslation } from "@/app/hook/useTranslation";
+import { toast } from "sonner";
 import { useState } from "react";
 import type { CodeBlock } from "../types/article.types";
 import { Copy, Check } from "lucide-react";
@@ -23,15 +25,17 @@ interface ArticleCodeBlockProps {
 }
 
 export default function ArticleCodeBlock({ block }: ArticleCodeBlockProps) {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(block.code);
       setCopied(true);
+      toast.success(t("feedback.copied"));
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Clipboard API fallback if restricted
+      toast.error(t("feedback.copyFailed"));
     }
   };
 

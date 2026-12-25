@@ -108,6 +108,7 @@ export function usePublishPost(
           toast.success(`Post unpublished (${loc.toUpperCase()})`);
           return true;
         }
+        toast.error(res.message || "Failed to unpublish");
         return false;
       } catch {
         toast.error("Failed to unpublish");

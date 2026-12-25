@@ -108,6 +108,7 @@ export const shopPublicApi = {
       data: InquiryConfirmationResponse;
     }>("/shop/orders/inquiries", payload);
 
+    if (!res.success) throw res;
     return res.data.data;
   },
 

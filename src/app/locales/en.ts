@@ -505,8 +505,10 @@ const en = {
     "footer": {
       "description": "OpenIdear is an open platform where everyone can share ideas, knowledge, services, and technology. We connect a creative community and support learning. Let’s share and spread value together! Join the sharing community – Post your content today!",
       "contact": "Contact",
-      "ava": "WE ARE ALSO AVAILABLE ON",
-      "hotcourse": "Featured Courses",
+      "explore": "Explore",
+      "articles": "Articles",
+      "courses": "Courses",
+      "series": "Series",
       "hottoppic": "Featured Topics",
       "copyright": "© {year} OpenIdear. All rights reserved."
     },
@@ -526,7 +528,11 @@ const en = {
       "viewMoreReplies": "View {count} more replies",
       "loadMore": "Load more comments",
       "loading": "Loading...",
-      "edited": "(edited)"
+      "edited": "(edited)",
+      "title": "Comments",
+      "empty": "No comments yet. Start the discussion.",
+      "like": "Like this comment",
+      "unlike": "Remove your like"
     },
     "article": {
       "toc": "Table of Contents",
@@ -550,8 +556,8 @@ const en = {
       "signInToFollow": "Please sign in to follow authors",
       "authorFollowed": "Author followed successfully",
       "authorUnfollowed": "Author unfollowed successfully",
-      "relatedTopics": "Related Topics",
-      "noRelatedTopics": "No related topics available."
+      "endPrompt": "Was this article useful?",
+      "readNext": "Read next"
     },
     "lastest_feature": {
       "last": "Recent Posts",
@@ -567,17 +573,11 @@ const en = {
       "description": "OpenIdear helps developers, students, creators, and technology enthusiasts learn new skills, share knowledge, and discover innovative ideas through high-quality content and community discussions.",
       "ctaPrimary": "Start Learning",
       "ctaSecondary": "Explore Posts",
+      "topics": "Browse by topic",
       "statArticles": "Articles",
       "statCourses": "Courses",
       "title": "Speak out and share your idea",
-      "create": "Create post",
-      "previewCourseTitle": "Docker & Kubernetes Path",
-      "previewCourseBadge": "Free",
-      "previewTopicTitle": "Web Development",
-      "previewTopicCount": "Browse articles",
-      "previewPostRead": "3m read",
-      "previewPostTitle": "Why AI won't replace developers, but developers using AI will.",
-      "previewPostAction": "Read"
+      "create": "Create post"
     },
     "hotPost": {
       "title": "Hot This Week",
@@ -597,7 +597,11 @@ const en = {
     },
     "hotSeries": {
       "title": "Hot Series",
-      "subtitle": "Hot series updates every day. See all"
+      "subtitle": "Articles grouped to read in order"
+    },
+    "scrollRow": {
+      "previous": "Scroll back",
+      "next": "Scroll forward"
     },
     "sidebar": {
       "trending": "Trending",
@@ -609,6 +613,7 @@ const en = {
       "noSeries": "No series yet.",
       "noCourses": "No courses available yet.",
       "seeAllPosts": "See all posts",
+      "seeAllSeries": "See all series",
       "browseAllCourses": "Browse all courses",
       "affiliateTitle": "Affiliate Program",
       "affiliateSubtitle": "Earn up to 30% commission sharing ideas!",
@@ -938,6 +943,47 @@ const en = {
       "description": "Use AI Content Studio to brainstorm ideas, create an outline, and generate a complete structured post.",
       "button": "Launch AI Content Studio"
     }
+  },
+  "feedback": {
+    "tryAgain": "Please check your connection and try again.",
+    "filterFailed": "Could not load this topic.",
+    "checkForm": "Please check the highlighted fields.",
+    "signInOk": "Signed in. Welcome back, {name}!",
+    "signInFailed": "Could not sign in",
+    "signedOut": "You are signed out.",
+    "signInFirst": "Please sign in first.",
+    "signUpOk": "Account created",
+    "signUpOkDesc": "Enter the 6-digit code we sent to your email.",
+    "signUpFailed": "Could not create the account",
+    "codeInvalid": "The code must be 6 digits.",
+    "confirmOk": "Account confirmed. You can sign in now.",
+    "confirmFailed": "Could not confirm the account",
+    "resetSent": "Reset link sent",
+    "resetSentDesc": "Check the inbox of {email}.",
+    "resetSendFailed": "Could not send the reset link",
+    "resetLinkFailed": "This reset link does not work",
+    "passwordReset": "Password changed. You can sign in now.",
+    "passwordResetFailed": "Could not change the password",
+    "commentPosted": "Comment posted",
+    "replyPosted": "Reply posted",
+    "commentFailed": "Could not post your comment",
+    "commentLiked": "Comment liked",
+    "commentUnliked": "Like removed",
+    "voteFailed": "Could not save your like",
+    "commentsLoadFailed": "Could not load the comments",
+    "ticketSent": "Support request sent",
+    "ticketFailed": "Could not send the request",
+    "contributionSent": "Thank you! Your feedback was sent.",
+    "contributionFailed": "Could not send your feedback",
+    "inquirySent": "Inquiry sent. We will contact you soon.",
+    "inquiryFailed": "Could not send the inquiry",
+    "copied": "Copied",
+    "copyFailed": "Could not copy. Select the text and copy it yourself.",
+    "imageUploadFailed": "Could not upload the image",
+    "paymentOk": "Payment successful",
+    "paymentCancelled": "Payment cancelled",
+    "paymentFailed": "Payment failed",
+    "paymentPending": "Payment is not confirmed yet"
   },
   "home": {
     "courses": {

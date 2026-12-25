@@ -1,5 +1,7 @@
 "use client";
 
+import { getErrorMessage } from "@/lib/feedback";
+import { toast } from "sonner";
 import { pressable } from "@/lib/a11y";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -42,29 +44,45 @@ const Login = ({
     resolver: zodResolver(loginSchema),
   });
 
+  const fail = (source: unknown) => {
+    const reason = getErrorMessage(source, t("feedback.tryAgain"));
+    setErrorSv(reason);
+    toast.error(t("feedback.signInFailed"), { description: reason });
+  };
+
   const onSubmit = async (data: LoginFormInputs, event: any) => {
     event.preventDefault();
+    setErrorSv("");
     setIsLoading(true);
     event.preventDefault();
     try {
       const res = await authApi.login(data);
       if (res.success) {
         setToken(res.data.data.access_token);
-        setCurrentUser(res.data.data.user);
-        setCurrentUserId(res.data.data.user._id);
+        // The login answer only has `id`, email and role. Without `_id` the app does not see the user as signed in.
+        const { user } = res.data.data;
+        const profile = await authApi.getProfile();
+        const currentUser = profile.data?.userInfo ?? { ...user, _id: user._id ?? user.id };
+        setCurrentUser(currentUser);
+        setCurrentUserId(currentUser._id);
         setIsLoading(false);
         setIsAuthenFromDisplay(false);
         setAuthenState(0);
+        toast.success(
+          t("feedback.signInOk", { name: currentUser.name || currentUser.username || currentUser.email }),
+        );
       } else {
         setIsLoading(false);
-        setErrorSv(res.message || "An error occurred");
+        fail(res);
       }
       return;
     } catch (err: any) {
       setIsLoading(false);
-      setErrorSv(err?.response?.data?.error || err?.message);
+      fail(err);
     }
   };
+
+  const onInvalid = () => toast.error(t("feedback.checkForm"));
 
   return (
     <>
@@ -116,7 +134,7 @@ const Login = ({
       <div className="mt-6 w-full sm:mx-auto sm:w-full sm:max-w-md">
         <div>
           <form
-            onSubmit={handleSubmit(onSubmit)}
+            onSubmit={handleSubmit(onSubmit, onInvalid)}
             className="space-y-4"
             action="#"
             method="POST"

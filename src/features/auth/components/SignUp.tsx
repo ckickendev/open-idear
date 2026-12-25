@@ -1,5 +1,7 @@
 "use client";
 
+import { getErrorMessage } from "@/lib/feedback";
+import { toast } from "sonner";
 import { pressable } from "@/lib/a11y";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -37,7 +39,14 @@ export const SignUp = ({
     resolver: zodResolver(signUpSchema),
   });
 
+  const fail = (source: unknown) => {
+    const reason = getErrorMessage(source, t("feedback.tryAgain"));
+    setErrorSv(reason);
+    toast.error(t("feedback.signUpFailed"), { description: reason });
+  };
+
   const onSubmit = async (data: SignUpInputs, event: any) => {
+    setErrorSv("");
     setIsLoading(true);
     event.preventDefault();
     try {
@@ -46,16 +55,22 @@ export const SignUp = ({
         localStorage.setItem("user_signup", res.data.user);
         setIsLoading(false);
         setAuthenState(3);
+        toast.success(t("feedback.signUpOk"), {
+          description: t("feedback.signUpOkDesc"),
+          duration: 8000,
+        });
       } else {
-        setErrorSv(res.message || "An error occurred");
+        fail(res);
         setIsLoading(false);
       }
       return;
     } catch (err: any) {
-      setErrorSv(err?.message || "An error occurred");
+      fail(err);
       setIsLoading(false);
     }
   };
+
+  const onInvalid = () => toast.error(t("feedback.checkForm"));
 
   return (
     <>
@@ -109,7 +124,7 @@ export const SignUp = ({
       <div className="mt-6 w-full sm:mx-auto sm:w-full sm:max-w-md">
         <div>
           <form
-            onSubmit={handleSubmit(onSubmit)}
+            onSubmit={handleSubmit(onSubmit, onInvalid)}
             className="space-y-4"
             action="#"
             method="POST"

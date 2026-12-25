@@ -495,3 +495,8 @@
   }
 }
 
+/* Toasts start just above their place. A full slide-in crosses the header, and a
+   pointer resting there counts as hovering, which stops the toast from closing. */
+[data-sonner-toast][data-y-position="top"][data-mounted="false"] {
+  --y: translateY(-8px);
+}

@@ -18,6 +18,7 @@ import { AIPublisherPanel, type AIPublisherResult } from "@/features/ai/componen
 import { publisherApi, type CoverImageResult } from "@/features/ai/api/publisher.api";
 import { AIImageUnavailableError, aiImageErrorKey } from "@/features/ai-visual";
 import { useTranslation } from "@/app/hook/useTranslation";
+import type { CoverCredit } from "@/lib/utils/postImage";
 
 interface PublishDrawerProps {
   isOpen: boolean;
@@ -37,6 +38,7 @@ interface PublishDrawerProps {
   onDescriptionChange: (val: string) => void;
   /** Cover image */
   currentImage?: string | null;
+  coverCredit?: CoverCredit | null;
   onCoverImageUploaded: (image: any) => void;
   onRemoveCoverImage?: () => void;
   /** Hero Background */
@@ -83,6 +85,7 @@ const PublishDrawer: React.FC<PublishDrawerProps> = ({
   description,
   onDescriptionChange,
   currentImage,
+  coverCredit,
   onCoverImageUploaded,
   onRemoveCoverImage,
   background = "",
@@ -355,8 +358,8 @@ const PublishDrawer: React.FC<PublishDrawerProps> = ({
               currentCoverUrl={effectiveCoverUrl}
               coverMetadata={{
                 source: (currentImage as any)?.source || aiCoverImage?.source,
-                author: (currentImage as any)?.author || aiCoverImage?.author,
-                attributionUrl: (currentImage as any)?.attributionUrl || aiCoverImage?.attributionUrl,
+                author: coverCredit?.author || aiCoverImage?.author,
+                attributionUrl: coverCredit?.attributionUrl || aiCoverImage?.attributionUrl,
                 alt: (currentImage as any)?.alt || aiCoverImage?.alt,
                 createdByAI: aiCoverImage?.createdByAI,
               }}
@@ -372,6 +375,7 @@ const PublishDrawer: React.FC<PublishDrawerProps> = ({
                   createdByAI: cover.createdByAI ?? false,
                   source: cover.source,
                   author: cover.author,
+                  license: cover.license,
                   attributionUrl: cover.attributionUrl,
                 };
                 setAiCoverImage(coverObj);
@@ -407,9 +411,9 @@ const PublishDrawer: React.FC<PublishDrawerProps> = ({
                         onClick={() => onBackgroundChange?.(preset.value)}
                         className={`h-8 rounded-lg text-2xs font-medium px-2 flex items-center justify-center transition-all cursor-pointer border ${
                           isSelected
-                            ? "border-[var(--color-editor-accent)] ring-2 ring-[var(--color-editor-accent)]/30 text-white font-bold"
-                            : "border-[var(--color-editor-border)] text-[var(--color-editor-text)] hover:border-[var(--color-editor-secondary)]"
-                        }`}
+                            ? "border-[var(--color-editor-accent)] ring-2 ring-[var(--color-editor-accent)]/30 font-bold"
+                            : "border-[var(--color-editor-border)] hover:border-[var(--color-editor-secondary)]"
+                        } ${preset.value ? "text-white" : "text-[var(--color-editor-text)]"}`}
                         style={{
                           background: preset.value || "var(--color-editor-elevated)",
                         }}

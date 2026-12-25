@@ -1,5 +1,6 @@
 "use client";
 
+import { getErrorMessage } from "@/lib/feedback";
 import { ENV } from "@/api/const";
 import { useState } from "react";
 import { Bookmark } from "lucide-react";
@@ -48,10 +49,8 @@ const SeriesElement = ({
         toast.error("Failed to mark the series.");
       }
     } catch (error: any) {
-      console.log(error.response.data);
       toast.error(
-        error.response.data.message ||
-        "An error occurred while marking the series.",
+        getErrorMessage(error, "An error occurred while marking the series."),
       );
     }
   };
@@ -87,8 +86,7 @@ const SeriesElement = ({
       }
     } catch (error: any) {
       toast.error(
-        error.response.data.message ||
-        "An error occurred while updating the series.",
+        getErrorMessage(error, "An error occurred while updating the series."),
       );
     }
     setIsEditing(false);
@@ -96,6 +94,7 @@ const SeriesElement = ({
 
   const handleImageUploadedPublic = (image: any) => {
     setDataSeriesEdit({ ...dataSeriesEdit, image });
+    toast.success("Image uploaded. Save the series to keep it.");
   };
 
   return (

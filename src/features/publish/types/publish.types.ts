@@ -1,3 +1,4 @@
+import type { CoverCredit } from "@/lib/utils/postImage";
 import type { Category, Series, MediaAsset } from "@/features/editor/types/editor.types";
 
 // ─── Publish State ──────────────────────────────────────────────────────────
@@ -14,7 +15,7 @@ export type PublishState =
 export interface PublishConfig {
   postId: string;
   description: string;
-  image: string | null;
+  image: string | ({ url: string } & CoverCredit) | null;
   background?: string;
   series: string;
   category: string;

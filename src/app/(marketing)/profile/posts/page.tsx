@@ -1,4 +1,5 @@
 "use client";
+import { getErrorMessage } from "@/lib/feedback";
 import { ENV } from "@/api/const";
 import React, { useEffect, useState } from "react";
 import { SquarePen, FileText, Layers } from "lucide-react";
@@ -43,7 +44,7 @@ export default function ProfilePostsPage() {
         if (postsRes.status === 200) setPosts(postsRes.data.posts || []);
         if (seriesRes.status === 200) setSeries(seriesRes.data.series || []);
       } catch (error: any) {
-        toast.error(error?.response?.data?.message || "Failed to load posts");
+        toast.error(getErrorMessage(error, "Failed to load posts"));
       } finally {
         setLoading(false);
       }
@@ -81,8 +82,7 @@ export default function ProfilePostsPage() {
       }
     } catch (error: any) {
       toast.error(
-        error?.response?.data?.message ||
-        "An error occurred while deleting the series.",
+        getErrorMessage(error, "An error occurred while deleting the series."),
       );
     }
   };

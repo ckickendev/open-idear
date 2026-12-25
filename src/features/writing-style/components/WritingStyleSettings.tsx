@@ -102,7 +102,12 @@ export function WritingStyleSettings() {
           type="checkbox"
           checked={style.enabled}
           disabled={busy}
-          onChange={(e) => save(writingStyleApi.setEnabled(e.target.checked), "Could not save the change")}
+          onChange={async (e) => {
+            const enabled = e.target.checked;
+            if (await save(writingStyleApi.setEnabled(enabled), "Could not save the change")) {
+              toast.success(enabled ? "The AI will write in your style" : "Your style is off");
+            }
+          }}
           className="h-4 w-4 accent-blue-600"
         />
         Write in my style
@@ -140,7 +145,11 @@ export function WritingStyleSettings() {
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => save(writingStyleApi.removeExample(example.id), "Could not remove the example")}
+                onClick={async () => {
+                  if (await save(writingStyleApi.removeExample(example.id), "Could not remove the example")) {
+                    toast.success("Example removed");
+                  }
+                }}
                 aria-label={`Remove ${example.title}`}
                 className="p-2 rounded-lg text-muted-foreground hover:text-red-500 hover:bg-accent transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >

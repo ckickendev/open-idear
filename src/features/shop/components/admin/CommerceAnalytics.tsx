@@ -5,6 +5,7 @@
 //  src/features/shop/components/admin/CommerceAnalytics.tsx
 // =============================================================================
 
+import { getErrorMessage } from "@/lib/feedback";
 import { useCallback, useEffect, useState } from "react";
 import {
   TrendingUp,
@@ -41,12 +42,12 @@ export default function CommerceAnalytics() {
     try {
       setLoading(true);
       const res = await shopAdminApi.getAnalyticsOverview({ range: selectedRange });
+      if (!res.success) throw res;
       if (res.data) {
         setData(res.data);
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to load commerce analytics";
-      toast.error(msg);
+      toast.error(getErrorMessage(err, "Failed to load commerce analytics"));
     } finally {
       setLoading(false);
     }

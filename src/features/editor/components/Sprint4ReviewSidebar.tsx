@@ -13,6 +13,7 @@
 //    silently mutates TipTap HTML/Markdown or auto-publishes drafts).
 // =============================================================================
 
+import { toast } from "sonner";
 import { useState } from "react";
 import {
   ShieldAlert,
@@ -91,11 +92,12 @@ export function Sprint4ReviewSidebar({
     try {
       await navigator.clipboard.writeText(text);
       setCopiedId(id);
+      toast.success("Suggestion copied");
       setTimeout(() => {
         setCopiedId((prev) => (prev === id ? null : prev));
       }, 1800);
     } catch {
-      // Clipboard denied or unavailable in restricted context
+      toast.error("Could not copy the suggestion");
     }
   };
 

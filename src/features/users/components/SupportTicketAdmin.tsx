@@ -1,5 +1,7 @@
 "use client";
 
+import { getErrorMessage } from "@/lib/feedback";
+import { toast } from "sonner";
 import { confirmAction } from "@/components/common/ConfirmHost";
 import { ENV } from "@/api/const";
 import axios from "axios";
@@ -111,8 +113,10 @@ function TicketDetailModal({
       );
       onUpdate(ticket._id, res.data.ticket);
       onClose();
+      toast.success("Ticket updated");
     } catch (err) {
       console.error(err);
+      toast.error(getErrorMessage(err, "Failed to update the ticket"));
     } finally {
       setSaving(false);
     }
@@ -296,6 +300,7 @@ export default function SupportTicketAdmin() {
       setTotal(res.data.total || 0);
     } catch (err) {
       console.error(err);
+      toast.error(getErrorMessage(err, "Failed to load the tickets"));
     } finally {
       setLoading(false);
     }
@@ -313,8 +318,10 @@ export default function SupportTicketAdmin() {
         headers: { Authorization: `Bearer ${token}` },
       });
       setTickets((prev) => prev.filter((t) => t._id !== id));
+      toast.success("Ticket deleted");
     } catch (err) {
       console.error(err);
+      toast.error(getErrorMessage(err, "Failed to delete the ticket"));
     }
   };
 

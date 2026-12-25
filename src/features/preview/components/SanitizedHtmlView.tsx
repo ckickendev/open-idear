@@ -18,9 +18,11 @@
 //  - Intercepts images to render in a fullscreen lightbox modal.
 // =============================================================================
 
+import { toast } from "sonner";
 import { useState, useRef, useEffect, useMemo } from "react";
 import { X } from "lucide-react";
 import "@/styles/articleFigure.css";
+import "@/styles/articleBlocks.css";
 import "@/styles/articleDiagram.css";
 import { useTranslation } from "@/app/hook/useTranslation";
 import {
@@ -95,7 +97,8 @@ export default function SanitizedHtmlView({ segments, isDark, mode }: SanitizedH
             setTimeout(() => {
               copyBtn.textContent = originalText;
             }, 2000);
-          });
+            toast.success("Copied");
+          }).catch(() => toast.error("Could not copy. Select the text and copy it yourself."));
         }
       }
 
@@ -127,7 +130,7 @@ export default function SanitizedHtmlView({ segments, isDark, mode }: SanitizedH
 
         // Show notification or inline status instead of redirecting
         if (isInternal) {
-          alert(`Internal Link Intercepted: "${safeHref}"\nWithin the Editor preview, internal routes do not trigger page changes.`);
+          toast.info("Links to this site do not open in the preview.", { description: safeHref });
         } else {
           window.open(safeHref, "_blank", "noopener,noreferrer");
         }

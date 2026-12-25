@@ -44,6 +44,7 @@ export const useImageEnhancementReview = ({
           options: { postId },
         });
 
+        if (!response.success) throw new Error(response.message || "Enhancement pipeline failed.");
         setProgressPercent(80);
 
         if (response.data && response.data.insertedAssets && response.data.insertedAssets.length > 0) {

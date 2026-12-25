@@ -1,5 +1,6 @@
 "use client";
 
+import { getErrorMessage } from "@/lib/feedback";
 import { ENV } from "@/api/const";
 import { useState } from "react";
 import { Bookmark, Pencil } from "lucide-react";
@@ -43,8 +44,7 @@ const PostElement = ({ post }: { post: PostInterface }) => {
       }
     } catch (error: any) {
       toast.error(
-        error.response.data.message ||
-        "An error occurred while marking the post.",
+        getErrorMessage(error, "An error occurred while marking the post."),
       );
     }
   };

@@ -13,6 +13,7 @@
 
 "use client";
 
+import { toast } from "sonner";
 import { pressable } from "@/lib/a11y";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import {
@@ -85,6 +86,8 @@ export function RecentPostsSection({
           return dateB - dateA;
         });
         setPosts(list);
+      } else if (force) {
+        toast.error(res?.message || "Could not refresh your posts");
       }
     } catch (err) {
       console.warn("[RecentPostsSection] Could not load author posts:", err);

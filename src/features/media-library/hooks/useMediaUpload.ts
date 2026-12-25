@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { useState, useCallback } from "react";
 import { mediaLibraryApi } from "../api/mediaLibrary.api";
 import { useMediaLibraryStore } from "../store/mediaLibraryStore";
@@ -58,6 +59,7 @@ export function useMediaUpload() {
       const validationError = validateFile(file);
       if (validationError) {
         setError(validationError);
+        toast.error(`Could not upload ${file.name}`, { description: validationError });
         setState("error");
         return null;
       }
@@ -82,6 +84,7 @@ export function useMediaUpload() {
           setState("idle");
           store.setIsUploading(false);
           store.setUploadProgress(0);
+          toast.info(`${file.name} is already in the library`);
           // Return the existing media — caller decides what to do
           return dupCheck.data.media;
         }
@@ -99,6 +102,7 @@ export function useMediaUpload() {
 
           // Add to grid immediately
           store.prependMedia(result.data.media);
+          toast.success(`Uploaded ${file.name}`);
 
           // Reset after brief success state
           setTimeout(() => {
@@ -115,6 +119,7 @@ export function useMediaUpload() {
         const message =
           err instanceof Error ? err.message : "Upload failed. Try again.";
         setError(message);
+        toast.error(`Could not upload ${file.name}`, { description: message });
         setState("error");
         store.setIsUploading(false);
         store.setUploadProgress(0);

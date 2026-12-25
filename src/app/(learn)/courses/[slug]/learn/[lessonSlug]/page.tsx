@@ -424,6 +424,8 @@ const WatchPage = () => {
         } else if (!isNowCompleted && action === "toggle") {
           toast.info("Lesson marked as uncompleted");
         }
+      } else {
+        toast.error(res.message || "Failed to update lesson completion");
       }
     } catch (err) {
       console.error("Error updating lesson completion:", err);

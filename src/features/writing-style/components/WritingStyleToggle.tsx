@@ -39,8 +39,10 @@ export function WritingStyleToggle({ language }: { language: StyleLanguage }) {
     setBusy(true);
     const res = await writingStyleApi.setEnabled(enabled);
     setBusy(false);
-    if (res.success) setStyle(res.data);
-    else toast.error(res.message || "Could not save the change");
+    if (res.success) {
+      setStyle(res.data);
+      toast.success(enabled ? "The AI will write in your style" : "Your style is off");
+    } else toast.error(res.message || "Could not save the change");
   };
 
   return (

@@ -164,6 +164,7 @@ const Topic = () => {
       .deleteTopic(id)
       .then((response) => {
         if (response.success) {
+          setTopics((prev) => prev.filter((t) => t._id !== id));
           toast.success("Topic deleted successfully");
         } else throw new Error(response.message);
       })
@@ -171,7 +172,6 @@ const Topic = () => {
         toast.error(error?.message || "An error occurred");
       })
       .finally(() => changeLoad());
-    setTopics(topics.filter((t) => t._id !== id));
   };
 
   return (

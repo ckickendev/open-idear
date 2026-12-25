@@ -74,6 +74,7 @@ export function ClaudeConnectorSettings() {
     const { key, ...details } = res.data;
     setNewKey(key);
     setInfo(details);
+    toast.success("Key created. Copy it now.");
   };
 
   const revokeKey = async () => {

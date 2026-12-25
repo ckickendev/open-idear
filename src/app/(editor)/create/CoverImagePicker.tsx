@@ -39,6 +39,7 @@ export interface SelectedCoverData {
   alt?: string;
   source?: string;
   author?: string;
+  license?: string;
   attributionUrl?: string;
   createdByAI?: boolean;
 }
@@ -86,6 +87,7 @@ export const CoverImagePicker: React.FC<CoverImagePickerProps> = ({
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
+  const [importingUrl, setImportingUrl] = useState<string | null>(null);
 
   // Internet Submode: "search" vs "direct_url"
   const [internetSubMode, setInternetSubMode] = useState<"search" | "direct_url">("search");
@@ -151,6 +153,8 @@ export const CoverImagePicker: React.FC<CoverImagePickerProps> = ({
             query: q,
             limit: 12,
             orientation: "landscape",
+            // Real photos only, no drawings
+            context: { visualType: "photo" },
           },
           12,
           1
@@ -176,6 +180,32 @@ export const CoverImagePicker: React.FC<CoverImagePickerProps> = ({
       performSearch(searchQuery || firstSearch);
     }
   }, [isReplacing, activeTab, hasSearched, firstSearch, searchQuery, performSearch]);
+
+  /** Copies the photo to our own storage, so phones get a small version and it cannot disappear at the source. */
+  const handlePickPhoto = async (item: ImageSearchResult) => {
+    if (importingUrl) return;
+    setImportingUrl(item.url);
+    const alt = item.alt || item.title || searchQuery;
+    let url = item.url;
+    try {
+      url = (await aiVisualApi.importStockImage(item, alt)).url || item.url;
+    } catch (err) {
+      console.warn("[CoverImagePicker] Import failed, using the original photo:", err);
+    } finally {
+      setImportingUrl(null);
+    }
+    onSelectCover({
+      url,
+      alt,
+      source: item.sourceProvider || "unsplash",
+      author: item.author,
+      license: item.license,
+      attributionUrl: item.attributionUrl,
+      createdByAI: false,
+    });
+    setIsReplacing(false);
+    toast.success(`Cover image set from ${item.sourceProvider === "unsplash" ? "Unsplash" : "Stock"}!`);
+  };
 
   // Validate direct image URL
   const handleValidateDirectUrl = useCallback((urlToTest: string) => {
@@ -237,11 +267,6 @@ export const CoverImagePicker: React.FC<CoverImagePickerProps> = ({
               <>
                 <Globe className="w-3.5 h-3.5 text-emerald-400" />
                 <span>Internet Stock (Unsplash)</span>
-                {coverMetadata?.author && (
-                  <span className="text-white/70 font-normal">
-                    · by {coverMetadata.author}
-                  </span>
-                )}
               </>
             ) : isAIGenerated ? (
               <>
@@ -253,6 +278,9 @@ export const CoverImagePicker: React.FC<CoverImagePickerProps> = ({
                 <ImageIcon className="w-3.5 h-3.5 text-blue-400" />
                 <span>Active Cover</span>
               </>
+            )}
+            {coverMetadata?.author && (
+              <span className="max-w-48 truncate text-white/70 font-normal">· by {coverMetadata.author}</span>
             )}
           </div>
 
@@ -498,22 +526,8 @@ export const CoverImagePicker: React.FC<CoverImagePickerProps> = ({
                       {searchResults.map((item) => (
                         <div
                           key={item.id || item.url}
-                          {...pressable(() => {
-                            onSelectCover({
-                              url: item.url,
-                              alt: item.alt || item.title || searchQuery,
-                              source: item.sourceProvider || "unsplash",
-                              author: item.author,
-                              attributionUrl: item.attributionUrl,
-                              createdByAI: false,
-                            });
-                            setIsReplacing(false);
-                            toast.success(
-                              `Cover image set from ${
-                                item.sourceProvider === "unsplash" ? "Unsplash" : "Stock"
-                              }!`
-                            );
-                          })}
+                          {...pressable(() => handlePickPhoto(item))}
+                          aria-busy={importingUrl === item.url}
                           className="group relative rounded-xl overflow-hidden border border-border/70 hover:border-primary/80 bg-muted/20 transition-all cursor-pointer hover:shadow-md aspect-[16/10]"
                         >
                           {/* Image */}
@@ -524,6 +538,12 @@ export const CoverImagePicker: React.FC<CoverImagePickerProps> = ({
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                             loading="lazy"
                           />
+
+                          {importingUrl === item.url && (
+                            <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/60">
+                              <RotateCw className="w-5 h-5 text-white animate-spin" />
+                            </div>
+                          )}
 
                           {/* Gradient Vignette */}
                           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80 group-hover:opacity-95 transition-opacity" />

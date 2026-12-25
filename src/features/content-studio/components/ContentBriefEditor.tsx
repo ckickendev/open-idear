@@ -362,8 +362,9 @@ export function ContentBriefEditor({
                   </span>
                 </div>
                 <p id="author-input-help" className="text-xs text-muted-foreground">
-                  Your experience, test results, prices you paid, or an opinion. Rough notes in any
-                  language are fine. The article will use these and must not add to them.
+                  Facts you know or measured: numbers, prices, versions, error messages, common mistakes. Rough
+                  notes in any language are fine. The article uses them as evidence, without &ldquo;I&rdquo;, and must not
+                  add to them.
                 </p>
                 <textarea
                   id="author-input"
@@ -373,7 +374,7 @@ export function ContentBriefEditor({
                   value={currentAuthorInput}
                   onChange={(e) => onUpdateField("authorInput", e.target.value)}
                   placeholder={
-                    "I moved from DDR4-3200 to DDR5-6000 last month and paid 2,450,000đ.\nCyberpunk at 1440p: 92 fps before, 95 after.\nHonestly, I should have bought a better graphics card."
+                    "DDR5-6000 32GB kit: 2,450,000đ (December 2026).\nCyberpunk at 1440p: 92 fps with DDR4-3200, 95 with DDR5-6000.\nCommon mistake: buying faster RAM before a better graphics card."
                   }
                   className="w-full text-sm bg-background border border-border/80 rounded-xl px-3.5 py-2.5 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary resize-y"
                 />

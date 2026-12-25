@@ -92,14 +92,19 @@ const VideoUpload: React.FC<VideoUploadProps> = ({
 
   // ── File selection & validation ──────────────────────────────────────────
 
+  const fail = (reason: string) => {
+    setLocalError(reason);
+    toast.error(reason);
+  };
+
   const handleFileSelect = (selectedFile: File) => {
     if (!selectedFile.type.startsWith("video/")) {
-      setLocalError("Please select a valid video file (MP4, MOV, AVI, …)");
+      fail("Please select a valid video file (MP4, MOV, AVI, …)");
       return;
     }
     // 2 GB max
     if (selectedFile.size > 2 * 1024 * 1024 * 1024) {
-      setLocalError("File size must be less than 2 GB");
+      fail("File size must be less than 2 GB");
       return;
     }
     setFile(selectedFile);
@@ -142,7 +147,7 @@ const VideoUpload: React.FC<VideoUploadProps> = ({
   const handleUpload = async () => {
     const uploadFile = effectiveFile;
     if (!uploadFile || !title.trim()) {
-      setLocalError("Please select a file and enter a title.");
+      fail("Please select a file and enter a title.");
       return;
     }
     setLocalError("");
@@ -158,7 +163,7 @@ const VideoUpload: React.FC<VideoUploadProps> = ({
       });
       setActiveTaskId(taskId);
     } catch (err: any) {
-      setLocalError(err.message || "Failed to start upload.");
+      fail(err.message || "Failed to start upload.");
     }
   };
 

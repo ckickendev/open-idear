@@ -22,6 +22,14 @@ export interface PostSidebarActionsProps {
   variant?: "floating" | "inline" | "both";
 }
 
+interface SharedState {
+  isLiked?: boolean;
+  likeCount?: number;
+  isBookmarked?: boolean;
+}
+
+const SYNC_EVENT = "openidear:post-actions";
+
 export default function PostSidebarActions({
   postData,
   variant = "both",
@@ -54,6 +62,22 @@ export default function PostSidebarActions({
   const [commentCount, setCommentCount] = useState(postData?.comments?.length || 0);
   const [displayFloating, setDisplayFloating] = useState(false);
 
+  // The page shows these actions up to three times; all of them follow the same state
+  const shareState = (detail: SharedState) =>
+    window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail: { ...detail, postId: postData._id } }));
+
+  useEffect(() => {
+    const onSync = (event: Event) => {
+      const detail = (event as CustomEvent<SharedState & { postId: string }>).detail;
+      if (detail.postId !== postData?._id) return;
+      if (detail.isLiked !== undefined) setIsLiked(detail.isLiked);
+      if (detail.likeCount !== undefined) setLikeCount(detail.likeCount);
+      if (detail.isBookmarked !== undefined) setIsBookmarked(detail.isBookmarked);
+    };
+    window.addEventListener(SYNC_EVENT, onSync);
+    return () => window.removeEventListener(SYNC_EVENT, onSync);
+  }, [postData?._id]);
+
   const handleLike = async () => {
     if (!currentUser?._id) {
       toast.info(t("component.article.signInToLike", "Please sign in to like this post"));
@@ -68,12 +92,10 @@ export default function PostSidebarActions({
       }
       const { postLike } = res.data;
       if (postLike) {
-        setIsLiked(true);
-        setLikeCount((prev: number) => prev + 1);
+        shareState({ isLiked: true, likeCount: likeCount + 1 });
         toast.success(t("component.article.postLiked", "Post liked!"));
       } else {
-        setIsLiked(false);
-        setLikeCount((prev: number) => Math.max(0, prev - 1));
+        shareState({ isLiked: false, likeCount: Math.max(0, likeCount - 1) });
         toast.info(t("component.article.postUnliked", "Post unliked"));
       }
     } catch {
@@ -183,8 +205,9 @@ export default function PostSidebarActions({
   }, [currentUser?._id, postData?._id]);
 
   const handleScroll = useCallback(() => {
-    const scrollY = window.scrollY;
-    setDisplayFloating(scrollY > 500 && scrollY < 3200);
+    // Along the whole article, and gone once the actions at its end are in view
+    const end = document.getElementById("article-end")?.getBoundingClientRect().top ?? Infinity;
+    setDisplayFloating(window.scrollY > 500 && end > window.innerHeight * 0.75);
   }, []);
 
   useEffect(() => {
@@ -201,14 +224,14 @@ export default function PostSidebarActions({
       <button
         type="button"
         onClick={handleLike}
-        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 cursor-pointer shadow-xs ${
+        className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
           isLiked
             ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30 font-semibold"
-            : "bg-muted/60 hover:bg-muted text-foreground/80 hover:text-foreground border border-border/60"
+            : "border border-border bg-card text-foreground hover:bg-accent"
         }`}
         title={isLiked ? t("component.article.unlike", "Unlike article") : t("component.article.like", "Like article")}
       >
-        <Heart size={14} className={isLiked ? "fill-rose-500 text-rose-500" : ""} />
+        <Heart size={16} aria-hidden="true" className={isLiked ? "fill-rose-500 text-rose-500" : ""} />
         <span>{likeCount}</span>
       </button>
 
@@ -216,14 +239,14 @@ export default function PostSidebarActions({
       <button
         type="button"
         onClick={handleBookmark}
-        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 cursor-pointer shadow-xs ${
+        className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
           isBookmarked
             ? "bg-primary/10 text-primary border border-primary/30 font-semibold"
-            : "bg-muted/60 hover:bg-muted text-foreground/80 hover:text-foreground border border-border/60"
+            : "border border-border bg-card text-foreground hover:bg-accent"
         }`}
         title={isBookmarked ? t("component.article.saved", "Saved") : t("component.article.save", "Save to Collection")}
       >
-        <Bookmark size={14} className={isBookmarked ? "fill-primary text-primary" : ""} />
+        <Bookmark size={16} aria-hidden="true" className={isBookmarked ? "fill-primary text-primary" : ""} />
         <span>{isBookmarked ? t("component.article.saved", "Saved") : t("component.article.save", "Save")}</span>
       </button>
 
@@ -231,10 +254,10 @@ export default function PostSidebarActions({
       <button
         type="button"
         onClick={handleCommentScroll}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-muted/60 hover:bg-muted text-foreground/80 hover:text-foreground border border-border/60 transition-all duration-200 cursor-pointer shadow-xs"
+        className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-sm font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         title={t("component.article.jumpToComments", "Jump to Comments")}
       >
-        <MessageCircle size={14} />
+        <MessageCircle size={16} aria-hidden="true" />
         <span>{commentCount}</span>
       </button>
 
@@ -242,10 +265,10 @@ export default function PostSidebarActions({
       <button
         type="button"
         onClick={handleShare}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-muted/60 hover:bg-muted text-foreground/80 hover:text-foreground border border-border/60 transition-all duration-200 cursor-pointer shadow-xs"
+        className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-sm font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         title={t("component.article.share", "Share article")}
       >
-        <Share2 size={14} />
+        <Share2 size={16} aria-hidden="true" />
         <span>{t("component.article.share", "Share")}</span>
       </button>
     </div>
@@ -261,7 +284,7 @@ export default function PostSidebarActions({
           <button
             type="button"
             onClick={handleLike}
-            className={`p-2.5 rounded-full transition-all duration-200 hover:scale-110 cursor-pointer ${
+            className={`p-2.5 rounded-full cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               isLiked
                 ? "bg-rose-500/15 text-rose-600 dark:text-rose-400"
                 : "hover:bg-muted text-muted-foreground hover:text-foreground"
@@ -270,7 +293,7 @@ export default function PostSidebarActions({
           >
             <Heart size={18} className={isLiked ? "fill-current" : ""} />
           </button>
-          <span className="text-[11px] font-mono font-medium text-muted-foreground mt-0.5">
+          <span className="mt-0.5 text-xs font-medium tabular-nums text-muted-foreground">
             {likeCount}
           </span>
         </div>
@@ -283,12 +306,21 @@ export default function PostSidebarActions({
               className="block w-9 h-9 rounded-full overflow-hidden ring-2 ring-border hover:ring-primary transition-all cursor-pointer shadow-xs"
               title={`View ${postData.author.name || postData.author.username}'s profile`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={postData.author.avatar || postData.author.avatarUrl || "/avatar.png"}
-                alt="Author"
-                className="w-full h-full object-cover"
-              />
+              {postData.author.avatar || postData.author.avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={postData.author.avatar || postData.author.avatarUrl}
+                  alt=""
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className="flex h-full items-center justify-center bg-primary/10 text-sm font-semibold uppercase text-primary"
+                >
+                  {(postData.author.name || postData.author.username)?.[0]}
+                </span>
+              )}
             </Link>
             <button
               type="button"
@@ -308,7 +340,7 @@ export default function PostSidebarActions({
           type="button"
           onClick={handleBookmark}
           title={isBookmarked ? t("component.article.saved", "Saved") : t("component.article.save", "Save to Collection")}
-          className={`p-2.5 rounded-full transition-all duration-200 hover:scale-110 cursor-pointer ${
+          className={`p-2.5 rounded-full cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             isBookmarked
               ? "bg-primary/15 text-primary"
               : "hover:bg-muted text-muted-foreground hover:text-foreground"
@@ -322,12 +354,12 @@ export default function PostSidebarActions({
           <button
             type="button"
             onClick={handleCommentScroll}
-            className="p-2.5 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground transition-all duration-200 hover:scale-110 cursor-pointer"
+            className="p-2.5 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             title={t("component.article.jumpToComments", "Jump to Comments")}
           >
             <MessageCircle size={18} />
           </button>
-          <span className="text-[11px] font-mono font-medium text-muted-foreground mt-0.5">
+          <span className="mt-0.5 text-xs font-medium tabular-nums text-muted-foreground">
             {commentCount}
           </span>
         </div>
@@ -348,7 +380,7 @@ export default function PostSidebarActions({
         <button
           type="button"
           onClick={handleShare}
-          className="p-2.5 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground transition-all duration-200 hover:scale-110 cursor-pointer"
+          className="p-2.5 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           title={t("component.article.share", "Share article")}
         >
           <Share2 size={18} />
@@ -368,7 +400,7 @@ export default function PostSidebarActions({
         onClose={() => setIsSaveModalOpen(false)}
         articleId={postData._id}
         articleTitle={postData.title}
-        onSaveStateChange={(isSavedInAny) => setIsBookmarked(isSavedInAny)}
+        onSaveStateChange={(isSavedInAny) => shareState({ isBookmarked: isSavedInAny })}
       />
     </>
   );

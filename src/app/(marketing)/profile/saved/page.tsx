@@ -1,4 +1,5 @@
 "use client";
+import { getErrorMessage } from "@/lib/feedback";
 import { ENV } from "@/api/const";
 import React, { useEffect, useState } from "react";
 import { Bookmark, FileText, Layers } from "lucide-react";
@@ -44,7 +45,7 @@ export default function ProfileSavedPage() {
           setMarkedSeries(seriesRes.data.markedSeries || []);
       } catch (error: any) {
         toast.error(
-          error?.response?.data?.message || "Failed to load saved items",
+          getErrorMessage(error, "Failed to load saved items"),
         );
       } finally {
         setLoading(false);

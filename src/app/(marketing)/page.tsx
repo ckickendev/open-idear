@@ -66,7 +66,7 @@ export default async function Home() {
 
   const recentlyData =
     recentlyRes.status === "fulfilled" && recentlyRes.value.data
-      ? recentlyRes.value.data
+      ? (recentlyRes.value.data.recentlyData ?? recentlyRes.value.data)
       : undefined;
 
   const hotPosts =
@@ -97,20 +97,24 @@ export default async function Home() {
   return (
     <HomePageClient>
       <ArticleLocaleSync activeLocale="en" />
-      <Banner />
-      <div className="max-w-screen-xl mx-auto w-full px-4 py-6">
+      <Banner topics={recentlyData?.categories} />
+      <div className="max-w-7xl mx-auto w-full px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
         <div className="flex gap-8 items-start">
           {/* ── Main Content ─────────────────────────── */}
-          <div className="flex-1 min-w-0 flex flex-col gap-6">
+          <div className="flex-1 min-w-0 flex flex-col gap-12 lg:gap-14">
             <ContinueReadingSection />
             <LastestFeature initialData={recentlyData} />
             <HotPost initialArticles={hotPosts} />
             <RecentCourses initialCourses={recentCourses} />
-            <HotSeries initialSeries={hotSeries} />
+            {/* The sidebar lists the series on wide screens */}
+            <HotSeries initialSeries={hotSeries} className="lg:hidden" />
           </div>
 
           {/* ── Discovery Sidebar ─────────────────────── */}
-          <DiscoverySidebar initialData={discoveryData} />
+          <DiscoverySidebar
+            initialData={discoveryData}
+            hide={["latestPosts", "featuredCourses"]}
+          />
         </div>
       </div>
     </HomePageClient>

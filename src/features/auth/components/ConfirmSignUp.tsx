@@ -1,5 +1,7 @@
 "use client";
 
+import { getErrorMessage } from "@/lib/feedback";
+import { toast } from "sonner";
 import { pressable } from "@/lib/a11y";
 import { authApi } from "@/features/auth/api/auth.api";
 import { useRef, useState } from "react";
@@ -28,6 +30,12 @@ const ConfirmSignUp = ({
 
   const { t } = useTranslation();
 
+  const fail = (source: unknown) => {
+    const reason = getErrorMessage(source, t("feedback.tryAgain"));
+    setErrorSv(reason);
+    toast.error(t("feedback.confirmFailed"), { description: reason });
+  };
+
   const onSubmit = async (event: any) => {
     event.preventDefault();
     setIsLoading(true);
@@ -40,7 +48,7 @@ const ConfirmSignUp = ({
       !inputRef5.current ||
       !inputRef6.current
     ) {
-      setIsLoading("All field must not null");
+      setIsLoading(false);
       return;
     }
     const token =
@@ -52,7 +60,8 @@ const ConfirmSignUp = ({
       inputRef6.current.value;
 
     if (!new RegExp(`^[0-9]{${6}}$`).test(token)) {
-      setErrorSv("Your token is not valid format, please enter again");
+      setErrorSv(t("feedback.codeInvalid"));
+      toast.error(t("feedback.codeInvalid"));
       setIsLoading(false);
       return;
     }
@@ -62,22 +71,19 @@ const ConfirmSignUp = ({
         token,
         user_authen: localStorage.getItem("user_signup"),
       };
-      console.log(loginInfo);
 
       const res = await authApi.confirmRegister(loginInfo);
-      setErrorSv(res.message || "Failed to confirm registration");
+      setIsLoading(false);
       if (res.success) {
-        setIsLoading(false);
         localStorage.removeItem("user_signup");
-        setIsLoading(true);
-        setTimeout(() => {
-          setAuthenState(1);
-          setIsLoading(false);
-        }, 5000);
+        toast.success(t("feedback.confirmOk"));
+        setAuthenState(1);
+      } else {
+        fail(res);
       }
     } catch (err: any) {
       setIsLoading(false);
-      setErrorSv(err?.response?.data?.error || err?.message);
+      fail(err);
     }
   };
 
@@ -114,7 +120,8 @@ const ConfirmSignUp = ({
     setErrorSv("");
     const text = e.clipboardData.getData("text");
     if (!new RegExp(`^[0-9]{${6}}$`).test(text)) {
-      setErrorSv("Cannot paste, invalid data");
+      setErrorSv(t("feedback.codeInvalid"));
+      toast.error(t("feedback.codeInvalid"));
       return;
     }
     const digits = text.split("");

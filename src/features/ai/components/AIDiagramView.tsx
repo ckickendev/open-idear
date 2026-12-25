@@ -72,9 +72,14 @@ export const AIDiagramView: React.FC<AIDiagramViewProps> = ({
     });
   };
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     if (agent.result) {
-      navigator.clipboard.writeText(agent.result.mermaidCode);
+      try {
+        await navigator.clipboard.writeText(agent.result.mermaidCode);
+      } catch {
+        toast.error("Could not copy the diagram code");
+        return;
+      }
       setCopied(true);
       toast.success("Mermaid syntax copied!");
       setTimeout(() => setCopied(false), 2000);
@@ -85,6 +90,7 @@ export const AIDiagramView: React.FC<AIDiagramViewProps> = ({
     if (agent.result) {
       onInsertDiagram(agent.result.mermaidCode, agent.result.title);
       setInserted(true);
+      toast.success("Diagram inserted");
       setTimeout(() => {
         setInserted(false);
         agent.clear();

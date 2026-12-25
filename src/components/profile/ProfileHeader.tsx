@@ -1,4 +1,5 @@
 "use client";
+import { getErrorMessage } from "@/lib/feedback";
 import { ENV } from "@/api/const";
 import React, { useState } from "react";
 import {
@@ -102,7 +103,7 @@ const ProfileHeader: React.FC = () => {
         setIsFollowed(followed);
       }
     } catch (error) {
-      toast.error("Error when following user");
+      toast.error(getErrorMessage(error, "Error when following user"));
     }
   };
 
@@ -114,7 +115,7 @@ const ProfileHeader: React.FC = () => {
       setIsLoading(true);
       const token = localStorage.getItem("access_token");
       if (!token) {
-        setIsLoading(false);
+        toast.error("Please sign in again to change your image.");
         return;
       }
       axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
@@ -131,7 +132,7 @@ const ProfileHeader: React.FC = () => {
         setShowBgUpload(false);
       }
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Upload failed");
+      toast.error(getErrorMessage(error, "Upload failed"));
     } finally {
       setIsLoading(false);
     }

@@ -257,9 +257,10 @@ export default function LessonAIPanel({
     setAcceptingQuiz(true);
     try {
       // Save any draft edits first
-      await courseApi.updateKnowledgeCheck(lesson._id, knowledgeCheck._id, {
+      const saved = await courseApi.updateKnowledgeCheck(lesson._id, knowledgeCheck._id, {
         questions: draftQuizQuestions,
       });
+      if (!saved.success) throw new Error(saved.message);
 
       const res = await courseApi.acceptKnowledgeCheck(lesson._id, knowledgeCheck._id);
       if (res.success) {

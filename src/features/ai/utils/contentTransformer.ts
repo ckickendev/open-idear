@@ -9,6 +9,21 @@
 import { parseMarkdownToHtml } from "./markdownParser.ts";
 import type { ImageSuggestion, VisualSuggestion } from "@/features/ai-visual/types/aiVisual.types";
 
+/** Heading text without tags, entities, numbering or case, so Markdown and HTML headings can be compared. */
+function plainHeading(text: string): string {
+  return text
+    .replace(/<[^>]*>/g, "")
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&")
+    .replace(/[*_`]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
 function escapeHtmlAttr(str: string): string {
   return (str || "")
     .replace(/&/g, "&amp;")
@@ -54,13 +69,14 @@ export function injectImagePlaceholders(
 
     const placeholderHtml = `<div data-type="image-placeholder"${idAttr} data-heading="${headingAttr}" data-search-query="${queryAttr}" data-image-prompt="${promptAttr}" data-alt="${altAttr}"${visualTypeAttr}${confidenceAttr}${reasonAttr}${actionAttr}></div>`;
 
-    // Match heading tags containing this heading (ignoring casing and markdown numbering)
-    const cleanHeadingText = heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const headingPattern = new RegExp(`(<h[1-3][^>]*>[\\s\\S]*?${cleanHeadingText}[\\s\\S]*?<\\/h[1-3]>)`, "i");
-
-    if (headingPattern.test(result)) {
-      result = result.replace(headingPattern, (_match, g1: string) => `${g1}\n${placeholderHtml}`);
-    }
+    // Look at one heading at a time: the same words can also appear in the text above it
+    const wanted = plainHeading(heading);
+    let placed = false;
+    result = result.replace(/<h([1-3])[^>]*>([\s\S]*?)<\/h\1>/gi, (match, _level, text: string) => {
+      if (placed || !wanted || !plainHeading(text).includes(wanted)) return match;
+      placed = true;
+      return `${match}\n${placeholderHtml}`;
+    });
   }
 
   return result;

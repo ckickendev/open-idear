@@ -100,8 +100,10 @@ const CourseCategory = () => {
   };
 
   const handleAddCategory = async () => {
-    changeLoad();
-    if (formData.name.trim()) {
+    if (!formData.name.trim()) {
+      toast.error("Category name cannot be empty");
+    } else {
+      changeLoad();
       try {
         const newCategory = await courseCategoryApi.createCourseCategory({
           name: formData.name,
@@ -132,6 +134,7 @@ const CourseCategory = () => {
       toast.error("Category name cannot be empty");
       return;
     }
+    changeLoad();
     courseCategoryApi
       .updateCourseCategory(selectedItem?._id as string, {
         name: formData.name,

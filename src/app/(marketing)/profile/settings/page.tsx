@@ -1,4 +1,5 @@
 "use client";
+import { getErrorMessage } from "@/lib/feedback";
 import { ENV } from "@/api/const";
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -115,7 +116,10 @@ export default function ProfileSettingsPage() {
     setSavingProfile(true);
     try {
       const token = localStorage.getItem("access_token");
-      if (!token) return;
+      if (!token) {
+        toast.error("Please sign in again to save this change.");
+        return;
+      }
       axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
       const res = await axios.patch(
         `${ENV.ROOT_API}/user/updateProfile`,
@@ -127,7 +131,7 @@ export default function ProfileSettingsPage() {
         setEditingProfile(false);
       }
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Failed to update profile");
+      toast.error(getErrorMessage(error, "Failed to update profile"));
     } finally {
       setSavingProfile(false);
     }
@@ -137,7 +141,10 @@ export default function ProfileSettingsPage() {
     setSavingPassword(true);
     try {
       const token = localStorage.getItem("access_token");
-      if (!token) return;
+      if (!token) {
+        toast.error("Please sign in again to save this change.");
+        return;
+      }
       axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
       const res = await axios.patch(
         `${ENV.ROOT_API}/user/changePassword`,
@@ -152,7 +159,7 @@ export default function ProfileSettingsPage() {
       }
     } catch (error: any) {
       toast.error(
-        error?.response?.data?.message || "Failed to change password",
+        getErrorMessage(error, "Failed to change password"),
       );
     } finally {
       setSavingPassword(false);

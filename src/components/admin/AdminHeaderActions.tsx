@@ -16,6 +16,7 @@
 //    * Secure sign-out action with token clearance and toast confirmation
 // =============================================================================
 
+import { flashToast } from "@/lib/feedback";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -189,7 +190,7 @@ export function AdminHeaderActions({ onSelectTab, className = "" }: AdminHeaderA
         },
         currentUserID: "",
       });
-      toast.success("Successfully logged out.");
+      flashToast("feedback.signedOut");
       setIsUserMenuOpen(false);
       window.location.href = "/";
     } catch (e) {

@@ -1,5 +1,8 @@
 "use client";
 
+import { useTranslation } from "@/app/hook/useTranslation";
+import { getErrorMessage } from "@/lib/feedback";
+import { toast } from "sonner";
 import { ENV } from "@/api/const";
 import axios from "axios";
 import {
@@ -31,6 +34,7 @@ const CONTRIBUTION_TYPES = [
 ] as const;
 
 export default function ContributeModal({ isOpen, onClose }: ContributeModalProps) {
+  const { t } = useTranslation();
   const [type, setType] = useState("feature");
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState("");
@@ -42,6 +46,7 @@ export default function ContributeModal({ isOpen, onClose }: ContributeModalProp
     e.preventDefault();
     if (!title.trim() || !message.trim()) {
       setError("Please provide both title and content.");
+      toast.error(t("supportPage.needFields"));
       return;
     }
 
@@ -55,12 +60,15 @@ export default function ContributeModal({ isOpen, onClose }: ContributeModalProp
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setSuccess(true);
+      toast.success(t("feedback.contributionSent"));
       // Auto-close after success
       setTimeout(() => {
         handleClose();
       }, 2000);
     } catch (err: any) {
-      setError(err.response?.data?.message || "An error occurred, please try again.");
+      const reason = getErrorMessage(err, t("feedback.tryAgain"));
+      setError(reason);
+      toast.error(t("feedback.contributionFailed"), { description: reason });
     } finally {
       setSending(false);
     }

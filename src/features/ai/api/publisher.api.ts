@@ -43,6 +43,7 @@ export interface CoverImageResult {
   createdByAI: boolean;
   source?: string;
   author?: string;
+  license?: string;
   attributionUrl?: string;
 }
 

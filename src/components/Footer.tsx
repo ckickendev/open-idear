@@ -1,118 +1,83 @@
 "use client";
 import { useTranslation } from "@/app/hook/useTranslation";
 import Logo from "@/components/common/Logo";
-import Image from "next/image";
+import Link from "next/link";
+
+const linkClass =
+  "inline-flex min-h-8 items-center rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+function FooterColumn({ title, links }: { title: string; links: { href: string; label: string }[] }) {
+  return (
+    <div>
+      <h2 className="mb-3 text-sm font-semibold text-foreground">{title}</h2>
+      <ul className="space-y-1">
+        {links.map(({ href, label }) => (
+          <li key={label}>
+            {/^(https?:|mailto:)/.test(href) ? (
+              <a
+                href={href}
+                className={`${linkClass} break-all`}
+                {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
+              >
+                {label}
+              </a>
+            ) : (
+              <Link href={href} className={linkClass}>
+                {label}
+              </Link>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export default function Footer() {
   const { t, lang } = useTranslation();
   const currentYear = new Date().getFullYear();
+  const isVi = lang === "vi";
   return (
-    <footer className="px-3 mx-auto pt-4 lg:px-9 border-t border-border bg-card flex justify-center items-center flex-col">
-      <div className="container px-4 grid gap-10 row-gap-6 mb-8 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="sm:col-span-2">
-          <a href={lang === "vi" ? "/vi" : "/"} className="inline-flex items-center">
-            <Logo className="w-30 mr-2" />
-            <span className="text-xl font-bold tracking-wide text-foreground uppercase">
-              OpenIdear
-            </span>
-          </a>
-          <div className="mt-6 lg:max-w-xl">
-            <p className="text-sm text-muted-foreground">
-              {t("component.footer.description")}
-            </p>
-          </div>
+    <footer className="border-t border-border bg-card">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-12 sm:grid-cols-3 sm:px-6 lg:grid-cols-[2fr_1fr_1fr_1fr] lg:px-8">
+        <div className="col-span-2 sm:col-span-3 lg:col-span-1">
+          <Link href={isVi ? "/vi" : "/"} className="inline-flex items-center gap-2 rounded-sm">
+            <Logo className="w-9" />
+            <span className="text-lg font-bold tracking-tight text-foreground">OpenIdeaR</span>
+          </Link>
+          <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
+            {t("component.footer.description")}
+          </p>
         </div>
 
-        <div className="flex flex-col gap-2 text-sm">
-          <p className="text-base font-bold tracking-wide text-foreground">
-            {t("component.footer.hotcourse")}
-          </p>
-          <a
-            href={"/courses"}
-            className="text-muted-foreground hover:text-foreground transition-colors"
-          >
-            {lang === "vi" ? "Lộ trình Docker & Kubernetes" : "Docker & Kubernetes Roadmap"}
-          </a>
-          <a
-            href={"/courses"}
-            className="text-muted-foreground hover:text-foreground transition-colors"
-          >
-            {lang === "vi" ? "Lập trình Web Hiện đại" : "Modern Web Development"}
-          </a>
-          <a
-            href={"/courses"}
-            className="text-muted-foreground hover:text-foreground transition-colors"
-          >
-            {lang === "vi" ? "Trí tuệ Nhân tạo & Machine Learning" : "Artificial Intelligence & ML"}
-          </a>
-          <p className="text-base font-bold tracking-wide text-foreground mt-2">
-            {t("component.footer.hottoppic")}
-          </p>
-          <a
-            href={"/category/build-pc"}
-            className="text-muted-foreground hover:text-foreground transition-colors"
-          >
-            {lang === "vi" ? "Build PC & Phần cứng" : "Build PC & Hardware"}
-          </a>
-          <a
-            href={"/category/lap-trinh"}
-            className="text-muted-foreground hover:text-foreground transition-colors"
-          >
-            {lang === "vi" ? "Lập trình & Thuật toán" : "Programming & Algorithms"}
-          </a>
-          <a
-            href={lang === "vi" ? "/vi/recently-post" : "/recently-post"}
-            className="text-muted-foreground hover:text-foreground transition-colors"
-          >
-            {lang === "vi" ? "Bài viết Công nghệ Mới" : "Latest Tech Articles"}
-          </a>
-        </div>
-
-        <div>
-          <p className="text-base font-bold tracking-wide text-foreground">
-            {t("component.footer.ava")}
-          </p>
-          <div className="flex items-center gap-1 px-2">
-            <a
-              className="w-full"
-              href="https://www.youtube.com/channel/UCo8tEi6SrGFP8XG9O0ljFgA"
-            >
-              <Image
-                src="https://upload.wikimedia.org/wikipedia/commons/0/09/YouTube_full-color_icon_%282017%29.svg"
-                alt="Youtube Button OpenIdear"
-                width={40}
-                height={40}
-                className="h-8 w-auto"
-              />
-            </a>
-            <a className="w-full" href="https://www.facebook.com/openidear">
-              <Image
-                src="https://upload.wikimedia.org/wikipedia/commons/f/fb/Facebook_icon_2013.svg"
-                alt="Facebook Button OpenIdear"
-                width={40}
-                height={40}
-                className="h-8 w-auto"
-              />
-            </a>
-          </div>
-          <p className="text-base font-bold tracking-wide text-foreground">
-            {t("component.footer.contact")}
-          </p>
-          <div className="flex">
-            <p className="mr-1 text-muted-foreground">Email:</p>
-            <a
-              href="mailto:opentrashtech@gmail.com"
-              className="text-primary hover:underline"
-            >
-              opentrashtech@gmail.com
-            </a>
-          </div>
-        </div>
+        <FooterColumn
+          title={t("component.footer.explore")}
+          links={[
+            { href: isVi ? "/vi/recently-post" : "/recently-post", label: t("component.footer.articles") },
+            { href: "/courses", label: t("component.footer.courses") },
+            { href: "/series", label: t("component.footer.series") },
+          ]}
+        />
+        <FooterColumn
+          title={t("component.footer.hottoppic")}
+          links={[
+            { href: "/category/build-pc", label: isVi ? "Build PC & Phần cứng" : "Build PC & Hardware" },
+            { href: "/category/lap-trinh", label: isVi ? "Lập trình & Thuật toán" : "Programming & Algorithms" },
+          ]}
+        />
+        <FooterColumn
+          title={t("component.footer.contact")}
+          links={[
+            { href: "mailto:opentrashtech@gmail.com", label: "opentrashtech@gmail.com" },
+            { href: "https://www.youtube.com/channel/UCo8tEi6SrGFP8XG9O0ljFgA", label: "YouTube" },
+            { href: "https://www.facebook.com/openidear", label: "Facebook" },
+          ]}
+        />
       </div>
 
-      <div className="w-full flex flex-col-reverse justify-center items-center pt-5 pb-10 border-t border-border lg:flex-row">
-        <p className="text-sm text-muted-foreground">
-          {t("component.footer.copyright", { year: currentYear }, `© ${currentYear} OpenIdear. ${lang === "vi" ? "Tất cả quyền được bảo lưu." : "All rights reserved."}`)}
+      <div className="border-t border-border">
+        <p className="mx-auto max-w-7xl px-4 py-5 text-sm text-muted-foreground sm:px-6 lg:px-8">
+          {t("component.footer.copyright", { year: currentYear })}
         </p>
       </div>
     </footer>

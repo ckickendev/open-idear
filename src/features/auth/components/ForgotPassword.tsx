@@ -1,5 +1,7 @@
 "use client";
 
+import { getErrorMessage } from "@/lib/feedback";
+import { toast } from "sonner";
 import { pressable } from "@/lib/a11y";
 import { ENV } from "@/api/const";
 import { useForm } from "react-hook-form";
@@ -39,6 +41,7 @@ export const ForgotPassword = ({
   });
 
   const onSubmit = async (data: ForgotPasswordInputs, event: any) => {
+    setErrorSv("");
     setIsLoading(true);
     event.preventDefault();
     try {
@@ -47,13 +50,20 @@ export const ForgotPassword = ({
         data,
       );
       setEmailSent(res.data.email);
+      toast.success(t("feedback.resetSent"), {
+        description: t("feedback.resetSentDesc", { email: res.data.email }),
+      });
       setIsLoading(false);
       return;
     } catch (err: any) {
-      setErrorSv(err?.response?.data?.error || err?.message);
+      const reason = getErrorMessage(err, t("feedback.tryAgain"));
+      setErrorSv(reason);
+      toast.error(t("feedback.resetSendFailed"), { description: reason });
       setIsLoading(false);
     }
   };
+
+  const onInvalid = () => toast.error(t("feedback.checkForm"));
 
   return (
     <>
@@ -107,7 +117,7 @@ export const ForgotPassword = ({
           <div className="mt-6 w-full sm:mx-auto sm:w-full sm:max-w-md">
             <div>
               <form
-                onSubmit={handleSubmit(onSubmit)}
+                onSubmit={handleSubmit(onSubmit, onInvalid)}
                 className="space-y-4"
                 action="#"
                 method="POST"

@@ -132,7 +132,7 @@ export function MediaDetailPanel({
       onUpdate(media._id, { altText, description, tags });
       toast.success("Metadata updated successfully.");
     } else {
-      toast.error("Failed to update metadata.");
+      toast.error(result.message || "Failed to update metadata.");
     }
     setIsSaving(false);
   }, [media._id, altText, description, tags, onUpdate]);
@@ -146,13 +146,16 @@ export function MediaDetailPanel({
       if (result.description) setDescription(result.description);
       if (result.tags?.length) setTags((prev) => [...new Set([...prev, ...result.tags!])]);
 
-      await mediaLibraryApi.saveAIMetadata(media._id, {
+      const saved = await mediaLibraryApi.saveAIMetadata(media._id, {
         altText: result.altText || "",
         description: result.description || "",
         tags: result.tags || [],
         model: "gemini-3.5-flash-lite",
       });
-      toast.success("AI Metadata generated.");
+      if (saved.success) toast.success("AI Metadata generated.");
+      else toast.error(saved.message || "Metadata was generated but not saved.");
+    } else {
+      toast.error("Failed to generate AI metadata.");
     }
   }, [media, generateMetadata]);
 
@@ -209,11 +212,15 @@ export function MediaDetailPanel({
   }, [media, onUpdate]);
 
   // ─── Helper: Clipboard copy with animation ───────────────────────────────────
-  const handleCopy = (text: string, fieldId: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedField(fieldId);
-    toast.success("Copied to clipboard!");
-    setTimeout(() => setCopiedField(null), 2000);
+  const handleCopy = async (text: string, fieldId: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedField(fieldId);
+      toast.success("Copied to clipboard!");
+      setTimeout(() => setCopiedField(null), 2000);
+    } catch {
+      toast.error("Could not copy. Select the text and copy it yourself.");
+    }
   };
 
   // ─── Tag operations ──────────────────────────────────────────────────────────
@@ -583,8 +590,10 @@ export function MediaDetailPanel({
                           onUpdate(media._id, { aiStatus: "pending", aiError: null });
                           try {
                             const res = await mediaLibraryApi.retryAI(media._id);
-                            if (res.success) onUpdate(media._id, { aiStatus: "pending", aiError: null });
+                            if (!res.success) throw new Error(res.message || "Failed to retry");
+                            toast.success("AI job restarted.");
                           } catch (err: any) {
+                            toast.error(err.message);
                             onUpdate(media._id, { aiStatus: "failed", aiError: err.message });
                           }
                         }}
@@ -833,10 +842,7 @@ export function MediaDetailPanel({
               <TooltipTrigger asChild>
                 <button aria-label="Copy link"
                   type="button"
-                  onClick={() => {
-                    navigator.clipboard.writeText(media.urls.original);
-                    toast.success("Link copied to clipboard!");
-                  }}
+                  onClick={() => handleCopy(media.urls.original, "link")}
                   className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors cursor-pointer"
                 >
                   <LinkIcon size={14} />

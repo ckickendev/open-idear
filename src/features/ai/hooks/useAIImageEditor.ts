@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { useState, useCallback, useRef } from "react";
 import { aiApi } from "../api/ai.api";
 import type { ImageEditRequest } from "../api/ai.api";
@@ -43,12 +44,14 @@ export function useAIImageEditor() {
           summary: res.data.summary,
           error: null,
         });
+        toast.success("Image edited");
       } else {
         setState((s) => ({
           ...s,
           isEditing: false,
           error: (res as any).message || "Image editing failed.",
         }));
+        toast.error("Image editing failed", { description: (res as any).message });
       }
     } catch (err: any) {
       setState((s) => ({
@@ -56,6 +59,7 @@ export function useAIImageEditor() {
         isEditing: false,
         error: err.message || "An unexpected error occurred.",
       }));
+      toast.error("Image editing failed", { description: err.message });
     } finally {
       abortRef.current = null;
     }

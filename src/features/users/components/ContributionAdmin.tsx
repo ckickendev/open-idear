@@ -1,5 +1,7 @@
 "use client";
 
+import { getErrorMessage } from "@/lib/feedback";
+import { toast } from "sonner";
 import { confirmAction } from "@/components/common/ConfirmHost";
 import { ENV } from "@/api/const";
 import axios from "axios";
@@ -109,8 +111,10 @@ function ContributionDetailModal({
       );
       onUpdate(contribution._id, res.data.contribution);
       onClose();
+      toast.success("Contribution updated");
     } catch (err) {
       console.error(err);
+      toast.error(getErrorMessage(err, "Failed to update the contribution"));
     } finally {
       setSaving(false);
     }
@@ -293,6 +297,7 @@ export default function ContributionAdmin() {
       setTotal(res.data.total || 0);
     } catch (err) {
       console.error(err);
+      toast.error(getErrorMessage(err, "Failed to load the contributions"));
     } finally {
       setLoading(false);
     }
@@ -310,8 +315,10 @@ export default function ContributionAdmin() {
         headers: { Authorization: `Bearer ${token}` },
       });
       setContributions((prev) => prev.filter((c) => c._id !== id));
+      toast.success("Contribution deleted");
     } catch (err) {
       console.error(err);
+      toast.error(getErrorMessage(err, "Failed to delete the contribution"));
     }
   };
 

@@ -4,6 +4,9 @@ export const authApi = {
   login: async (data: any) => {
     return await api.post("/auth/login", data);
   },
+  getProfile: async () => {
+    return await api.get("/auth/getProfile");
+  },
   register: async (data: any) => {
     return await api.post("/auth/register", data);
   },

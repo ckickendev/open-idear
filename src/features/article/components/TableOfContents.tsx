@@ -55,13 +55,6 @@ import { useTranslation } from "@/app/hook/useTranslation";
 /** Height of the sticky site header in pixels. Used for scroll offset. */
 const HEADER_OFFSET = 88;
 
-/**
- * IntersectionObserver rootMargin:
- * - Top: -HEADER_OFFSET so we don't activate headings hidden behind the header.
- * - Bottom: -55% so only headings in the upper half of the viewport activate.
- */
-const IO_ROOT_MARGIN = `-${HEADER_OFFSET}px 0px -55% 0px`;
-
 // ─── Props ────────────────────────────────────────────────────────────────────
 
 export interface TableOfContentsProps {
@@ -86,10 +79,30 @@ function scrollToHeading(id: string): void {
   if (!el) return;
 
   const behavior: ScrollBehavior = getReducedMotion() ? "instant" : "smooth";
-  const top =
-    el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET - 8;
+  const distance = () => el.getBoundingClientRect().top - HEADER_OFFSET - 8;
+  window.scrollBy({ top: distance(), behavior });
 
-  window.scrollTo({ top, behavior });
+  // Lazy images that load on the way push the heading further down, so the position is
+  // corrected once the page has stopped, unless the reader has taken over.
+  const controller = new AbortController();
+  const { signal } = controller;
+  const stop = () => controller.abort();
+  for (const type of ["wheel", "touchstart", "keydown", "pointerdown"]) {
+    window.addEventListener(type, stop, { signal, passive: true });
+  }
+  let lastY = -1;
+  let checks = 0;
+  const settle = () => {
+    if (signal.aborted) return;
+    const moving = window.scrollY !== lastY;
+    lastY = window.scrollY;
+    if (!moving && Math.abs(distance()) > 4) {
+      window.scrollBy({ top: distance(), behavior: "instant" });
+    }
+    if (++checks < 20) window.setTimeout(settle, 150);
+    else stop();
+  };
+  window.setTimeout(settle, 150);
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -102,62 +115,55 @@ export default function TableOfContents({
   const [activeId, setActiveId] = useState<string>("");
   const detailsRef = useRef<HTMLDetailsElement>(null);
 
-  // Memoize the set of ids for fast lookup in the observer callback
+  const listRef = useRef<HTMLOListElement>(null);
+
   const idSet = useMemo(() => new Set(items.map((i) => i.id)), [items]);
 
-  // ── IntersectionObserver — active heading tracking ────────────────────────
+  // ── Active heading: the last one that has passed under the site header ────
 
   useEffect(() => {
     if (items.length === 0) return;
+    let frame: number | null = null;
 
-    // Collect all heading elements matching our TOC ids
-    const headingElements: Element[] = [];
-    for (const id of idSet) {
-      const el = document.getElementById(id);
-      if (el) headingElements.push(el);
-    }
-    if (headingElements.length === 0) return;
-
-    // Track which headings are currently "intersecting"
-    // We want the topmost intersecting heading to be active.
-    const intersectingIds = new Set<string>();
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const id = entry.target.id;
-          if (!idSet.has(id)) continue;
-          if (entry.isIntersecting) {
-            intersectingIds.add(id);
-          } else {
-            intersectingIds.delete(id);
-          }
-        }
-
-        if (intersectingIds.size === 0) return;
-
-        // Pick the topmost intersecting heading (earliest in the items list)
-        for (const item of items) {
-          if (intersectingIds.has(item.id)) {
-            setActiveId(item.id);
-            break;
-          }
-        }
-      },
-      {
-        rootMargin: IO_ROOT_MARGIN,
-        threshold: 0,
+    const update = () => {
+      frame = null;
+      let current = "";
+      for (const { id } of items) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top > HEADER_OFFSET + 40) break;
+        current = id;
       }
-    );
-
-    for (const el of headingElements) {
-      observer.observe(el);
-    }
-
-    return () => {
-      observer.disconnect();
+      setActiveId(current);
     };
-  }, [items, idSet]);
+    const onScroll = () => {
+      frame ??= requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame !== null) cancelAnimationFrame(frame);
+    };
+  }, [items]);
+
+  // Keep the active line visible inside a long list, without moving the page
+  useEffect(() => {
+    const list = listRef.current;
+    if (variant !== "desktop" || !list) return;
+    if (!activeId) {
+      list.scrollTop = 0;
+      return;
+    }
+    const link = list.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!link) return;
+    const box = list.getBoundingClientRect();
+    const line = link.getBoundingClientRect();
+    if (line.top < box.top + 24 || line.bottom > box.bottom - 24) {
+      list.scrollTop += line.top - box.top - box.height / 2;
+    }
+  }, [activeId, variant]);
 
   // ── Hash on mount — scroll to anchor if URL contains a hash ──────────────
 
@@ -192,14 +198,13 @@ export default function TableOfContents({
   const handleClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
       e.preventDefault();
+      // Close the mobile accordion first: it sits above the heading, so its height
+      // would otherwise be part of the measured position
+      detailsRef.current?.removeAttribute("open");
       scrollToHeading(id);
       // Update URL hash without triggering a page reload
       history.replaceState(null, "", `#${id}`);
       setActiveId(id);
-      // Close the mobile accordion after navigation
-      if (detailsRef.current) {
-        detailsRef.current.removeAttribute("open");
-      }
     },
     []
   );
@@ -211,7 +216,10 @@ export default function TableOfContents({
   // ── TOC item list (shared by both variants) ───────────────────────────────
 
   const tocList = (
-    <ol className="ed-toc__list space-y-1" aria-label="Sections in this article">
+    <ol
+      ref={listRef}
+      className="ed-toc__list relative min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:thin]"
+    >
       {items.map((item) => {
         const isActive = item.id === activeId;
         const isH3 = item.level === 3;
@@ -220,15 +228,17 @@ export default function TableOfContents({
           <li key={item.id} className="ed-toc__item">
             <a
               href={`#${item.id}`}
-              className={`group flex items-start text-xs py-1.5 px-2.5 rounded-lg transition-all duration-200 leading-snug ${
+              className={`block border-l-2 py-1.5 leading-snug transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${
+                variant === "mobile" ? "min-h-11 content-center text-sm" : "text-[13px]"
+              } ${
                 isActive
-                  ? "bg-primary/10 text-primary font-semibold border-l-2 border-primary pl-2 shadow-xs"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-              } ${isH3 ? "ml-3 text-[11px] opacity-90" : ""}`}
+                  ? "border-primary font-medium text-primary"
+                  : "border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+              } ${isH3 ? "pl-7" : "pl-4"}`}
               onClick={(e) => handleClick(e, item.id)}
               aria-current={isActive ? "true" : undefined}
             >
-              <span className="line-clamp-2">{item.text}</span>
+              {item.text}
             </a>
           </li>
         );
@@ -241,18 +251,12 @@ export default function TableOfContents({
   if (variant === "desktop") {
     return (
       <nav
-        className="ed-toc bg-card/60 backdrop-blur-md rounded-2xl border border-border/50 p-4 shadow-xs"
-        aria-label="Table of contents"
+        className="ed-toc flex min-h-0 w-full flex-col"
+        aria-label={t("component.article.toc", "Table of Contents")}
       >
-        <div className="flex items-center justify-between pb-3 mb-3 border-b border-border/40">
-          <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            <AlignLeft className="w-3.5 h-3.5 text-primary" />
-            {t("component.article.toc", "Table of Contents")}
-          </span>
-          <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
-            {items.length}
-          </span>
-        </div>
+        <p className="mb-3 text-sm font-semibold text-foreground">
+          {t("component.article.toc", "Table of Contents")}
+        </p>
         {tocList}
       </nav>
     );
@@ -263,13 +267,13 @@ export default function TableOfContents({
   return (
     <details
       ref={detailsRef}
-      className="ed-toc-accordion bg-card/60 backdrop-blur-md border border-border/50 rounded-xl overflow-hidden shadow-xs mb-6"
+      className="ed-toc-accordion"
     >
-      <summary className="ed-toc-accordion__trigger flex items-center justify-between p-3.5 cursor-pointer select-none">
-        <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-foreground">
-          <AlignLeft className="w-3.5 h-3.5 text-primary" />
+      <summary className="ed-toc-accordion__trigger cursor-pointer select-none">
+        <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
+          <AlignLeft className="size-4 text-primary" aria-hidden="true" />
           {t("component.article.toc", "Table of Contents")}
-          <span className="text-[11px] font-normal text-muted-foreground">
+          <span className="text-xs font-normal text-muted-foreground">
             ({items.length})
           </span>
         </span>
@@ -287,8 +291,8 @@ export default function TableOfContents({
           <path d="M6 9l6 6 6-6" />
         </svg>
       </summary>
-      <div className="ed-toc-accordion__body p-3 border-t border-border/40 bg-muted/20">
-        <nav aria-label="Table of contents">{tocList}</nav>
+      <div className="ed-toc-accordion__body">
+        <nav aria-label={t("component.article.toc", "Table of Contents")}>{tocList}</nav>
       </div>
     </details>
   );

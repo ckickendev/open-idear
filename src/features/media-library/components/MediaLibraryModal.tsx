@@ -185,9 +185,7 @@ export function MediaLibraryModal({
 
   const handleDelete = useCallback(
     async (mediaId: string) => {
-      await deleteMedia(mediaId);
-      setDetailMedia(null);
-      toast.success("Image deleted");
+      if (await deleteMedia(mediaId)) setDetailMedia(null);
     },
     [deleteMedia, setDetailMedia]
   );

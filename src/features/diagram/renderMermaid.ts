@@ -22,6 +22,8 @@ export function isMermaidLanguage(language: string | null | undefined): boolean 
 }
 
 async function draw(code: string, isDark: boolean): Promise<DiagramPicture> {
+  // The bundler drops the import below from the server build, which never draws
+  if (typeof window === "undefined") throw new Error("Diagrams are drawn in the browser");
   const { default: mermaid } = await import("mermaid");
   // Settings are global in Mermaid, so drawings run one at a time (see `queue`)
   mermaid.initialize({

@@ -139,18 +139,21 @@ export default function SaveToCollectionModal({
         visibility: newVisibility,
       });
 
-      if (newCol) {
+      if (!newCol) {
+        toast.error("Failed to create collection.");
+      } else {
         // Immediately save article to this new collection
-        await collectionApi.toggleArticleSave({
+        const saved = await collectionApi.toggleArticleSave({
           collectionId: newCol._id,
           articleId,
           save: true,
         });
 
-        toast.success(`Created and saved to "${title}"`);
+        if (saved) toast.success(`Created and saved to "${title}"`);
+        else toast.error(`Created "${title}", but the article was not saved to it.`);
         setNewTitle("");
         setShowCreateInline(false);
-        onSaveStateChange?.(true);
+        if (saved) onSaveStateChange?.(true);
         // Refresh list
         await fetchCollections();
       }

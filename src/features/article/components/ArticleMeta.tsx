@@ -24,6 +24,7 @@
 // =============================================================================
 
 import React from "react";
+import type { CoverCredit } from "@/lib/utils/postImage";
 import Link from "next/link";
 import { Calendar, Clock } from "lucide-react";
 import { normalizeArticleTags } from "../utils/normalizeArticleTags";
@@ -83,6 +84,7 @@ export interface ArticleMetaProps {
   coverImage?: {
     url?: string;
     description?: string;
+    credit?: CoverCredit | null;
   };
 
   /**
@@ -168,14 +170,19 @@ export default function ArticleMeta({
   locale = "en",
 }: ArticleMetaProps) {
   const displayTags = normalizeArticleTags(tags);
+  // The editor uses the title as alt text, which is not worth repeating as a caption
+  const caption = coverImage?.description?.trim();
+  const coverCaption = caption && caption !== title.trim() && !isGenericCaption(caption) ? caption : null;
+  const credit = coverImage?.credit;
+  const creditName = credit?.author || credit?.license || (locale === "vi" ? "Nguồn" : "Source");
 
   return (
-    <header className="ed-article-meta pt-4 pb-2">
+    <header className="ed-article-meta">
       {/* ── 1. Eyebrow Metadata Row ────────────────────────────────────────── */}
       <div className="flex flex-wrap items-center gap-2.5 sm:gap-3.5 text-xs text-muted-foreground mb-4">
         {category && (
           <span
-            className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20 shadow-xs"
+            className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary"
             aria-label={`Category: ${category}`}
           >
             {category}
@@ -191,7 +198,6 @@ export default function ArticleMeta({
 
         {readingTimeMinutes !== undefined && (
           <>
-            <span className="text-border select-none" aria-hidden="true">·</span>
             <span
               className="inline-flex items-center gap-1.5 font-medium"
               aria-label={locale === "vi" ? `Thời gian đọc ước tính: ${readingTimeMinutes} phút` : `Estimated reading time: ${readingTimeMinutes} minutes`}
@@ -204,14 +210,13 @@ export default function ArticleMeta({
 
         {versionAction && (
           <>
-            <span className="text-border select-none" aria-hidden="true">·</span>
             <div className="inline-flex items-center">{versionAction}</div>
           </>
         )}
       </div>
 
       {/* ── 2. Article Title ────────────────────────────────────────────────── */}
-      <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[2.65rem] font-extrabold tracking-tight text-foreground leading-[1.18] mb-4 overflow-wrap-break-word">
+      <h1 className="mb-4 max-w-4xl text-balance text-3xl font-extrabold leading-[1.18] tracking-tight text-foreground wrap-break-word sm:text-4xl md:text-5xl">
         {title}
       </h1>
 
@@ -223,7 +228,7 @@ export default function ArticleMeta({
       )}
 
       {/* ── 4. Author Identity & Inline Actions Toolbar ──────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 py-4 border-y border-border/50 mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 py-4 border-y border-border mb-8">
         {author && (
           <Link
             href={`/profile/${author.username || author.name}`}
@@ -258,19 +263,35 @@ export default function ArticleMeta({
       {/* ── 5. Featured Cover Image ──────────────────────────────────────────── */}
       {coverImage?.url && (
         <div className="mb-8">
-          <div className="relative w-full aspect-[16/9] md:aspect-[21/9] rounded-2xl overflow-hidden border border-border/40 shadow-xl shadow-black/5 dark:shadow-black/30 group">
+          <div className="relative w-full aspect-[16/9] overflow-hidden rounded-xl border border-border/60">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               {...fixedBoxSources(coverImage.url, "(max-width: 1100px) 100vw, 1060px")}
               src={coverImage.url}
               alt={title}
-              className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+              className="w-full h-full object-cover"
               loading="eager"
             />
           </div>
-          {coverImage.description && !isGenericCaption(coverImage.description) && (
-            <p className="text-xs text-muted-foreground text-center italic mt-2.5">
-              {coverImage.description}
+          {coverCaption && (
+            <p className="text-xs text-muted-foreground text-center italic mt-2.5">{coverCaption}</p>
+          )}
+          {credit && (
+            <p className="text-xs text-muted-foreground text-center mt-2.5">
+              {locale === "vi" ? "Ảnh: " : "Photo: "}
+              {credit.attributionUrl ? (
+                <a
+                  href={credit.attributionUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-2 hover:text-foreground focus-visible:ring-2 rounded-sm"
+                >
+                  {creditName}
+                </a>
+              ) : (
+                creditName
+              )}
+              {credit.author && credit.license && ` · ${credit.license}`}
             </p>
           )}
         </div>
@@ -278,11 +299,11 @@ export default function ArticleMeta({
 
       {/* ── 6. Tags ─────────────────────────────────────────────────────────── */}
       {displayTags.length > 0 && (
-        <div className="flex flex-wrap gap-2 mb-6" aria-label="Article tags">
+        <div className="flex flex-wrap gap-2" aria-label={locale === "vi" ? "Thẻ" : "Tags"}>
           {displayTags.map((tag) => (
             <span
               key={tag}
-              className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-muted/60 hover:bg-muted text-muted-foreground border border-border/50 transition-colors"
+              className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-muted text-muted-foreground"
             >
               #{tag}
             </span>

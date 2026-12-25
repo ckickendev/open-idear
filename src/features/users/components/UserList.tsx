@@ -63,7 +63,7 @@ const UserList = () => {
         if (response.success) {
           setUsers(response.data.users);
         } else {
-          toast.success(response.message || "Authentication error!");
+          toast.error(response.message || "Failed to load users");
         }
       } catch (error: any) {
         toast.error(error?.message);
@@ -157,12 +157,14 @@ const UserList = () => {
   };
 
   const handleAddUser = async () => {
-    changeLoad();
     if (
-      formData.name.trim() &&
-      formData.username.trim() &&
-      formData.email.trim()
+      !formData.name.trim() ||
+      !formData.username.trim() ||
+      !formData.email.trim()
     ) {
+      toast.error("Please fill in all required fields");
+    } else {
+      changeLoad();
       try {
         const newUser = await userApi.createUser({
           name: formData.name,
@@ -231,6 +233,7 @@ const UserList = () => {
       .deleteUser(id)
       .then((response) => {
         if (response.success) {
+          setUsers((prev) => prev.filter((u) => u._id !== id));
           toast.success("User deleted successfully");
         } else throw new Error(response.message);
         changeLoad();
@@ -239,7 +242,6 @@ const UserList = () => {
         toast.error(error?.message);
         changeLoad();
       });
-    setUsers(users.filter((u) => u._id !== id));
   };
 
   const handleRestoreUser = (id: string) => {

@@ -92,6 +92,7 @@ function CreateCourseModal({
   const handleCreate = async () => {
     if (!title.trim()) {
       setError("Please enter a course title.");
+      toast.error("Please enter a course title.");
       return;
     }
     setSaving(true);
@@ -107,6 +108,7 @@ function CreateCourseModal({
       onCreated((res.data as any).data);
     } catch (e: any) {
       setError(e.message || "Something went wrong");
+      toast.error(e.message || "Failed to create the course");
     } finally {
       setSaving(false);
     }
@@ -496,6 +498,8 @@ const MyCoursesPage = () => {
       );
       if (res.success) {
         setCourses((res.data as any).courses || []);
+      } else {
+        toast.error(res.message || "Failed to load courses");
       }
     } catch {
       toast.error("Failed to load courses");

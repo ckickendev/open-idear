@@ -6,7 +6,9 @@ import Image from "next/image";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useLanguageStore } from "@/store/useLanguage";
-import { Flame, BookOpen, Trophy, GraduationCap, Star, ArrowRight } from "lucide-react";
+import { Library, GraduationCap, Star, ArrowRight } from "lucide-react";
+import { useTranslation } from "@/app/hook/useTranslation";
+import { formatVND } from "@/features/shop/utils/formatters";
 import { getCachedFeed, setCachedFeed } from "@/lib/cache/feedCache";
 import {
   FeedConnectionState,
@@ -58,24 +60,21 @@ interface SidebarData {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function timeAgo(dateStr: string) {
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  return `${Math.floor(hrs / 24)}d ago`;
+/** "3 days ago" / "3 ngày trước" */
+function timeAgo(dateStr: string, locale = "en") {
+  const minutes = Math.floor((Date.now() - new Date(dateStr).getTime()) / 60000);
+  const format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+  if (minutes < 60) return format.format(-minutes, "minute");
+  if (minutes < 1440) return format.format(-Math.floor(minutes / 60), "hour");
+  return format.format(-Math.floor(minutes / 1440), "day");
 }
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
-function SectionHeader({ icon, label }: { icon: React.ReactNode; label: string }) {
-  return (
-    <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border/40">
-      <span className="text-sm leading-none">{icon}</span>
-      <h3 className="text-sm font-semibold text-foreground">{label}</h3>
-    </div>
-  );
+const cardClass = "rounded-xl border border-border/60 bg-card p-4";
+
+function SectionHeader({ label }: { label: string }) {
+  return <h2 className="mb-2 text-base font-semibold text-foreground">{label}</h2>;
 }
 
 function PostSkeletons({ count = 4 }: { count?: number }) {
@@ -119,11 +118,12 @@ function MiniPostCard({ post, activeLocale }: { post: SidebarPost; activeLocale?
 
       {/* Text */}
       <div className="flex-1 min-w-0">
-        <p className="text-[13px] font-semibold text-foreground line-clamp-2 group-hover:text-primary transition-colors leading-snug tracking-tight">
+        <p className="text-sm font-semibold text-foreground line-clamp-2 group-hover:text-primary transition-colors leading-snug tracking-tight">
           {post.title}
         </p>
         <p className="text-xs text-muted-foreground mt-1">
-          {post.author?.name || post.author?.username || "Anonymous"} · {timeAgo(post.createdAt)}
+          {post.author?.name || post.author?.username || "Anonymous"} ·{" "}
+          <span suppressHydrationWarning>{timeAgo(post.createdAt, activeLocale)}</span>
         </p>
       </div>
     </Link>
@@ -141,16 +141,16 @@ function MiniSeriesCard({ series }: { series: SidebarSeries }) {
           <Image src={series.image.url} alt={series.title} fill className="object-cover" sizes="40px" />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-primary/10 to-primary/20 flex items-center justify-center">
-            <Trophy size={14} className="text-primary" />
+            <Library size={16} className="text-primary" aria-hidden="true" />
           </div>
         )}
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-[13px] font-semibold text-foreground line-clamp-1 group-hover:text-primary transition-colors tracking-tight">
+        <p className="text-sm font-semibold text-foreground line-clamp-1 group-hover:text-primary transition-colors tracking-tight">
           {series.title}
         </p>
         <p className="text-xs text-muted-foreground mt-1">
-          by {series.user?.name || series.user?.username || "Unknown"}
+          {series.user?.name || series.user?.username || "Unknown"}
         </p>
       </div>
     </Link>
@@ -158,6 +158,7 @@ function MiniSeriesCard({ series }: { series: SidebarSeries }) {
 }
 
 function MiniCourseCard({ course }: { course: SidebarCourse }) {
+  const { t } = useTranslation();
   return (
     <Link
       href={`/courses/${course.slug}`}
@@ -174,17 +175,17 @@ function MiniCourseCard({ course }: { course: SidebarCourse }) {
           )}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-[13px] font-semibold text-foreground line-clamp-2 group-hover:text-primary transition-colors leading-snug tracking-tight">
+          <p className="text-sm font-semibold text-foreground line-clamp-2 group-hover:text-primary transition-colors leading-snug tracking-tight">
             {course.title}
           </p>
           <div className="flex items-center gap-1.5 mt-1">
             {course.averageRating ? (
-              <span className="flex items-center gap-0.5 text-2xs text-amber-500 font-semibold">
+              <span className="flex items-center gap-0.5 text-xs text-amber-500 font-semibold">
                 <Star size={9} fill="currentColor" /> {course.averageRating.toFixed(1)}
               </span>
             ) : null}
-            <span className="text-2xs font-bold text-primary">
-              {course.price ? `${course.price.toLocaleString()}₫` : "Free"}
+            <span className="text-xs font-bold text-primary">
+              {course.price ? formatVND(course.price) : t("component.courses.free")}
             </span>
           </div>
         </div>
@@ -193,40 +194,48 @@ function MiniCourseCard({ course }: { course: SidebarCourse }) {
   );
 }
 
-function AffiliateCard() {
+function MoreLink({ href, label }: { href: string; label: string }) {
   return (
-    <div className="relative rounded-2xl overflow-hidden bg-card border border-border/50 p-4 shadow-sm">
-      {/* Decorative gradient radial accent */}
-      <div className="absolute -top-10 -right-10 w-24 h-24 rounded-full bg-primary/5 blur-xl pointer-events-none" />
+    <Link
+      href={href}
+      className="mt-2 inline-flex min-h-8 items-center gap-1 rounded-sm text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      {label} <ArrowRight size={14} aria-hidden="true" />
+    </Link>
+  );
+}
 
-      <div className="relative z-10">
-        <p className="text-xs font-semibold text-primary mb-1.5">
-          Affiliate Program
-        </p>
-        <p className="text-sm font-semibold leading-snug text-foreground mb-1.5 tracking-tight">
-          Earn up to 30% commission sharing ideas!
-        </p>
-        <p className="text-xs text-muted-foreground mb-3.5 leading-relaxed">
-          Share OpenIdear with your audience and earn passive income on every referral.
-        </p>
-        <a
-          href="mailto:opentrashtech@gmail.com?subject=Affiliate Program Inquiry"
-          className="inline-flex items-center gap-1 bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold px-3.5 py-2 rounded-lg transition-colors duration-200 cursor-pointer"
-        >
-          Join now <ArrowRight size={10} className="ml-0.5" />
-        </a>
-      </div>
+function AffiliateCard() {
+  const { t } = useTranslation();
+  return (
+    <div className={cardClass}>
+      <p className="mb-1.5 text-sm font-medium text-primary">{t("component.sidebar.affiliateTitle")}</p>
+      <p className="mb-1.5 text-base font-semibold leading-snug tracking-tight text-foreground">
+        {t("component.sidebar.affiliateSubtitle")}
+      </p>
+      <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
+        {t("component.sidebar.affiliateDescription")}
+      </p>
+      <a
+        href="mailto:opentrashtech@gmail.com?subject=Affiliate%20Program%20Inquiry"
+        className="inline-flex min-h-9 items-center rounded-lg border border-border px-4 text-sm font-semibold text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {t("component.sidebar.affiliateJoin")}
+      </a>
     </div>
   );
 }
 
 export interface DiscoverySidebarProps {
   initialData?: SidebarData;
+  /** Sections the page already shows in its main column */
+  hide?: (keyof SidebarData)[];
 }
 
 // ─── Main Component ────────────────────────────────────────────────────────────
 
-export default function DiscoverySidebar({ initialData }: DiscoverySidebarProps = {}) {
+export default function DiscoverySidebar({ initialData, hide = [] }: DiscoverySidebarProps = {}) {
+  const { t } = useTranslation();
   const [data, setData] = useState<SidebarData | null>(initialData || null);
   const [isLoading, setIsLoading] = useState(!initialData);
   const [isRetrying, setIsRetrying] = useState(false);
@@ -236,7 +245,6 @@ export default function DiscoverySidebar({ initialData }: DiscoverySidebarProps 
   const pathname = usePathname();
   const storeLang = useLanguageStore((state) => state.lang);
   const activeLocale = pathname?.startsWith("/vi") ? "vi" : (storeLang || "en");
-  const isVi = activeLocale === "vi";
 
   const cacheKey = `open_idear_feed_sidebar_${activeLocale}`;
   const isMountedRef = useRef(true);
@@ -335,138 +343,91 @@ export default function DiscoverySidebar({ initialData }: DiscoverySidebarProps 
     fetchSidebar();
   }, [fetchSidebar, initialData]);
 
+  const loadingFirst = isLoading && !data;
+  const isShown = (section: keyof SidebarData) =>
+    !hide.includes(section) && (loadingFirst || Boolean(data?.[section]?.length));
+
   return (
-    <aside className="hidden lg:block w-72 xl:w-80 flex-shrink-0">
+    <aside className="hidden w-72 flex-shrink-0 lg:block xl:w-80">
       <div className="sticky top-24 space-y-5">
+        {!data && !isLoading && (
+          <div className={cardClass}>
+            <FeedConnectionState
+              compact={true}
+              status={sidebarStatus}
+              onRetry={() => fetchSidebar(true)}
+              isRetrying={isRetrying}
+              activeLocale={activeLocale}
+            />
+          </div>
+        )}
 
-        {/* ─── Trending ─────────────────────────────── */}
-        <div className="bg-card border border-border rounded-2xl p-4 shadow-sm">
-          <SectionHeader
-            icon={<Flame size={16} className="text-orange-500" />}
-            label={isVi ? "Thịnh hành" : "Trending"}
-          />
-          {isLoading && !data ? (
-            <PostSkeletons count={5} />
-          ) : data?.trending && data.trending.length > 0 ? (
-            <div className="space-y-1">
-              {data.trending.map((post) => (
+        {/* A section without content is left out rather than shown empty */}
+        {isShown("trending") && (
+          <div className={cardClass}>
+            <SectionHeader label={t("component.sidebar.trending")} />
+            {loadingFirst ? (
+              <PostSkeletons count={5} />
+            ) : (
+              data!.trending.map((post) => (
                 <MiniPostCard key={post._id} post={post} activeLocale={activeLocale} />
-              ))}
-            </div>
-          ) : !data ? (
-            <FeedConnectionState
-              compact={true}
-              status={sidebarStatus}
-              onRetry={() => fetchSidebar(true)}
-              isRetrying={isRetrying}
-              activeLocale={activeLocale}
-            />
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              {isVi ? "Chưa có bài viết thịnh hành." : "No trending posts yet."}
-            </p>
-          )}
-        </div>
+              ))
+            )}
+          </div>
+        )}
 
-        {/* ─── Latest Posts ─────────────────────────── */}
-        <div className="bg-card border border-border rounded-2xl p-4 shadow-sm">
-          <SectionHeader
-            icon={<BookOpen size={16} className="text-primary" />}
-            label={isVi ? "Bài viết mới" : "Latest Posts"}
-          />
-          {isLoading && !data ? (
-            <PostSkeletons count={5} />
-          ) : data?.latestPosts && data.latestPosts.length > 0 ? (
-            <div className="space-y-1">
-              {data.latestPosts.map((post) => (
-                <MiniPostCard key={post._id} post={post} activeLocale={activeLocale} />
-              ))}
-              <Link
-                href={activeLocale === "vi" ? "/vi/recently-post" : "/recently-post"}
-                className="flex items-center gap-1 mt-2 text-xs font-semibold text-primary hover:underline"
-              >
-                {activeLocale === "vi" ? "Xem tất cả bài viết" : "See all posts"}{" "}
-                <ArrowRight size={11} />
-              </Link>
-            </div>
-          ) : !data ? (
-            <FeedConnectionState
-              compact={true}
-              status={sidebarStatus}
-              onRetry={() => fetchSidebar(true)}
-              isRetrying={isRetrying}
-              activeLocale={activeLocale}
-            />
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              {isVi ? "Chưa có bài viết." : "No posts yet."}
-            </p>
-          )}
-        </div>
+        {isShown("latestPosts") && (
+          <div className={cardClass}>
+            <SectionHeader label={t("component.sidebar.latestPosts")} />
+            {loadingFirst ? (
+              <PostSkeletons count={5} />
+            ) : (
+              <>
+                {data!.latestPosts.map((post) => (
+                  <MiniPostCard key={post._id} post={post} activeLocale={activeLocale} />
+                ))}
+                <MoreLink
+                  href={activeLocale === "vi" ? "/vi/recently-post" : "/recently-post"}
+                  label={t("component.sidebar.seeAllPosts")}
+                />
+              </>
+            )}
+          </div>
+        )}
 
-        {/* ─── Popular Series ───────────────────────── */}
-        <div className="bg-card border border-border rounded-2xl p-4 shadow-sm">
-          <SectionHeader
-            icon={<Trophy size={16} className="text-primary" />}
-            label={isVi ? "Series nổi bật" : "Popular Series"}
-          />
-          {isLoading && !data ? (
-            <PostSkeletons count={4} />
-          ) : data?.popularSeries && data.popularSeries.length > 0 ? (
-            <div className="space-y-1">
-              {data.popularSeries.map((series) => (
-                <MiniSeriesCard key={series._id} series={series} />
-              ))}
-            </div>
-          ) : !data ? (
-            <FeedConnectionState
-              compact={true}
-              status={sidebarStatus}
-              onRetry={() => fetchSidebar(true)}
-              isRetrying={isRetrying}
-              activeLocale={activeLocale}
-            />
-          ) : (
-            <p className="text-xs text-muted-foreground">{isVi ? "Chưa có series." : "No series yet."}</p>
-          )}
-        </div>
+        {isShown("popularSeries") && (
+          <div className={cardClass}>
+            <SectionHeader label={t("component.sidebar.popularSeries")} />
+            {loadingFirst ? (
+              <PostSkeletons count={4} />
+            ) : (
+              <>
+                {data!.popularSeries.map((series) => (
+                  <MiniSeriesCard key={series._id} series={series} />
+                ))}
+                <MoreLink href="/series" label={t("component.sidebar.seeAllSeries")} />
+              </>
+            )}
+          </div>
+        )}
 
-        {/* ─── Affiliate Deals ──────────────────────── */}
+        {isShown("featuredCourses") && (
+          <div className={cardClass}>
+            <SectionHeader label={t("component.sidebar.courses")} />
+            {loadingFirst ? (
+              <PostSkeletons count={3} />
+            ) : (
+              <>
+                {data!.featuredCourses.map((course) => (
+                  <MiniCourseCard key={course._id} course={course} />
+                ))}
+                <MoreLink href="/courses" label={t("component.sidebar.browseAllCourses")} />
+              </>
+            )}
+          </div>
+        )}
+
         <AffiliateCard />
-
-        {/* ─── Courses ──────────────────────────────── */}
-        <div className="bg-card border border-border rounded-2xl p-4 shadow-sm">
-          <SectionHeader
-            icon={<GraduationCap size={16} className="text-primary" />}
-            label={isVi ? "Khóa học" : "Courses"}
-          />
-          {isLoading && !data ? (
-            <PostSkeletons count={3} />
-          ) : data?.featuredCourses && data.featuredCourses.length > 0 ? (
-            <div className="space-y-1">
-              {data.featuredCourses.map((course) => (
-                <MiniCourseCard key={course._id} course={course} />
-              ))}
-              <Link
-                href="/courses"
-                className="flex items-center gap-1 mt-2 text-xs font-semibold text-primary hover:underline"
-              >
-                {isVi ? "Xem tất cả khóa học" : "Browse all courses"} <ArrowRight size={11} />
-              </Link>
-            </div>
-          ) : !data ? (
-            <FeedConnectionState
-              compact={true}
-              status={sidebarStatus}
-              onRetry={() => fetchSidebar(true)}
-              isRetrying={isRetrying}
-              activeLocale={activeLocale}
-            />
-          ) : (
-            <p className="text-xs text-muted-foreground">{isVi ? "Chưa có khóa học." : "No courses available yet."}</p>
-          )}
-        </div>
-
       </div>
     </aside>
   );

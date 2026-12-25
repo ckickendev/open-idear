@@ -250,7 +250,6 @@ function LessonRow({
   const handleVideoUploaded = (mediaId: string, title?: string) => {
     setShowVideoUpload(false);
     onVideoAttach(lesson._id, mediaId, title);
-    toast.success("Video attached to lesson!");
   };
 
   return (
@@ -813,7 +812,6 @@ export default function CourseBuilderPage() {
       const detail = (e as CustomEvent).detail;
       if (detail?.lessonId && detail?.mediaId) {
         handleVideoAttach(detail.lessonId, detail.mediaId, detail.title);
-        toast.success(`Video attached to "${detail.title || "Lesson"}"!`);
       }
     };
     window.addEventListener("openidear:video-attached", handleAttached);
@@ -859,6 +857,7 @@ export default function CourseBuilderPage() {
             }
           : prev
       );
+      toast.success("Section updated");
     } catch (e: any) {
       toast.error(e.message || "Failed to update section");
     }
@@ -897,6 +896,7 @@ export default function CourseBuilderPage() {
       const orderedIds = chapters.map((ch) => ch._id);
       const res = await courseApi.reorderChapters(course._id, orderedIds);
       if (!res.success) throw new Error(res.message);
+      toast.success("Order saved", { id: "reorder" });
     } catch (e: any) {
       toast.error(e.message || "Failed to reorder sections");
       fetchCourse(); // Rollback on error
@@ -938,7 +938,8 @@ export default function CourseBuilderPage() {
 
   const handleUpdateLesson = async (
     lessonId: string,
-    data: Partial<Lesson>
+    data: Partial<Lesson>,
+    successMessage = "Lesson updated"
   ) => {
     try {
       const res = await courseApi.updateLesson({ lessonId, ...data });
@@ -957,6 +958,8 @@ export default function CourseBuilderPage() {
             }
           : prev
       );
+      // One id per lesson: a finished video upload reports here more than once
+      toast.success(successMessage, { id: `lesson-${lessonId}` });
     } catch (e: any) {
       toast.error(e.message || "Failed to update lesson");
     }
@@ -1018,6 +1021,7 @@ export default function CourseBuilderPage() {
       const orderedIds = lessons.map((l) => l._id);
       const res = await courseApi.reorderLessons(chapterId, orderedIds);
       if (!res.success) throw new Error(res.message);
+      toast.success("Order saved", { id: "reorder" });
     } catch (e: any) {
       toast.error(e.message || "Failed to reorder lessons");
       fetchCourse();
@@ -1029,7 +1033,7 @@ export default function CourseBuilderPage() {
     if (title && title.trim()) {
       updateData.title = title.trim();
     }
-    handleUpdateLesson(lessonId, updateData);
+    handleUpdateLesson(lessonId, updateData, "Video attached to the lesson");
   };
 
   const handleVideoDelete = async (lessonId: string) => {
@@ -1049,7 +1053,7 @@ export default function CourseBuilderPage() {
             }
           : prev
       );
-      toast.success("Video deleted from Cloudinary and database successfully!");
+      toast.success("Video deleted");
     } catch (e: any) {
       toast.error(e.message || "Failed to delete video");
     }
