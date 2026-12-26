@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { Editor } from "@tiptap/react";
+import { Editor, useEditorState } from "@tiptap/react";
+import { useTranslation } from "@/app/hook/useTranslation";
 import {
   Bold,
   Italic,
@@ -11,6 +12,8 @@ import {
   AlignRight,
   List,
   ListOrdered,
+  ListChecks,
+  Lightbulb,
   Quote,
   Code,
   Minus,
@@ -62,6 +65,9 @@ const GroupLabel = ({ children }: { children: React.ReactNode }) => (
 );
 
 const Toolbar: React.FC<ToolbarProps> = ({ editor, onInsertProduct }) => {
+  const { t } = useTranslation();
+  // TipTap does not render again when the cursor moves, so the pressed buttons would go stale
+  useEditorState({ editor, selector: ({ transactionNumber }) => transactionNumber });
   if (!editor) return null;
 
   const iconSize = 16;
@@ -132,7 +138,7 @@ const Toolbar: React.FC<ToolbarProps> = ({ editor, onInsertProduct }) => {
       <GroupLabel>Lists</GroupLabel>
       <ToolbarButton
         onClick={() => editor.chain().focus().toggleBulletList().run()}
-        isActive={editor.isActive("bulletList")}
+        isActive={editor.isActive("bulletList", { checklist: false })}
         title="Bullet list"
       >
         <List size={iconSize} />
@@ -143,6 +149,13 @@ const Toolbar: React.FC<ToolbarProps> = ({ editor, onInsertProduct }) => {
         title="Numbered list"
       >
         <ListOrdered size={iconSize} />
+      </ToolbarButton>
+      <ToolbarButton
+        onClick={() => editor.chain().focus().toggleChecklist().run()}
+        isActive={editor.isActive("bulletList", { checklist: true })}
+        title={t("editor.blocks.checklist.label")}
+      >
+        <ListChecks size={iconSize} />
       </ToolbarButton>
 
       <Divider />
@@ -155,6 +168,17 @@ const Toolbar: React.FC<ToolbarProps> = ({ editor, onInsertProduct }) => {
         title="Blockquote (⌘⇧B)"
       >
         <Quote size={iconSize} />
+      </ToolbarButton>
+      <ToolbarButton
+        onClick={() =>
+          editor.isActive("callout")
+            ? editor.chain().focus().unsetCallout().run()
+            : editor.chain().focus().setCallout("tip").run()
+        }
+        isActive={editor.isActive("callout")}
+        title={t("editor.blocks.callout.label")}
+      >
+        <Lightbulb size={iconSize} />
       </ToolbarButton>
       <ToolbarButton
         onClick={() => editor.chain().focus().toggleCodeBlock().run()}

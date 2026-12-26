@@ -19,28 +19,18 @@ const en = {
     "copyLink": "Copy link",
     "accountMenu": "Account menu",
     "cancel": "Cancel",
-    "resetFilters": "Reset filters"
+    "resetFilters": "Reset filters",
+    "retry": "Try again"
   },
   "coursesPage": {
     "badge": "OpenIdear Academy",
     "title1": "Learn practical skills.",
     "title2": "Build your future.",
-    "subtitle": "From software architecture and cloud computing to AI. Learn step by step from people who do the work.",
+    "subtitle": "Video courses you can follow at your own pace, with free sample lessons and AI help inside each lesson.",
     "searchLabel": "Search courses",
     "searchPlaceholder": "What do you want to learn?",
     "search": "Search",
-    "popular": "Suggestions:",
-    "heroAlt": "People learning together around laptops",
-    "instructorQ": "Are you an instructor?",
-    "instructorDesc": "Create a course and share what you know.",
-    "instructorCta": "Instructor dashboard",
     "pathsTitle": "Browse by field",
-    "pathsDesc": "Pick a field to see the courses available in it.",
-    "viewCourses": "View courses",
-    "web": "Web Development",
-    "ai": "Artificial Intelligence",
-    "data": "Data Science",
-    "mobile": "Mobile Development",
     "whyTitle": "Why learn with OpenIdear?",
     "why1Title": "Learn at your own pace",
     "why1Desc": "Watch video lessons whenever it suits you and pick up where you left off.",
@@ -51,8 +41,8 @@ const en = {
     "teachTitle": "Teach what you love.",
     "teachDesc": "Turn your real-world experience into a course. OpenIdear handles the video hosting and gives you AI tools to plan the curriculum.",
     "teachCta": "Start teaching",
-    "teachAlt": "Instructor working with a small team",
-    "topicsTitle": "Browse by topic"
+    "loadFailed": "Could not load the courses.",
+    "empty": "No courses yet."
   },
   "courseDetail": {
     "courses": "Courses",
@@ -64,7 +54,6 @@ const en = {
     "content": "Course content",
     "sections": "sections",
     "lectures": "lectures",
-    "total": "total",
     "expandAll": "Expand all",
     "collapseAll": "Collapse all",
     "mustEnroll": "Enroll in this course to open this lesson",
@@ -72,10 +61,8 @@ const en = {
     "emptySection": "This section has no lessons yet.",
     "emptyCourse": "This course has no content yet.",
     "previewTitle": "Course preview",
-    "noVideo": "No video is available for this lesson.",
     "samples": "Free sample lessons",
     "previewCourse": "Preview this course",
-    "noPreview": "This course has no preview video",
     "free": "Free",
     "off": "{percent}% off",
     "go": "Go to course",
@@ -85,9 +72,8 @@ const en = {
     "addToCart": "Add to cart",
     "buyNow": "Buy now",
     "enrolled": "You are enrolled in this course",
-    "guarantee": "30-day money-back guarantee",
     "includes": "This course includes:",
-    "hoursVideo": "{hours} hours of video",
+    "hoursVideo": "{duration} of video",
     "devices": "Access on phone and computer",
     "lifetime": "Full lifetime access",
     "signInCart": "Please sign in to add to cart",
@@ -98,15 +84,30 @@ const en = {
     "enrollOk": "You are enrolled",
     "enrollFailed": "Could not enroll. Please try again."
   },
+  "seriesPage": {
+    "title": "Series",
+    "subtitle": "Articles on one subject, collected in reading order. Start at part one, or jump to the part you need.",
+    "searchLabel": "Search by title or author",
+    "loadFailed": "Could not load the series.",
+    "empty": "No series yet.",
+    "noMatch": "No series match “{query}”.",
+    "clearSearch": "Clear search",
+    "count": "{count} articles",
+    "countOne": "{count} article",
+    "start": "Start reading",
+    "breadcrumb": "Breadcrumb",
+    "listTitle": "In this series",
+    "listDesc": "Read from top to bottom, or pick the part you need.",
+    "noPosts": "This series has no published articles yet.",
+    "more": "More series by this author"
+  },
   "courseSearch": {
     "placeholder": "Search courses…",
     "found": "{count} courses",
-    "filterResults": "Filter results",
     "filters": "Filters",
     "categories": "Categories",
     "price": "Price",
-    "clear": "Clear",
-    "reset": "Reset all filters",
+    "reset": "Clear filters",
     "resultsFor": "Results for “{query}”",
     "all": "All courses",
     "none": "No courses found",
@@ -115,14 +116,7 @@ const en = {
     "free": "Free",
     "under500": "Under 500,000 VND",
     "above500": "500,000 VND and up",
-    "web": "Web Development",
-    "ai": "Artificial Intelligence",
-    "data": "Data Science",
-    "security": "Cybersecurity",
-    "cloud": "Cloud Computing",
-    "devops": "DevOps",
-    "mobile": "Mobile App",
-    "uiux": "UI/UX Design"
+    "foundOne": "{count} course"
   },
   "checkoutPage": {
     "bank": "Bank transfer",
@@ -658,6 +652,146 @@ const en = {
     "error": "The diagram could not be drawn. Check the code above."
   },
   "editor": {
+    "blocks": {
+      "add": "Add block",
+      "menu": "Blocks",
+      "search": "Search blocks...",
+      "none": "No matching blocks",
+      "start_hint": "Start writing, or type / to add a block",
+      "slash_hint": "Type / to add a block",
+      "heading_hint": "Heading",
+      "category": {
+        "content": "Text and media",
+        "guide": "How-to guide",
+        "more": "More blocks",
+        "templates": "Article templates"
+      },
+      "paragraph": {
+        "label": "Text",
+        "description": "A new paragraph"
+      },
+      "heading1": {
+        "label": "Heading 1",
+        "description": "Very large title"
+      },
+      "heading2": {
+        "label": "Heading 2",
+        "description": "Title of a section"
+      },
+      "heading3": {
+        "label": "Heading 3",
+        "description": "Title inside a section"
+      },
+      "image": {
+        "label": "Image",
+        "description": "From the library or your computer"
+      },
+      "link": {
+        "label": "Link",
+        "description": "Text that opens a page"
+      },
+      "blockquote": {
+        "label": "Quote",
+        "description": "Someone's exact words"
+      },
+      "codeBlock": {
+        "label": "Code",
+        "description": "Code or a command"
+      },
+      "step": {
+        "label": "Step",
+        "description": "The next numbered step"
+      },
+      "checklist": {
+        "label": "Checklist",
+        "description": "Items readers can tick off"
+      },
+      "callout": {
+        "label": "Callout",
+        "description": "A tip, note or other box"
+      },
+      "warning": {
+        "label": "Warning",
+        "description": "What can hurt, break or be lost"
+      },
+      "check": {
+        "label": "How to check",
+        "description": "Shows that a step worked"
+      },
+      "summary": {
+        "label": "At a glance",
+        "description": "Time, difficulty, cost and audience"
+      },
+      "troubleshooting": {
+        "label": "Troubleshooting",
+        "description": "Problem, cause and fix"
+      },
+      "takeaway": {
+        "label": "Key takeaway",
+        "description": "The one thing to remember"
+      },
+      "comparison": {
+        "label": "Comparison",
+        "description": "A table for two options"
+      },
+      "pros_cons": {
+        "label": "Pros and cons",
+        "description": "Strengths next to drawbacks"
+      },
+      "faq": {
+        "label": "Question",
+        "description": "A question and its answer"
+      },
+      "cta": {
+        "label": "Next action",
+        "description": "What readers can do now"
+      },
+      "product_embed": {
+        "label": "Shop product",
+        "description": "A card with the current price"
+      },
+      "guide_template": {
+        "label": "How-to guide",
+        "description": "Preparation, steps, checks and fixes"
+      },
+      "buying_template": {
+        "label": "Buying guide",
+        "description": "Needs, specs, picks and mistakes"
+      }
+    },
+    "table": {
+      "toolbar": "Table",
+      "add_row": "Add row",
+      "add_column": "Add column",
+      "delete_row": "Delete row",
+      "delete_column": "Delete column",
+      "delete_table": "Delete table"
+    },
+    "callout": {
+      "toolbar": "Callout",
+      "tip": "Tip",
+      "info": "Note",
+      "warning": "Warning",
+      "caution": "Danger",
+      "check": "How to check",
+      "summary": "At a glance",
+      "takeaway": "Key takeaway",
+      "remove": "Remove box"
+    },
+    "guide_check": {
+      "title": "How-to guide",
+      "title_text": "Unfinished text",
+      "all_good": "Nothing is missing. Steps checked: {count}.",
+      "found": "Worth another look. You can still publish.",
+      "open": "View",
+      "hint": "Template text not replaced yet: {count}",
+      "step_order": "Step numbers out of order: {count}",
+      "step_picture": "Steps without a picture, table or code: {count}",
+      "summary": "No \"At a glance\" box before step 1",
+      "needs": "No checklist of what to prepare before step 1",
+      "check": "No \"How to check\" box shows that a step worked",
+      "trouble": "No section for when something goes wrong"
+    },
     "image_check": {
       "title": "Images in this article",
       "checking": "Checking images...",

@@ -20,6 +20,9 @@ import { ImageUploadExtension } from "./imageUpload";
 import { ImagePlaceholderExtension } from "./imagePlaceholder";
 import { ProductEmbedExtension } from "./productEmbed";
 import { MermaidPreviewExtension } from "./mermaidPreview";
+import { CalloutExtension } from "./callout";
+import { ChecklistExtension } from "./checklist";
+import { TemplateHintExtension } from "./templateHint";
 import en from "@/app/locales/en";
 import vi from "@/app/locales/vi";
 import { useLanguageStore } from "@/store/useLanguage";
@@ -32,7 +35,6 @@ interface ImageDropCallbacks {
 }
 
 interface ExtensionBundleOptions {
-  placeholder?: string;
   imageCallbacks?: ImageDropCallbacks;
 }
 
@@ -47,8 +49,7 @@ interface ExtensionBundleOptions {
 export function createEditorExtensions(
   options: ExtensionBundleOptions = {},
 ): Extensions {
-  const { placeholder = "Start writing your ideas...", imageCallbacks } =
-    options;
+  const { imageCallbacks } = options;
 
   return [
     StarterKit.configure({
@@ -87,7 +88,11 @@ export function createEditorExtensions(
     ArticleImageExtension,
     ImageUploadExtension,
     Placeholder.configure({
-      placeholder,
+      placeholder: ({ editor, node }) => {
+        const { blocks } = (useLanguageStore.getState().lang === "vi" ? vi : en).editor;
+        if (node.type.name === "heading") return blocks.heading_hint;
+        return editor.isEmpty ? blocks.start_hint : blocks.slash_hint;
+      },
     }),
     TextAlign.configure({
       types: ["heading", "paragraph", "tableCell", "tableHeader"],
@@ -104,6 +109,9 @@ export function createEditorExtensions(
     RawHtmlExtension,
     ImagePlaceholderExtension,
     ProductEmbedExtension,
+    CalloutExtension,
+    ChecklistExtension,
+    TemplateHintExtension,
     MermaidPreviewExtension.configure({
       getTexts: () => (useLanguageStore.getState().lang === "vi" ? vi : en).diagram,
     }),

@@ -7,6 +7,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 
 import "@/styles/editor.css";
+import "@/styles/guideBlocks.css";
 
 // ─── Feature Hooks ──────────────────────────────────────────────────────────
 import { usePostEditor } from "../hooks/usePostEditor";
@@ -82,6 +83,12 @@ import type { ImportedAssetRecord } from "@/features/ai-visual/types/aiVisual.ty
 import { useBlockActions } from "../hooks/useBlockActions";
 import ImageCheckNotice from "./ImageCheckNotice";
 import type { ArticleImage } from "../utils/imageChecks";
+import GuideCheckNotice from "./GuideCheckNotice";
+import SlashMenu from "./SlashMenu";
+import BlockContextBar from "./BlockContextBar";
+import { guideBlockHtml, type InsertableBlock } from "../utils/guideBlocks";
+import { nextStepNumber } from "../utils/guideChecks";
+import { insertHtmlAtCursor } from "../utils/insertBlocks";
 import { hasPendingImageUploads, uploadImagesIntoEditor } from "../extensions/imageUpload";
 import {
   IMAGE_ACTION_EVENT,
@@ -471,7 +478,6 @@ export default function EditorShell() {
     getText,
     setContent,
   } = usePostEditor({
-    placeholder: "Start writing your ideas...",
     onContentChange: () => {
       hasUserEditedRef.current = true;
       // When editor content changes, mark auto-save as dirty
@@ -1179,134 +1185,80 @@ export default function EditorShell() {
     }
   };
 
+  const hasFocusedRef = useRef(false);
+  useEffect(() => {
+    if (!editor) return;
+    const onFocus = () => {
+      hasFocusedRef.current = true;
+    };
+    editor.on("focus", onFocus);
+    return () => {
+      editor.off("focus", onFocus);
+    };
+  }, [editor]);
+
   // ─── Block Insert ────────────────────────────────────────────────────
 
   const insertElementAtPosition = (type: string) => {
     if (!editor) return;
-    const position = editor.state.doc.content.size;
+    // Until the author has clicked in the article, "here" means the end
+    const position = hasFocusedRef.current ? editor.state.selection.to : editor.state.doc.content.size;
+    const insert = (html: string) => insertHtmlAtCursor(editor, html, position);
 
     switch (type) {
       case "paragraph":
-        editor
-          .chain()
-          .focus()
-          .insertContentAt(position, "<p>Type your paragraph here</p>")
-          .run();
+        insert("<p></p>");
         break;
       case "heading1":
-        editor
-          .chain()
-          .focus()
-          .insertContentAt(position, "<h1>Heading 1</h1>")
-          .run();
+        insert("<h1></h1>");
         break;
       case "heading2":
-        editor
-          .chain()
-          .focus()
-          .insertContentAt(position, "<h2>Heading 2</h2>")
-          .run();
+        insert("<h2></h2>");
         break;
       case "heading3":
-        editor
-          .chain()
-          .focus()
-          .insertContentAt(position, "<h3>Heading 3</h3>")
-          .run();
+        insert("<h3></h3>");
+        break;
+      case "blockquote":
+        insert("<blockquote><p></p></blockquote>");
+        break;
+      case "codeBlock":
+        insert("<pre><code></code></pre>");
         break;
       case "image":
         setImageTarget({ type: "cursor" });
         setShowImageUpload(true);
         break;
-      case "link": {
+      case "link":
         setLinkInsertPos(position);
         setShowLinkModal(true);
-        break;
-      }
-      case "blockquote":
-        editor
-          .chain()
-          .focus()
-          .insertContentAt(
-            position,
-            "<blockquote>Add a quote here</blockquote>",
-          )
-          .run();
-        break;
-      case "codeBlock":
-        editor
-          .chain()
-          .focus()
-          .insertContentAt(
-            position,
-            "<pre><code>// insert code here</code></pre>",
-          )
-          .run();
-        break;
-      case "callout":
-        editor
-          .chain()
-          .focus()
-          .insertContentAt(
-            position,
-            "<blockquote><p><strong>Note:</strong> Add your callout content here.</p></blockquote>",
-          )
-          .run();
-        break;
-      case "takeaway":
-        editor
-          .chain()
-          .focus()
-          .insertContentAt(
-            position,
-            "<blockquote><p><strong>Key Takeaway:</strong> Summarize the single most important insight readers should remember from this section.</p></blockquote>",
-          )
-          .run();
-        break;
-      case "faq":
-        editor
-          .chain()
-          .focus()
-          .insertContentAt(
-            position,
-            "<p><strong>Q: What is your question?</strong></p><p>A: Your answer goes here.</p>",
-          )
-          .run();
-        break;
-      case "comparison":
-        editor
-          .chain()
-          .focus()
-          .insertContentAt(
-            position,
-            "<table><tr><th>Criteria</th><th>Option A</th><th>Option B</th></tr><tr><td>Performance</td><td>Baseline</td><td>Faster</td></tr><tr><td>Cost</td><td>Lower</td><td>Higher</td></tr><tr><td>Best For</td><td>Budget builds</td><td>Long-term upgrades</td></tr></table>",
-          )
-          .run();
-        break;
-      case "pros_cons":
-        editor
-          .chain()
-          .focus()
-          .insertContentAt(
-            position,
-            "<table><tr><th>Strengths (Pros)</th><th>Trade-offs (Cons)</th></tr><tr><td>Clear real-world advantage</td><td>Key limitation or cost</td></tr><tr><td>Easy to adopt</td><td>Compatibility caveat</td></tr></table>",
-          )
-          .run();
-        break;
-      case "cta":
-        editor
-          .chain()
-          .focus()
-          .insertContentAt(
-            position,
-            "<p><strong>🚀 Get Started Today</strong></p><p>Take the next step. <a href=\"#\">Click here to learn more</a>.</p>",
-          )
-          .run();
         break;
       case "product_embed":
         setShowProductModal(true);
         break;
+      default:
+        insert(
+          guideBlockHtml(
+            type as InsertableBlock,
+            editorLocale,
+            nextStepNumber(editor.state.doc, position),
+          ),
+        );
     }
+  };
+
+  /** From the publish drawer: shows a place in the article that needs work. */
+  const showPlaceInArticle = (pos: number) => {
+    if (!editor) return;
+    setPublishDrawerOpen(false);
+    if (mode === "html") applyHtml();
+    else setMode("visual");
+    // Wait until the drawer is gone and the article is back on screen
+    setTimeout(() => {
+      editor.chain().focus(Math.min(pos + 1, editor.state.doc.content.size), { scrollIntoView: false }).run();
+      const { node } = editor.view.domAtPos(editor.state.selection.from);
+      const element = node instanceof Element ? node : node.parentElement;
+      element?.scrollIntoView({ block: "center" });
+    }, 100);
   };
 
   // ─── Image Upload Handlers ───────────────────────────────────────────
@@ -1674,11 +1626,15 @@ export default function EditorShell() {
           <main className="flex-1 h-full min-w-0 overflow-y-auto custom-scrollbar flex flex-col items-center">
             {/* Subtle sticky formatting bar above the page in visual mode (hidden in Focus Mode) */}
             {!focusMode && mode === "visual" && editor && !isTranslating && (
-              <div className="sticky top-0 z-20 w-full flex justify-center py-2.5 px-4 bg-[var(--color-editor-bg)]/85 backdrop-blur-md border-b border-[var(--color-editor-border)]/40">
+              <div className="sticky top-0 z-20 w-full py-2.5 px-4 bg-[var(--color-editor-bg)]/85 backdrop-blur-md border-b border-[var(--color-editor-border)]/40">
                 <Toolbar
                   editor={editor}
                   onInsertProduct={() => setShowProductModal(true)}
                 />
+                {/* Over the article, so the text does not jump when it appears */}
+                <div className="absolute inset-x-4 top-full pt-1.5 pointer-events-none">
+                  <BlockContextBar editor={editor} />
+                </div>
               </div>
             )}
 
@@ -1868,12 +1824,13 @@ export default function EditorShell() {
                 </div>
               ) : mode === "preview" ? (
                 /* Dynamic Viewport and Theme Preview System */
-                <LivePreviewSystem html={getHTML()} title={title} />
+                <LivePreviewSystem html={getHTML()} title={title} locale={editorLocale} />
               ) : (
                 /* Visual editor */
                 <div className="animate-[fade-in_0.15s_ease-out] relative">
                   {/* Editor canvas */}
                   <EditorCanvas editor={editor} locale={editorLocale} />
+                  {editor && <SlashMenu editor={editor} onInsert={insertElementAtPosition} />}
 
                   {/* Contextual AI Assist Bubble Menu */}
                   {editor && (
@@ -1991,7 +1948,14 @@ export default function EditorShell() {
             onClose={() => setPublishDrawerOpen(false)}
             onPublish={onPublishHandle}
             onUnpublish={handleUnpublish}
-            notice={editor && <ImageCheckNotice editor={editor} onOpenImage={showImageInArticle} />}
+            notice={
+              editor && (
+                <>
+                  <GuideCheckNotice editor={editor} onOpen={showPlaceInArticle} />
+                  <ImageCheckNotice editor={editor} onOpenImage={showImageInArticle} />
+                </>
+              )
+            }
             activeLocale={editorLocale}
             isPublished={!!postId && publishHook.isPublished}
             categories={categories}

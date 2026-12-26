@@ -38,6 +38,16 @@
   transition: opacity 0.2s ease;
 }
 
+/* The line with the cursor, when it is empty */
+.editor-canvas.ProseMirror > :is(h1, h2, h3).is-empty::before,
+.editor-canvas.ProseMirror:focus > p.is-empty:not(.is-editor-empty)::before {
+  content: attr(data-placeholder);
+  color: var(--color-editor-muted);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
 .editor-canvas.ProseMirror:focus p.is-editor-empty:first-child::before {
   opacity: 0.6;
 }

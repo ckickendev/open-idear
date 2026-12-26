@@ -1,0 +1,97 @@
+/* Callouts and checklists, in the editor, its preview and the article page.
+   Colours are mixed with the text colour, so they work on light and dark pages.
+   The label follows the language of the article. */
+
+.guide-callout {
+  --tone: #0284c7;
+  margin: 1.75rem 0;
+  padding: 0.875rem 1.25rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--tone) 35%, transparent);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--tone) 9%, transparent);
+}
+
+.guide-callout::before {
+  display: block;
+  margin-bottom: 0.375rem;
+  color: color-mix(in srgb, var(--tone) 60%, currentColor);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.5;
+  content: "Note";
+}
+
+.guide-callout--tip { --tone: #059669; }
+.guide-callout--warning { --tone: #d97706; }
+.guide-callout--caution { --tone: #dc2626; }
+.guide-callout--check { --tone: #0d9488; }
+.guide-callout--summary { --tone: #64748b; }
+.guide-callout--takeaway { --tone: #2563eb; }
+
+.guide-callout--tip::before { content: "Tip"; }
+.guide-callout--warning::before { content: "Warning"; }
+.guide-callout--caution::before { content: "Danger"; }
+.guide-callout--check::before { content: "How to check"; }
+.guide-callout--summary::before { content: "At a glance"; }
+.guide-callout--takeaway::before { content: "Key takeaway"; }
+
+.guide-callout:lang(vi)::before { content: "Lưu ý"; }
+.guide-callout--tip:lang(vi)::before { content: "Mẹo"; }
+.guide-callout--warning:lang(vi)::before { content: "Cảnh báo"; }
+.guide-callout--caution:lang(vi)::before { content: "Nguy hiểm"; }
+.guide-callout--check:lang(vi)::before { content: "Cách kiểm tra"; }
+.guide-callout--summary:lang(vi)::before { content: "Thông tin nhanh"; }
+.guide-callout--takeaway:lang(vi)::before { content: "Điểm chính"; }
+
+.guide-callout > :first-child { margin-top: 0; }
+.guide-callout > :last-child { margin-bottom: 0; }
+.guide-callout li > p { margin: 0; }
+
+ul.guide-checklist.guide-checklist {
+  margin: 1.25rem 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.guide-checklist > li {
+  position: relative;
+  padding-left: 2rem;
+}
+
+.guide-checklist > li > p { margin: 0; }
+
+.guide-checklist > li::before,
+.guide-checklist__box {
+  position: absolute;
+  top: 0.3em;
+  left: 0;
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.guide-checklist > li::before {
+  border: 1.5px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 0.3rem;
+  content: "";
+}
+
+/* On the article page a real checkbox takes the place of the drawn one */
+.guide-checklist > li:has(> .guide-checklist__box)::before { content: none; }
+.guide-checklist__box {
+  margin: 0;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+.dark .guide-checklist__box { color-scheme: dark; }
+.guide-checklist__box:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.guide-checklist > li:has(> .guide-checklist__box:checked) { opacity: 0.65; }
+
+/* Editor only: text the author still has to replace */
+.editor-canvas .template-hint {
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, #d97706 14%, transparent);
+  color: color-mix(in srgb, #d97706 35%, currentColor);
+}

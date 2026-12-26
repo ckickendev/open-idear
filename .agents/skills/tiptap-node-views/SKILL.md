@@ -19,6 +19,22 @@ A custom TipTap node consists of two parts:
 
 ---
 
+### Prefer plain HTML with classes
+
+A block that is only styled content needs no NodeView. Callouts and checklists (`extensions/callout.ts`, `extensions/checklist.ts`) are normal HTML with class names, so both sanitizers keep them without a new rule. A new tag or `data-*` attribute must be allowed in `src/lib/security/sanitizeHtml.ts` **and** in the backend's `utils/articleContract.js`, or it disappears on save.
+
+### Add a block to the menu
+
+1. Add it to `BLOCK_MENU` in `constants/blockMenu.ts`. Both "Add block" and the `/` menu read this list.
+2. Add its label and description under `editor.blocks` in `en.ts` and `vi.ts`.
+3. Return its HTML from `guideBlockHtml` in `utils/guideBlocks.ts`, in both languages. Text the author must replace goes in `[[double brackets]]`.
+4. Style it in `styles/guideBlocks.css`, which the editor, the preview and the article page share.
+5. Run `src/features/editor/__tests__/guideBlocks.test.ts`: it checks both sanitizers and both languages.
+
+Insert with `insertHtmlAtCursor`, never at the end of the document.
+
+---
+
 ## 2. Best Practices for React NodeViews
 
 ### A. Wrapping & Selection Styling

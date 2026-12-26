@@ -24,6 +24,7 @@ import { X } from "lucide-react";
 import "@/styles/articleFigure.css";
 import "@/styles/articleBlocks.css";
 import "@/styles/articleDiagram.css";
+import "@/styles/guideBlocks.css";
 import { useTranslation } from "@/app/hook/useTranslation";
 import {
   createDiagramFigure,
@@ -215,6 +216,42 @@ export default function SanitizedHtmlView({ segments, isDark, mode }: SanitizedH
       pre.insertBefore(btnWrapper, pre.firstChild);
     });
   }, [segments]);
+
+  // Readers can tick the items of a checklist. The ticks stay on this device.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || mode !== "reader") return;
+    const items = Array.from(container.querySelectorAll<HTMLElement>(".guide-checklist > li"));
+    if (items.length === 0) return;
+
+    const storageKey = `checklist:${window.location.pathname}`;
+    let ticked = new Set<string>();
+    try {
+      ticked = new Set(JSON.parse(localStorage.getItem(storageKey) || "[]"));
+    } catch {
+      // Storage can be blocked. Ticking still works until the page is closed.
+    }
+    const boxes = items.map((item) => {
+      const text = item.textContent?.trim() ?? "";
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.className = "guide-checklist__box";
+      box.setAttribute("aria-label", text);
+      box.checked = ticked.has(text);
+      box.addEventListener("change", () => {
+        if (box.checked) ticked.add(text);
+        else ticked.delete(text);
+        try {
+          localStorage.setItem(storageKey, JSON.stringify([...ticked]));
+        } catch {
+          // See above
+        }
+      });
+      item.prepend(box);
+      return box;
+    });
+    return () => boxes.forEach((box) => box.remove());
+  }, [segments, mode]);
 
   // Mermaid code blocks become pictures
   useEffect(() => {

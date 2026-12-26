@@ -22,7 +22,6 @@ export function usePostEditor(
 ): UsePostEditorReturn {
   const {
     initialContent = "",
-    placeholder = "Start writing your ideas...",
     onContentChange,
     onImageFiles,
   } = options;
@@ -41,7 +40,6 @@ export function usePostEditor(
 
   const editor = useEditor({
     extensions: createEditorExtensions({
-      placeholder,
       imageCallbacks: {
         onImageFiles: (files, pos, currentEditor) => {
           onImageFilesRef.current?.(files, pos, currentEditor);

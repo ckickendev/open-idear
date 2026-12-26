@@ -6,6 +6,8 @@
 //  conversion, Content Studio draft storage, and preview markdown extraction.
 // =============================================================================
 
+import { calloutHtml, isCalloutVariant } from "./guideBlocks.ts";
+
 export function formatHtml(html: string): string {
   if (!html) return "";
   let formatted = html.replace(/>\s*</g, ">\n<");
@@ -62,7 +64,9 @@ export function convertBlocksToHtml(blocks: any[]): string {
           return `<blockquote><p>${block.content || ""}</p></blockquote>`;
         }
         case "callout": {
-          return `<blockquote><p><strong>${block.title || block.variant || "Note"}</strong>: ${block.content || ""}</p></blockquote>`;
+          const title = block.title ? `<strong>${block.title}</strong>: ` : "";
+          const variant = isCalloutVariant(block.variant) ? block.variant : "info";
+          return calloutHtml(variant, `<p>${title}${block.content || ""}</p>`);
         }
         case "faq": {
           const faqTitle = block.title || "Frequently Asked Questions";

@@ -104,7 +104,6 @@ export interface MediaAsset {
 
 export interface UsePostEditorOptions {
   initialContent?: string;
-  placeholder?: string;
   onContentChange?: () => void;
   onImageFiles?: (files: File[], pos: number, editor: Editor) => void;
 }

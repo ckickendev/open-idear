@@ -15,6 +15,8 @@ The owner decides at three points: the idea, their own input, and the final text
 - **Deep enough to act on.** Each section gives the explanation, a concrete example or number, and the limits or exceptions. About 1,500 words or more, unless the owner asks for a short one. Never pad to reach a length.
 - **Pictures in the body.** At least two that explain something: a diagram, a chart, or a screenshot of an official page. A decorative stock photo does not count.
 
+For a how-to or a buying guide, also follow [write-guide](../write-guide/SKILL.md): it has the structure, the step format and the review for guides.
+
 ## Before you start
 
 - Ask for what is missing, in one message: the topic, the language, and any facts, measurements, prices or sources they have about it.
@@ -62,7 +64,8 @@ Fix these in `article.md` yourself, and tell the owner what you changed:
 5. **Personal voice.** Rewrite every first-person sentence as neutral knowledge, also when the fact comes from the author input.
 6. **Code.** It runs or is valid, and does what the text says.
 7. **Depth.** Expand any section that only states a point without explaining it or giving an example.
-8. **Pictures.** The outline plans them in each section's `visual`. The AI draws diagrams as `mermaid` blocks. Make the charts and screenshots yourself, or tell the owner which are missing. Each one needs a caption, alt text and, if it is not ours, its source.
+8. **Boxes and lists.** Tips, warnings and checks start with a label the editor knows (`> **Tip:**`, `> **Cảnh báo:**`), and things to prepare are `- [ ]` items. The table is in [write-guide](../write-guide/SKILL.md).
+9. **Pictures.** The outline plans them in each section's `visual`. The AI draws diagrams as `mermaid` blocks. Make the charts and screenshots yourself, or tell the owner which are missing. Each one needs a caption, alt text and, if it is not ours, its source.
 
 ## Cover and SEO text
 

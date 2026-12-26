@@ -19,28 +19,18 @@ const vi = {
     "copyLink": "Sao chép liên kết",
     "accountMenu": "Menu tài khoản",
     "cancel": "Hủy",
-    "resetFilters": "Đặt lại bộ lọc"
+    "resetFilters": "Đặt lại bộ lọc",
+    "retry": "Thử lại"
   },
   "coursesPage": {
     "badge": "Học viện OpenIdear",
     "title1": "Học kỹ năng thực tế.",
     "title2": "Xây dựng tương lai.",
-    "subtitle": "Từ kiến trúc phần mềm, điện toán đám mây đến AI. Học từng bước cùng những người làm nghề.",
+    "subtitle": "Khóa học video để bạn học theo nhịp của mình, có bài học thử miễn phí và trợ lý AI ngay trong bài.",
     "searchLabel": "Tìm khóa học",
     "searchPlaceholder": "Bạn muốn học gì?",
     "search": "Tìm kiếm",
-    "popular": "Gợi ý:",
-    "heroAlt": "Nhóm học viên cùng học với máy tính",
-    "instructorQ": "Bạn là giảng viên?",
-    "instructorDesc": "Tạo khóa học và chia sẻ kiến thức của bạn.",
-    "instructorCta": "Trang giảng viên",
     "pathsTitle": "Khám phá theo lĩnh vực",
-    "pathsDesc": "Chọn một lĩnh vực để xem các khóa học hiện có.",
-    "viewCourses": "Xem khóa học",
-    "web": "Lập trình Web",
-    "ai": "Trí tuệ nhân tạo",
-    "data": "Khoa học dữ liệu",
-    "mobile": "Lập trình di động",
     "whyTitle": "Vì sao học cùng OpenIdear?",
     "why1Title": "Học theo nhịp của bạn",
     "why1Desc": "Xem bài giảng video bất cứ lúc nào và học tiếp từ chỗ đã dừng.",
@@ -51,8 +41,8 @@ const vi = {
     "teachTitle": "Dạy điều bạn yêu thích.",
     "teachDesc": "Biến kinh nghiệm thực tế thành khóa học. OpenIdear lo phần lưu trữ video và cung cấp công cụ AI để lên giáo trình.",
     "teachCta": "Bắt đầu giảng dạy",
-    "teachAlt": "Giảng viên làm việc cùng một nhóm nhỏ",
-    "topicsTitle": "Khám phá theo chủ đề"
+    "loadFailed": "Không tải được danh sách khóa học.",
+    "empty": "Chưa có khóa học nào."
   },
   "courseDetail": {
     "courses": "Khóa học",
@@ -64,7 +54,6 @@ const vi = {
     "content": "Nội dung khóa học",
     "sections": "chương",
     "lectures": "bài học",
-    "total": "tổng thời lượng",
     "expandAll": "Mở tất cả",
     "collapseAll": "Thu gọn tất cả",
     "mustEnroll": "Hãy đăng ký khóa học để mở bài học này",
@@ -72,10 +61,8 @@ const vi = {
     "emptySection": "Chương này chưa có bài học.",
     "emptyCourse": "Khóa học này chưa có nội dung.",
     "previewTitle": "Xem thử khóa học",
-    "noVideo": "Bài học này chưa có video.",
     "samples": "Bài học miễn phí",
     "previewCourse": "Xem thử khóa học này",
-    "noPreview": "Khóa học này chưa có video xem thử",
     "free": "Miễn phí",
     "off": "Giảm {percent}%",
     "go": "Vào học",
@@ -85,9 +72,8 @@ const vi = {
     "addToCart": "Thêm vào giỏ",
     "buyNow": "Mua ngay",
     "enrolled": "Bạn đã đăng ký khóa học này",
-    "guarantee": "Hoàn tiền trong 30 ngày",
     "includes": "Khóa học bao gồm:",
-    "hoursVideo": "{hours} giờ video",
+    "hoursVideo": "{duration} video bài giảng",
     "devices": "Học trên điện thoại và máy tính",
     "lifetime": "Truy cập trọn đời",
     "signInCart": "Vui lòng đăng nhập để thêm vào giỏ",
@@ -98,15 +84,30 @@ const vi = {
     "enrollOk": "Đăng ký thành công",
     "enrollFailed": "Không thể đăng ký. Vui lòng thử lại."
   },
+  "seriesPage": {
+    "title": "Chuyên đề",
+    "subtitle": "Các bài viết cùng một chủ đề, xếp sẵn theo thứ tự đọc. Bắt đầu từ phần một hoặc chọn ngay phần bạn cần.",
+    "searchLabel": "Tìm theo tên hoặc tác giả",
+    "loadFailed": "Không tải được danh sách chuyên đề.",
+    "empty": "Chưa có chuyên đề nào.",
+    "noMatch": "Không có chuyên đề nào khớp với “{query}”.",
+    "clearSearch": "Xóa tìm kiếm",
+    "count": "{count} bài viết",
+    "countOne": "{count} bài viết",
+    "start": "Bắt đầu đọc",
+    "breadcrumb": "Đường dẫn",
+    "listTitle": "Trong chuyên đề này",
+    "listDesc": "Đọc lần lượt từ trên xuống, hoặc chọn phần bạn cần.",
+    "noPosts": "Chuyên đề này chưa có bài viết nào được đăng.",
+    "more": "Chuyên đề khác của tác giả"
+  },
   "courseSearch": {
     "placeholder": "Tìm khóa học…",
     "found": "{count} khóa học",
-    "filterResults": "Lọc kết quả",
     "filters": "Bộ lọc",
     "categories": "Danh mục",
     "price": "Giá",
-    "clear": "Xóa",
-    "reset": "Đặt lại bộ lọc",
+    "reset": "Xóa bộ lọc",
     "resultsFor": "Kết quả cho “{query}”",
     "all": "Tất cả khóa học",
     "none": "Không tìm thấy khóa học",
@@ -115,14 +116,7 @@ const vi = {
     "free": "Miễn phí",
     "under500": "Dưới 500.000 VND",
     "above500": "Từ 500.000 VND",
-    "web": "Lập trình Web",
-    "ai": "Trí tuệ nhân tạo",
-    "data": "Khoa học dữ liệu",
-    "security": "An ninh mạng",
-    "cloud": "Điện toán đám mây",
-    "devops": "DevOps",
-    "mobile": "Ứng dụng di động",
-    "uiux": "Thiết kế UI/UX"
+    "foundOne": "{count} khóa học"
   },
   "checkoutPage": {
     "bank": "Chuyển khoản ngân hàng",
@@ -653,6 +647,146 @@ const vi = {
     "error": "Chưa vẽ được sơ đồ. Hãy kiểm tra lại đoạn mã phía trên."
   },
   "editor": {
+    "blocks": {
+      "add": "Thêm khối",
+      "menu": "Các khối",
+      "search": "Tìm khối...",
+      "none": "Không có khối nào phù hợp",
+      "start_hint": "Bắt đầu viết, hoặc gõ / để thêm khối",
+      "slash_hint": "Gõ / để thêm khối",
+      "heading_hint": "Tiêu đề",
+      "category": {
+        "content": "Chữ và hình ảnh",
+        "guide": "Bài hướng dẫn",
+        "more": "Khối khác",
+        "templates": "Mẫu bài viết"
+      },
+      "paragraph": {
+        "label": "Văn bản",
+        "description": "Một đoạn mới"
+      },
+      "heading1": {
+        "label": "Tiêu đề 1",
+        "description": "Tiêu đề rất lớn"
+      },
+      "heading2": {
+        "label": "Tiêu đề 2",
+        "description": "Tiêu đề của một phần"
+      },
+      "heading3": {
+        "label": "Tiêu đề 3",
+        "description": "Tiêu đề nhỏ trong một phần"
+      },
+      "image": {
+        "label": "Ảnh",
+        "description": "Từ thư viện hoặc máy tính"
+      },
+      "link": {
+        "label": "Liên kết",
+        "description": "Chữ mở ra một trang khác"
+      },
+      "blockquote": {
+        "label": "Trích dẫn",
+        "description": "Nguyên văn lời của ai đó"
+      },
+      "codeBlock": {
+        "label": "Mã",
+        "description": "Đoạn mã hoặc câu lệnh"
+      },
+      "step": {
+        "label": "Bước",
+        "description": "Bước tiếp theo, tự đánh số"
+      },
+      "checklist": {
+        "label": "Danh sách kiểm tra",
+        "description": "Người đọc có thể đánh dấu từng mục"
+      },
+      "callout": {
+        "label": "Khung lưu ý",
+        "description": "Mẹo, lưu ý hoặc khung khác"
+      },
+      "warning": {
+        "label": "Cảnh báo",
+        "description": "Điều có thể gây hại, làm hỏng hoặc mất dữ liệu"
+      },
+      "check": {
+        "label": "Cách kiểm tra",
+        "description": "Cho biết bước đó đã làm đúng"
+      },
+      "summary": {
+        "label": "Thông tin nhanh",
+        "description": "Thời gian, độ khó, chi phí, dành cho ai"
+      },
+      "troubleshooting": {
+        "label": "Bảng xử lý sự cố",
+        "description": "Hiện tượng, nguyên nhân, cách xử lý"
+      },
+      "takeaway": {
+        "label": "Điểm chính",
+        "description": "Một điều cần nhớ nhất"
+      },
+      "comparison": {
+        "label": "Bảng so sánh",
+        "description": "So sánh hai lựa chọn"
+      },
+      "pros_cons": {
+        "label": "Điểm mạnh và yếu",
+        "description": "Đặt cạnh nhau để dễ so sánh"
+      },
+      "faq": {
+        "label": "Câu hỏi",
+        "description": "Một câu hỏi và câu trả lời"
+      },
+      "cta": {
+        "label": "Việc làm tiếp",
+        "description": "Điều người đọc có thể làm ngay"
+      },
+      "product_embed": {
+        "label": "Sản phẩm trong shop",
+        "description": "Thẻ có giá hiện tại"
+      },
+      "guide_template": {
+        "label": "Bài hướng dẫn từng bước",
+        "description": "Chuẩn bị, các bước, kiểm tra, xử lý lỗi"
+      },
+      "buying_template": {
+        "label": "Bài tư vấn mua hàng",
+        "description": "Nhu cầu, thông số, gợi ý, lỗi nên tránh"
+      }
+    },
+    "table": {
+      "toolbar": "Bảng",
+      "add_row": "Thêm hàng",
+      "add_column": "Thêm cột",
+      "delete_row": "Xóa hàng",
+      "delete_column": "Xóa cột",
+      "delete_table": "Xóa bảng"
+    },
+    "callout": {
+      "toolbar": "Khung lưu ý",
+      "tip": "Mẹo",
+      "info": "Lưu ý",
+      "warning": "Cảnh báo",
+      "caution": "Nguy hiểm",
+      "check": "Cách kiểm tra",
+      "summary": "Thông tin nhanh",
+      "takeaway": "Điểm chính",
+      "remove": "Bỏ khung"
+    },
+    "guide_check": {
+      "title": "Bài hướng dẫn",
+      "title_text": "Chữ chưa viết xong",
+      "all_good": "Không thiếu gì. Số bước đã kiểm tra: {count}.",
+      "found": "Nên xem lại các điểm sau. Bạn vẫn xuất bản được.",
+      "open": "Xem",
+      "hint": "Chữ mẫu chưa thay: {count}",
+      "step_order": "Số bước không theo thứ tự: {count}",
+      "step_picture": "Bước chưa có ảnh, bảng hoặc mã: {count}",
+      "summary": "Chưa có khung \"Thông tin nhanh\" trước bước 1",
+      "needs": "Chưa có danh sách cần chuẩn bị trước bước 1",
+      "check": "Chưa có khung \"Cách kiểm tra\" để biết đã làm đúng",
+      "trouble": "Chưa có phần xử lý khi gặp trục trặc"
+    },
     "image_check": {
       "title": "Ảnh trong bài",
       "checking": "Đang kiểm tra ảnh...",

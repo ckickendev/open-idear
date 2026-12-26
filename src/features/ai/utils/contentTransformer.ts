@@ -7,6 +7,7 @@
 // =============================================================================
 
 import { parseMarkdownToHtml } from "./markdownParser.ts";
+import { upgradeGuideBlocks } from "../../editor/utils/guideBlocks.ts";
 import type { ImageSuggestion, VisualSuggestion } from "@/features/ai-visual/types/aiVisual.types";
 
 /** Heading text without tags, entities, numbering or case, so Markdown and HTML headings can be compared. */
@@ -94,6 +95,6 @@ export function toEditorHtml(
   markdown: string,
   suggestions?: (ImageSuggestion | VisualSuggestion)[]
 ): string {
-  const html = parseMarkdownToHtml(markdown);
+  const html = upgradeGuideBlocks(parseMarkdownToHtml(markdown));
   return injectImagePlaceholders(html, suggestions);
 }

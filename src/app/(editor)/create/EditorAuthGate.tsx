@@ -5,6 +5,7 @@ import { AuthenPage } from "@/components/authen/AuthenPage";
 import { useTranslation } from "@/app/hook/useTranslation";
 import { getToken } from "@/lib/api/axios";
 import authenticationStore from "@/store/AuthenticationStore";
+import { useLanguageStore } from "@/store/useLanguage";
 
 export default function EditorAuthGate({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
@@ -19,6 +20,10 @@ export default function EditorAuthGate({ children }: { children: ReactNode }) {
   const currentUserId = authenticationStore(
     (state) => state.currentUser._id,
   );
+
+  // Other pages do this in the Header, which the editor does not have
+  const initializeLang = useLanguageStore((state) => state.initializeLang);
+  useEffect(() => initializeLang(), [initializeLang]);
 
   useEffect(() => {
     const hasToken = Boolean(getToken());

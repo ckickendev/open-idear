@@ -29,6 +29,7 @@ export interface Chapter {
 
 export interface CourseInstructor {
   name: string;
+  username?: string;
   avatar?: string;
   bio?: string;
   headline?: string;

@@ -29,11 +29,13 @@ function escapeHtmlText(text: string): string {
 interface LivePreviewSystemProps {
   readonly html: string;
   readonly title: string;
+  /** Language of the article */
+  readonly locale?: "en" | "vi";
 }
 
 type ViewportType = "desktop" | "tablet" | "mobile";
 
-export default function LivePreviewSystem({ html, title }: LivePreviewSystemProps) {
+export default function LivePreviewSystem({ html, title, locale }: LivePreviewSystemProps) {
   const [viewport, setViewport] = useState<ViewportType>("desktop");
   const [isPreviewDark, setIsPreviewDark] = useState<boolean>(true);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
@@ -54,6 +56,7 @@ export default function LivePreviewSystem({ html, title }: LivePreviewSystemProp
 
   return (
     <div
+      lang={locale}
       className={`live-preview-container flex flex-col gap-4 w-full h-full animate-[fade-in_0.2s_ease-out] ${
         isFullscreen
           ? "fixed inset-0 z-50 p-4 sm:p-6 bg-[var(--color-editor-bg)] overflow-y-auto"

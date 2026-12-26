@@ -74,6 +74,7 @@ Frontend paths are relative to `src/`. Backend paths are relative to `../open-id
 | Editor behaviour | `features/editor/components/EditorShell.tsx` | `controllers/post.controller.js` |
 | Toolbar, title, publish drawer | `app/(editor)/create/` | same |
 | Custom editor block | `features/editor/extensions/` and its `*View.tsx` | allowed nodes in `utils/articleContract.js` |
+| Guide blocks, `/` menu, templates | `features/editor/utils/guideBlocks.ts`, `features/editor/constants/blockMenu.ts` | none |
 | Autosave | `features/autosave/hooks/useAutoSave.ts`, `features/editor/utils/studioHandoff.ts` | `PATCH /post/update` |
 | Publish or unpublish | `features/publish/hooks/usePublishPost.ts` | `services/post.services.js` (`publicPost`, `updateStatusPost`) |
 | Article page | `app/(marketing)/post/[slug]/page.tsx` **and** `app/(marketing)/vi/post/[slug]/page.tsx` | `getPostBySlug` |
@@ -194,7 +195,8 @@ Shared helpers are in `lib/ai/serverAuth.ts`: token check, proxy, safe image URL
 - Colours: `primary` (blue) is the only brand colour; violet marks AI features. Pair `bg-primary` with `text-primary-foreground`, never `text-white`, because dark mode uses a light blue. Use `text-muted-foreground` for secondary text.
 - Smallest text size is `text-2xs` (11px).
 - Home and article sections use `SectionHeader` (or `ScrollRow` for a sideways row) from `components/common/`, and the post card `ideas/components/recently_post/Article.tsx`. A section with nothing to show is left out. Rows never move on their own.
-- The article pages (`post/[slug]` and `vi/post/[slug]`) must not export `generateStaticParams`: the root layout reads `headers()`, and an empty list makes every article answer 500 in production.
+- Courses and series have one card each: `features/series/components/CourseCard.tsx` and `SeriesCard.tsx`. Work out prices with `getCoursePricing` and video length with `getCourseSeconds` (`features/series/utils/courseDisplay.ts`), so every page shows the same figures. When a server page cannot reach the backend, show `LoadError`, not an empty list.
+- The article pages (`post/[slug]` and `vi/post/[slug]`) and `courses/[slug]` must not export `generateStaticParams`: the root layout reads `headers()`, and an empty list makes every such page answer 500 in production.
 - Every user action that can succeed or fail ends with a toast (`toast` from `sonner`), next to any inline message. `api.*` never throws, so show the error toast when `res.success` is false; a `catch` alone stays silent. Get the reason with `getErrorMessage()` from `lib/feedback.ts`. Before a full page reload use `flashToast()`. Reader-facing texts are under `feedback` in `en.ts` and `vi.ts`.
 - Ask before destructive actions with `await confirmAction({ ... })` from `components/common/ConfirmHost`, not `window.confirm`.
 - Icon-only buttons need an `aria-label` (shared strings are under `a11y` in `en.ts` and `vi.ts`). If a `div` must be clickable, spread `pressable(handler)` from `lib/a11y.ts`.
@@ -375,6 +377,8 @@ Topic → ideas → brief → outline → writing → open in editor. The first 
 **Editing.** `ImageNodeView.tsx` shows the caption field and the toolbar (size, alt, replace, edit with AI). Build and place image nodes only with `utils/editorImage.ts`, so alt, caption, credit and media id are never dropped. Pasted files upload to the Media Library; `extensions/imageUpload.ts` shows a card meanwhile, which is not part of the saved article.
 
 **Reading.** `promoteImagesToFigures` in `lib/security/sanitizeHtml.ts` turns those attributes into a `<figure>`. A new image attribute must be allowed there **and** in the backend's `utils/articleContract.js`, or it is lost.
+
+**Guide blocks.** Callouts, checklists, numbered steps and two article templates are in `utils/guideBlocks.ts`. Authors add them by typing `/` (`SlashMenu.tsx`) or with "Add block"; both read `constants/blockMenu.ts`. They are plain HTML with class names, styled in `styles/guideBlocks.css`, which also draws the callout label in the article's language. `toEditorHtml` turns labelled Markdown quotes (`> **Tip:**`) and task lists into these blocks, so the labels in the writer prompts must match `LABELS`. Articles saved earlier keep their quotes. Readers can tick checklist items; the ticks stay in their browser. `GuideCheckNotice.tsx` lists unreplaced `[[template text]]` and missing parts before publishing. It only advises.
 
 **Tables and code** on the article page are styled in `styles/articleBlocks.css`. The editor preview uses `features/preview/styles/preview.css`, which the article page does not load.
 
